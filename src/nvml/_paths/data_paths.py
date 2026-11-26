@@ -1,4 +1,4 @@
-from nvml._paths.file_names import GraphRepDir, RegressionDir
+from nvml._paths.file_names import GraphRepDir, RegModelRunDir, RegressionDir
 from nvml.settings import settings
 
 
@@ -22,6 +22,9 @@ class RegressionModels:
     aug20 = base / "aug20"
     aug20v2 = RegressionDir(base / "aug20v2")
     v3 = RegressionDir(base / "v3")
+    v4 = RegressionDir(base / "v4")
+    v5 = RegressionDir(base / "v5")
+    run_v1 = RegModelRunDir(base / "run_v1")
 
 
 class GraphKernels:

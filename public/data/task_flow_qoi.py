@@ -1,4 +1,5 @@
 from cyclopts import App
+from loguru import logger
 
 from nvml import DataPaths
 from nvml._study.config.cstore import CONFIGS_DICT
@@ -17,10 +18,11 @@ def make(
     true_run: bool = TRUE_RUN,
     save: bool = SAVE,
     njobs: int = N_JOBS,
-    out: TaskProduct = DataPaths.reg.v3.flow_qoi_dataset,
+    out: TaskProduct = DataPaths.reg.v4.flow_qoi_dataset,
 ):
 
     cfg = CONFIGS_DICT["msd_aug20"]
+    logger.info(f"Making flow QOI dataset (true_run={true_run}, njobs={njobs}) -> {out}")
     fq = FlowQOIDatasetMaker(
         cfg, dir_path=out, true_run=true_run, save=save, njobs=njobs
     )

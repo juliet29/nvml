@@ -10,3 +10,12 @@ journal *args="":
 
 nd *args:
     uv run python -m public.shared {{args}}
+
+transfer:
+    bash /home/groups/risheej/jnwagwu/artifacts/p2an/transfer_results.sh
+
+view:
+    bash /home/groups/risheej/jnwagwu/artifacts/p2an/view_figs.sh
+
+regen:
+    bash /home/groups/risheej/jnwagwu/artifacts/p2an/regen_figs.sh

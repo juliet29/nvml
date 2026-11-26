@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     # -- experimental config ---
     random_state: int
     graph_cfg: str
+    wind_speed_cutoff: float
 
     # settings config -----
     model_config = SettingsConfigDict(
@@ -62,6 +63,14 @@ class Settings(BaseSettings):
 
     def results_path(self, *parts: str | Path, ext: str) -> Path:
         return self.path_to_results.joinpath(*parts).with_suffix(f".{ext}")
+
+    @computed_field
+    @property
+    def path_to_figure_data(self) -> Path:
+        return self.artifacts / "figure_data"
+
+    def fig_data_path(self, *parts: str | Path, ext: str) -> Path:
+        return self.path_to_figure_data.joinpath(*parts).with_suffix(f".{ext}")
 
     # ------ other artifacts ----------
     @computed_field

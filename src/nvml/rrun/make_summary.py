@@ -18,12 +18,21 @@ def time_id(step_seconds: int = 900) -> str:
     return np.base_repr(t, 36).lower().zfill(3)
 
 
-def fit_many_models(df: pl.DataFrame, defns: list[str]):
-    models = [gamma_model(i, df) for i in defns]
-    n = len(models)
+def fit_many_models(df, defns: list[str], model_fn=gamma_model, drop_nonpositive=True):
+    def fit_one(defn: str):
+        response = defn.split("~")[0].strip()
+        if drop_nonpositive:
+            data = df[df[response] > 0]
+            n_dropped = len(df) - len(data)
+            if n_dropped:
+                logger.info(
+                    f"Dropping {n_dropped} non-positive rows for response '{response}'"
+                )
+        else:
+            data = df
+        return model_fn(defn, data).fit()
 
-    fitted_models = [m.fit() for m in tqdm(models, total=n, desc="Fitting models")]
-    return fitted_models
+    return [fit_one(d) for d in tqdm(defns, total=len(defns), desc="Fitting models")]
 
 
 def summary_save(df: pl.DataFrame, batch_name: str, defns: list[str], path: Path):
@@ -42,9 +51,14 @@ def summary_save(df: pl.DataFrame, batch_name: str, defns: list[str], path: Path
 
 
 def coeff_and_sumamry_save(
-    df: pl.DataFrame, batch_name: str, defns: list[str], path: Path
+    df: pl.DataFrame,
+    batch_name: str,
+    defns: list[str],
+    path: Path,
+    model_fn=gamma_model,
+    drop_nonpositive=True,
 ):
-    fitted_models = fit_many_models(df, defns)
+    fitted_models = fit_many_models(df, defns, model_fn, drop_nonpositive)
     results = [
         get_model_summary_data(name, result)
         for name, result in zip(defns, fitted_models)

@@ -13,6 +13,7 @@ from nvml.io import get_ambient_ds_from_cfg
 from nvml.qoi.viz_amb import (
     plot_ambient_dep_box_per_qoi,
     plot_ambient_dep_scatter_per_qoi,
+    plot_qoi_ambient_corr_dist,
 )
 from nvml.qoi.viz_no_corr import plot_no_qoi_corr
 from nvml.df_names import dfc
@@ -20,7 +21,7 @@ from nvml.settings import settings
 
 BIG_SIZE = (15, 7.5)  # TODO: move to utils4plots
 
-REG_SRC = dp.reg.v3
+REG_SRC = dp.reg.v4
 cfg = CONFIGS_DICT["msd_aug20"]
 
 
@@ -41,8 +42,22 @@ def amb_scatter(
     with plt.rc_context({"figure.figsize": BIG_SIZE}):
         figs, fig_labels = plot_ambient_dep_scatter_per_qoi(qoi, fq, ads)
         for f, lb in zip(figs, fig_labels):
-            p = settings.fig_path(loc, name, lb)
+            p = settings.fig_path(loc, name, qoi, lb)
             save_mpl_fig(f, p)
+
+
+@fig_qoi_valid.command()
+def amb_dist(
+    out: Path = settings.fig_path(LOC, "amb_dist"),
+    flow_qoi: Path = REG_SRC.flow_qoi_dataset,
+):
+    ads = get_ambient_ds_from_cfg(cfg)
+    fq = xr.open_dataset(flow_qoi)
+    with plt.rc_context({"figure.figsize": BIG_SIZE}):
+        fig = plot_qoi_ambient_corr_dist(
+            fq, ads, dfc.get_qois(), [dn.t_out, dn.wind_speed, dn.wind_dir]
+        )
+        save_mpl_fig(fig, out)
 
 
 @fig_qoi_valid.command()
@@ -53,7 +68,7 @@ def amb_box(
     fq = xr.open_dataset(flow_qoi)
 
     with plt.rc_context({"figure.figsize": BIG_SIZE}):
-        for qoi in [dfc.intake, dfc.cv, dfc.dr]:
+        for qoi in dfc.get_qois():
             p = settings.fig_path(loc, name, qoi)
             fig = plot_ambient_dep_box_per_qoi(qoi, fq, ads)
             save_mpl_fig(fig, p)

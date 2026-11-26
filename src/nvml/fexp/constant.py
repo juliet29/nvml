@@ -15,7 +15,6 @@ class BulkPlan(NamedTuple):
 class GraphTheory(NamedTuple):
     avg_edges_per_node: float
     max_degree: float  # hi
-    avg_degree: float  # hi
 
 
 def calc_plan_area_metrics(G: FlowGraph):
@@ -31,6 +30,5 @@ def calc_graph_theory_metrics(G: FlowGraph):
     epn = len(G.edges) / len(G.nodes)
     dg = np.array([G.degree(i) for i in G.nodes])
     max_deg = np.max(dg)
-    avg_deg = np.max(dg)
 
-    return GraphTheory(epn, max_deg, avg_deg)
+    return GraphTheory(epn, max_deg)

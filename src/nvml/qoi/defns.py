@@ -3,6 +3,7 @@ from plyze.flow_graph.interfaces import Edge, FlowGraph, ZoneNode
 
 from nvml import dn
 from nvml.df_names import dfc
+from nvml.settings import settings
 
 
 # class FlowQOI(NamedTuple):
@@ -17,7 +18,7 @@ def calc_qdim_edge(edge: Edge, U: xr.DataArray):
 
 def plan_qdim(graph: FlowGraph, U: xr.DataArray):
     U_1 = U.where(
-        cond=U >= 1, drop=True
+        cond=U >= settings.wind_speed_cutoff, drop=True
     )  # NOTE: dropping U < 1 m/s -> can do some quantile analysis later
 
     flows = [calc_qdim_edge(edge, U_1) for edge in graph.edges_with_data]
@@ -50,6 +51,8 @@ def calc_zone_inflow_across_plan(G: FlowGraph, U: xr.DataArray):
             for i in G.edges_with_data
             if i.as_tuple in edge_names or i.as_tuple_reverse in edge_names
         ]
+        if not edges:
+            return None
         edge_qdims = [calc_qdim_edge(i, U_1) for i in edges]
         edge_nums = list(range(len(edge_qdims)))
 
@@ -61,9 +64,9 @@ def calc_zone_inflow_across_plan(G: FlowGraph, U: xr.DataArray):
         return net_inflow_per_area
 
     U_1 = U.where(
-        cond=U >= 1, drop=True
+        cond=U >= settings.wind_speed_cutoff, drop=True
     )  # NOTE: dropping U < 1 m/s -> can do some quantile analysis later, need to put in config
-    inflows = [calc(i) for i in G.zone_nodes]
+    inflows = [i for i in (calc(z) for z in G.zone_nodes) if i is not None]
     zone_ix = list(range(len(inflows)))
     plan_da = xr.concat(inflows, dim=dn.space_ix).assign_coords({dn.space_ix: zone_ix})
     return plan_da

@@ -5,6 +5,7 @@ import xarray as xr
 from polars import selectors as cs
 
 from nvml import dn
+from nvml.df_names import dfc
 
 
 def annotate_corr(x, y, **kwargs):
@@ -27,11 +28,7 @@ def plot_no_qoi_corr(flow_qoi: xr.Dataset):
 
     g = sns.PairGrid(
         pdf,
-        vars=[
-            dn.intake,
-            dn.dist,
-            dn.cv,
-        ],  # The numeric columns to pair against each other
+        vars=dfc.get_qois(),  # The numeric columns to pair against each other
         hue=dn.wind_sector,  # Categorical variable for color grouping
         corner=True,
     )

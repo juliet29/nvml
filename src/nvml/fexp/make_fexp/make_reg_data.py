@@ -57,7 +57,7 @@ class RegDatasetMaker(DatasetMaker):
         wdfs = [i[0] for i in entries]
         cds = [i[1] for i in entries]
 
-        wind_dep_df = pl.concat(wdfs)
+        wind_dep_df = pl.concat(wdfs, how="vertical_relaxed")
         constant_df = pl.DataFrame(cds)
         return (wind_dep_df, constant_df)
 

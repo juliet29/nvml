@@ -8,6 +8,8 @@ import xarray as xr
 from loguru import logger
 
 from nvml import dn
+from nvml.flearn.cluster.get_features import create_features
+from nvml.flearn.cluster.interfaces import ClusterData, ClusterId
 from nvml.flearn.graphs.labels import LabelSchemeNames
 from nvml.flearn.kernel.interfaces import KernelNames
 from nvml.flearn.pca.make_pca import PCAId
@@ -56,6 +58,12 @@ def prepare_pca_df(pca_path: Path, pca_id: PCAId, n: int):
     return pca_df
 
 
+def prepare_cluster_df(cluster_path: Path, cid: ClusterId):
+    cd = ClusterData.from_id(cluster_path, cid)
+    feature = create_features(cd)
+    return pl.DataFrame({dfc.cluster: feature})
+
+
 def prepare_qoi_df(qoi_path: Path):
     ds = xr.load_dataset(qoi_path)
     data = ds.groupby(dfc.wind_sector).median(dim=dn.datetime).to_dataframe()
@@ -85,6 +93,8 @@ class DataSpec(NamedTuple):
     kernel: KernelNames
     label_scheme: LabelSchemeNames
     num_pcs: int
+    cluster_path: Path | None = None
+    k: int | None = None
 
     @property
     def reg_dp(self):
@@ -94,12 +104,26 @@ class DataSpec(NamedTuple):
     def pca_id(self):
         return PCAId(self.kernel, self.label_scheme)
 
+    @property
+    def cluster_id(self):
+        return ClusterId(self.kernel, self.label_scheme, self.k)
+
 
 def collate_data_from_files(dsp: DataSpec):
-    logger.info("Loading data...")
+    logger.info(f"Loading data for {dsp.wind_drn} / {dsp.pca_id.name} / n={dsp.num_pcs}...")
     fexp_df = prepare_core_feature_df(dsp.reg_dp, dsp.wind_drn)
     pca_df = prepare_pca_df(dsp.pca, dsp.pca_id, dsp.num_pcs)
+    if dsp.cluster_path is not None and dsp.k is not None:
+        cluster_df = prepare_cluster_df(dsp.cluster_path, dsp.cluster_id)
+        pca_df = pl.concat([pca_df, cluster_df], how="horizontal")
     qoi_df = prepare_qoi_df(dsp.qoi)
     logger.info("Done loading data")
     df = collate_data(fexp_df, pca_df, qoi_df, dsp.wind_drn)
+    if dfc.degree_dom_node in df.columns:
+        df = df.with_columns(pl.col(dfc.degree_dom_node).cast(pl.Int64, strict=False))
+    if dfc.max_degree in df.columns:
+        df = df.with_columns(
+            pl.col(dfc.max_degree).clip(upper_bound=6).alias(dfc.max_degree_capped)
+        )
+    logger.info(f"Collated {df.height} rows, {len(df.columns)} columns")
     return df

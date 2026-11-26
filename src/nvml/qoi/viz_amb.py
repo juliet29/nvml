@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 import seaborn as sns
@@ -6,7 +7,38 @@ from loguru import logger
 from polars import selectors as cs
 
 from nvml import dn
+from nvml.labels import label
 from nvml.settings import settings
+
+
+def plot_qoi_ambient_corr_dist(
+    flow_qoi: xr.Dataset,
+    ambient_ds: xr.Dataset,
+    qois: list[str],
+    amb_vars: list[str],
+    drn_range: tuple = (180, 360),
+):
+    in_range = (ambient_ds[dn.wind_dir] >= drn_range[0]) & (
+        ambient_ds[dn.wind_dir] <= drn_range[1]
+    )
+    ads = ambient_ds.isel({dn.datetime: np.where(in_range.values)[0]})
+
+    fig, axes = plt.subplots(1, len(qois), figsize=(5 * len(qois), 4))
+
+    def panel(ax, qoi: str):
+        for amb_var in amb_vars:
+            corr = xr.corr(flow_qoi[qoi], ads[amb_var], dim=dn.datetime).values
+            sns.kdeplot(
+                x=corr[np.isfinite(corr)], ax=ax, label=label(amb_var), fill=True, alpha=0.3
+            )
+        ax.axvline(0, color="gray", linestyle="--", linewidth=1)
+        ax.set(title=label(qoi), xlabel="per-plan temporal corr")
+        ax.legend()
+
+    for ax, qoi in zip(axes, qois):
+        panel(ax, qoi)
+    fig.tight_layout()
+    return fig
 
 
 def get_random_plans(da: xr.DataArray | xr.Dataset, n_samples: int = 4):
@@ -34,28 +66,27 @@ def plot_ambient_dep_scatter_per_qoi(
     n_plans: int = 4,
 ):
 
-    df = prep_df(qoi, flow_qoi, ambient_ds, n_plans)
-    # need to add theta, U, and T to flow_qoi dataset
-    # think it has datetime
-
-    # select 10 random plans
+    df = prep_df(qoi, flow_qoi, ambient_ds, n_plans).reset_index()
+    df["hour"] = df[dn.datetime].dt.hour
+    df["period"] = np.where((df["hour"] >= 8) & (df["hour"] < 18), "day", "night")
 
     def make(amb_var):
         g = sns.relplot(
             df,
             x=amb_var,
             y=qoi,
-            hue=dn.case_name,
-            col=dn.case_name,
+            hue="hour",
+            col="period",
+            row=dn.case_name,
             kind="scatter",
-            legend=False,
-            rasterize=True,
+            palette="twilight",
+            rasterized=True,
+            facet_kws={"sharey": False},
         )
 
         if amb_var == dn.wind_dir:
             g.set(xlim=drn_range)
 
-        # g.figure.suptitle(amb_var)
         return g
 
     amb_vars = [dn.wind_dir, dn.wind_speed, dn.t_out]

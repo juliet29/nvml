@@ -24,11 +24,14 @@ class dfc:
     area = "area"
     num_rooms = "num_rooms"
 
+    # graph theory
+    avg_edges_per_node = "avg_edges_per_node"
+    max_degree = "max_degree"
+    max_degree_capped = "max_degree_capped"
+
     # paths
     num_paths = "num_paths"
     avg_path_length = "avg_path_length"
-    mode_path_length = "mode_path_length"
-    len_longest_path = "len_longest_path"
     len_shortest_path = "len_shortest_path"
     degree_dom_node = "degree_dom_node"
 
@@ -37,17 +40,22 @@ class dfc:
     lw = "leeward"
     sd = "side"
 
+    # learned
+    cluster = "cluster"
+
     @classmethod
     def get_general(cls):
         return [cls.area, cls.num_rooms]
+
+    @classmethod
+    def get_graph_theory(cls):
+        return [cls.avg_edges_per_node, cls.max_degree]
 
     @classmethod
     def get_paths(cls):
         return [
             cls.num_paths,
             cls.avg_path_length,
-            cls.mode_path_length,
-            cls.len_longest_path,
             cls.len_shortest_path,
             cls.degree_dom_node,
         ]
@@ -55,6 +63,15 @@ class dfc:
     @classmethod
     def get_coincidence(cls):
         return [cls.ww, cls.lw, cls.sd]
+
+    @classmethod
+    def get_features(cls):
+        return (
+            cls.get_general()
+            + cls.get_graph_theory()
+            + cls.get_paths()
+            + cls.get_coincidence()
+        )
 
     @classmethod
     def get_qois(cls):
@@ -66,15 +83,5 @@ class dfc:
 
     @classmethod
     def all_params(cls, v: int):
-        b = [cls.area, cls.num_rooms]
-        p = [
-            cls.num_paths,
-            cls.avg_path_length,
-            cls.mode_path_length,
-            cls.len_longest_path,
-            cls.len_shortest_path,
-            cls.degree_dom_node,
-        ]
-        c = [cls.ww, cls.sd, cls.lw]
         pcs = [cls.pc(i) for i in range(v)]
-        return b + p + c + pcs
+        return cls.get_features() + pcs
