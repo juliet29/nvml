@@ -11,7 +11,8 @@ def plain_log_x(ax):
     ax.set_xscale("log")
     ax.xaxis.set_major_formatter(ScalarFormatter())
     ax.xaxis.set_minor_formatter(ScalarFormatter())
-    ax.tick_params(axis="x", which="both", labelsize=6)
+    ax.tick_params(axis="x", which="major", labelsize=11)
+    ax.tick_params(axis="x", which="minor", labelsize=9)
 
 
 def plot_coeffs(df: pl.DataFrame, defn: str, ax: Axes, exponentiate: bool = True):

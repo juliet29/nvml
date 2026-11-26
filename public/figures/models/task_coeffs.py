@@ -54,11 +54,11 @@ def best_perf(
     ax.text(
         0.97,
         0.03,
-        rf"$D^2$ = {summary['explained_deviance']:.2f}",
+        rf"$D^2$={summary['explained_deviance']:.2f}",
         transform=ax.transAxes,
         ha="right",
         va="bottom",
-        fontsize=8,
+        fontsize=12,
         bbox=dict(boxstyle="round", fc="white", ec="0.7", alpha=0.85),
     )
     save_mpl_fig(fig, out)
@@ -121,7 +121,7 @@ def best_perf_theta(
                 xerr=np.vstack([lo, hi]),
                 fmt="o",
                 capsize=3,
-                label=rf"{d} ($P_t$={time_fraction:.0%}) $D^2$ = {deviance_explained:.0%}",
+                label=rf"{d} | $P_t$={time_fraction:.0%}, $D^2$={deviance_explained:.0%}",
             )
         ax.axvline(1, color="gray", linestyle="--", linewidth=1)
         plain_log_x(ax)
