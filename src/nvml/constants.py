@@ -25,8 +25,8 @@ class DataNames:
 
     # flow qois
     intake = "intake"
-    dist = "dist"
-    cv = "coeff_variation"
+    # dist = "dist"
+    # cv = "coeff_variation"
 
     # ambient qois
     wind_dir = "wind_direction"

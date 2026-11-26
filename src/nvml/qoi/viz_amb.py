@@ -5,10 +5,17 @@ import seaborn as sns
 import xarray as xr
 from loguru import logger
 from polars import selectors as cs
+from utils4plots.colors import DefaultColors
 
 from nvml import dn
 from nvml.labels import label
 from nvml.settings import settings
+
+AMB_UNITS = {
+    dn.wind_dir: "°",
+    dn.wind_speed: "m/s",
+    dn.t_out: "°C",
+}
 
 
 def plot_qoi_ambient_corr_dist(
@@ -22,23 +29,44 @@ def plot_qoi_ambient_corr_dist(
         ambient_ds[dn.wind_dir] <= drn_range[1]
     )
     ads = ambient_ds.isel({dn.datetime: np.where(in_range.values)[0]})
+    hour = ads[dn.datetime].dt.hour
+    period_masks = {
+        "Day": (hour >= 8) & (hour < 18),
+        "Night": (hour < 8) | (hour >= 18),
+    }
 
-    fig, axes = plt.subplots(1, len(qois), figsize=(5 * len(qois), 4))
+    def make_period_fig(period: str, mask):
+        pads = ads.isel({dn.datetime: np.where(mask.values)[0]})
+        fig, axes = plt.subplots(1, len(qois), figsize=(5 * len(qois), 4))
 
-    def panel(ax, qoi: str):
-        for amb_var in amb_vars:
-            corr = xr.corr(flow_qoi[qoi], ads[amb_var], dim=dn.datetime).values
-            sns.kdeplot(
-                x=corr[np.isfinite(corr)], ax=ax, label=label(amb_var), fill=True, alpha=0.3
-            )
-        ax.axvline(0, color="gray", linestyle="--", linewidth=1)
-        ax.set(title=label(qoi), xlabel="per-plan temporal corr")
-        ax.legend()
+        def panel(ax, qoi: str):
+            for amb_var in amb_vars:
+                corr = xr.corr(flow_qoi[qoi], pads[amb_var], dim=dn.datetime).values
+                sns.histplot(
+                    x=corr[np.isfinite(corr)],
+                    ax=ax,
+                    label=label(amb_var),
+                    stat="probability",
+                    binrange=(-1, 1),
+                    bins=20,
+                    element="step",
+                    fill=True,
+                    alpha=0.3,
+                )
+            ax.axvline(0, color="gray", linestyle="--", linewidth=1)
+            ax.set(title=label(qoi), xlabel="Per-plan correlation", xlim=(-1, 1))
 
-    for ax, qoi in zip(axes, qois):
-        panel(ax, qoi)
-    fig.tight_layout()
-    return fig
+        for ax, qoi in zip(axes, qois):
+            panel(ax, qoi)
+        handles, legend_labels = axes[0].get_legend_handles_labels()
+        fig.legend(handles, legend_labels, loc="lower center", ncol=len(legend_labels))
+        fig.suptitle(period)
+        fig.tight_layout(rect=(0, 0.06, 1, 1))
+        return fig
+
+    periods = list(period_masks.items())
+    figs = [make_period_fig(period, mask) for period, mask in periods]
+    return figs, [period for period, _ in periods]
 
 
 def get_random_plans(da: xr.DataArray | xr.Dataset, n_samples: int = 4):
@@ -64,27 +92,39 @@ def plot_ambient_dep_scatter_per_qoi(
     ambient_ds: xr.Dataset,
     drn_range: tuple = (180, 360),
     n_plans: int = 4,
+    sample_frac: float = 0.1,
+    wind_sample_frac: float = 0.3,
 ):
 
     df = prep_df(qoi, flow_qoi, ambient_ds, n_plans).reset_index()
-    df["hour"] = df[dn.datetime].dt.hour
-    df["period"] = np.where((df["hour"] >= 8) & (df["hour"] < 18), "day", "night")
+    hour = df[dn.datetime].dt.hour
+    df = df.assign(Period=np.where((hour >= 8) & (hour < 18), "Day", "Night"))
 
     def make(amb_var):
-        g = sns.relplot(
-            df,
+        is_wind = amb_var == dn.wind_dir
+        if is_wind:
+            in_range = df[df[dn.wind_dir].between(*drn_range)]
+            data = in_range.sample(
+                frac=wind_sample_frac, random_state=settings.random_state
+            )
+        else:
+            data = df.sample(frac=sample_frac, random_state=settings.random_state)
+        g = sns.lmplot(
+            data,
             x=amb_var,
             y=qoi,
-            hue="hour",
-            col="period",
-            row=dn.case_name,
-            kind="scatter",
-            palette="twilight",
-            rasterized=True,
-            facet_kws={"sharey": False},
+            col=dn.case_name,
+            hue="Period",
+            hue_order=["Day", "Night"],
+            palette={"Day": DefaultColors.sky_blue, "Night": DefaultColors.royal_azure},
+            order=2 if is_wind else 1,
+            scatter_kws={"alpha": 0.35, "edgecolor": "0.6", "linewidths": 0.3},
+            line_kws={"linewidth": 2.5},
         )
+        g.set_axis_labels(f"{label(amb_var)} ({AMB_UNITS[amb_var]})", label(qoi))
+        g.set_titles(template="Case {col_name}")
 
-        if amb_var == dn.wind_dir:
+        if is_wind:
             g.set(xlim=drn_range)
 
         return g
