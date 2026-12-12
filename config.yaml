@@ -1,8 +1,10 @@
 # iteration-specific selections
 
 graph_cfg_selection: "msd_aug_20"
-regression_selection: "run_v1"
-kernel_selection: "v2"
+qois_selection: "v1"
+exp_feat_selection: "v5"
+graph_feat_selection: "v2"
+regression_selection: "v1"
 
 # -- analysis selections
 random_state: 12345

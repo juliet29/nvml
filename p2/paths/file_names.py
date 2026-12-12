@@ -22,7 +22,7 @@ class GraphRepDir(_BasePath):
         return self / "pca.h5"
 
 
-class RegressionDir(_BasePath):
+class ExplicitFeaturesDir(_BasePath):
     @property
     def const_features(self):
         return self / "const_fea.parquet"
@@ -31,12 +31,14 @@ class RegressionDir(_BasePath):
     def wdep_features(self):
         return self / "wdep_fea.parquet"
 
+
+class QOIDir(_BasePath):
     @property
-    def flow_qoi_dataset(self):
+    def dataset(self):
         return self / "qoi.nc"
 
 
-class RegModelRunDir(_BasePath):
+class RegModelDir(_BasePath):
     @property
     def metrics(self) -> Path:
         return self / "model_comparison.csv"

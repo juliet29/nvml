@@ -17,8 +17,10 @@ class Settings(BaseSettings):
 
     # -- iteration-specific paths, from config.yaml ---
     graph_cfg_selection: str
+    qois_selection: str
+    exp_feat_selection: str
+    graph_feat_selection: str
     regression_selection: str
-    kernel_selection: str
 
     # -- experimental config ---
     random_state: int

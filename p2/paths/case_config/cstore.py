@@ -6,7 +6,7 @@ from nvml.case_config import MakeConfig
 
 # from nvml._study._root.paths import PATH_TO_MSD_TEMP, PATH_TO_TEMP
 from p2.paths.case_config.case_50 import case_names_50
-from p2.settings import settings
+from p2._settings import settings
 
 
 class FlowGraphs:

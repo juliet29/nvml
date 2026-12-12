@@ -1,24 +1,13 @@
 pt *args="":
   uv run ptpython {{args}}
 
-slides *args="":
-    FIGURE_PROFILE=slides uv run pytask {{args}}
 
-journal *args="":
-    FIGURE_PROFILE=journal uv run pytask {{args}}
+#### ----- CLI - (n)vml (p)ublic ---
+np *args:
+    uv run python -m p2._root {{args}}
 
+np-tree *args:
+    PYTHONPATH=. uv run cyclopts tree p2/_root.py:app {{args}}
 
-nd *args:
-    uv run python -m public.shared {{args}}
-
-transfer-all:
-    bash /home/groups/risheej/jnwagwu/artifacts/p2an/transfer_results.sh
-
-transfer-custom:
-  bash qtransfer.sh
-
-view:
-    bash /home/groups/risheej/jnwagwu/artifacts/p2an/view_figs.sh
-
-regen:
-    bash /home/groups/risheej/jnwagwu/artifacts/p2an/regen_figs.sh
+np-update-complete:
+  np --install-completion

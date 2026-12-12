@@ -1,7 +1,7 @@
 from typing import Generic, TypeVar
 
-from p2.paths.file_names import GraphRepDir, RegModelRunDir, RegressionDir
-from p2.settings import settings
+from p2._settings import settings
+from p2.paths.file_names import ExplicitFeaturesDir, GraphRepDir, QOIDir, RegModelDir
 
 T = TypeVar("T")
 
@@ -14,20 +14,29 @@ class LookUpTable(Generic[T]):
             raise KeyError(key) from exc
 
 
-class RegressionModels(LookUpTable[RegModelRunDir]):
-    base = settings.path_to_data / "reg"
+class QOIs(LookUpTable[QOIDir]):
+    base = settings.path_to_data / "qoi"
+    v1 = QOIDir(base / "v1")
+
+
+class ExplictFeatures(LookUpTable[ExplicitFeaturesDir]):
+    base = settings.path_to_data / "exp_feat"
     aug20 = base / "aug20"
-    aug20v2 = RegressionDir(base / "aug20v2")
-    v3 = RegressionDir(base / "v3")
-    v4 = RegressionDir(base / "v4")
-    v5 = RegressionDir(base / "v5")
-    run_v1 = RegModelRunDir(base / "run_v1")
+    aug20v2 = ExplicitFeaturesDir(base / "aug20v2")
+    v3 = ExplicitFeaturesDir(base / "v3")
+    v4 = ExplicitFeaturesDir(base / "v4")
+    v5 = ExplicitFeaturesDir(base / "v5")
 
 
-class GraphKernels(LookUpTable[GraphRepDir]):
-    base = settings.path_to_data / "kern"
+class GraphFeatures(LookUpTable[GraphRepDir]):
+    base = settings.path_to_data / "graph_feat"
     v1 = GraphRepDir(base / "v1")
     v2 = GraphRepDir(base / "v2")
+
+
+class RegressionModels(LookUpTable[RegModelDir]):
+    base = settings.path_to_data / "reg"
+    v1 = RegModelDir(base / "v1")
 
 
 class Temp:
@@ -35,6 +44,8 @@ class Temp:
 
 
 class DataPaths:
+    qois = QOIs
+    exp_feat = ExplictFeatures
+    graph_feat = GraphFeatures
     reg = RegressionModels
-    kern = GraphKernels
     temp = Temp

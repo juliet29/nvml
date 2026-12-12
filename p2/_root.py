@@ -1,0 +1,24 @@
+from cyclopts import App
+from icecream import ic
+from loguru import logger
+from utils4plans.logs import logset
+from utils4plots import set_dynamic_params
+
+from p2.figs import figs_app
+from p2._settings import settings
+
+app = App(name="np")
+app.register_install_completion_command()
+app.command(figs_app)
+
+
+def main():
+    ic.configureOutput(outputFunction=logger.debug)
+    logset(to_stderr=True)
+
+    set_dynamic_params(settings.figure_profile)
+    app()
+
+
+if __name__ == "__main__":
+    main()

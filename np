@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+PROJECT_ROOT="/home/groups/risheej/jnwagwu/fpopt/nvml"
+cd "${PROJECT_ROOT}" || exit 1
+export PYTHONPATH="${PROJECT_ROOT}${PYTHONPATH:+:$PYTHONPATH}"
+exec "${PROJECT_ROOT}/.venv/bin/python" -m p2._root "$@"

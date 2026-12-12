@@ -7,7 +7,7 @@ authors = [{ name = "juliet29", email = "jnwagwu@stanford.edu" }]
 requires-python = ">=3.13"
 dependencies = [
   "altair>=6.2.1",
-  "cyclopts>=4.18.0",
+  "cyclopts>=5.7",
   "loguru>=0.7.3",
   "rich>=15.0.0",
   "torch>=2.12.1",
@@ -56,11 +56,8 @@ plyze = { path = "../plyze", editable = true }
 utils4plans = { path = "../utils4plans/", editable = true }
 utils4plots = { path = "../utils4plots/", editable = true }
 
-[project.scripts]
-ns = "nvml._study._root:main"
-
-[tool.pytask.ini_options]
-paths = ["public"]
+# [project.scripts]
+# ns = "nvml._study._root:main"
 
 [tool.basedpyright]
 typeCheckingMode = "standard"
