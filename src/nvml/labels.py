@@ -36,6 +36,10 @@ def pretty_term(term: str) -> str:
     if term == "Intercept":
         return term
 
+    standardized = re.fullmatch(r"standardize\((\w+)\)", term)
+    if standardized:
+        return label(standardized.group(1))
+
     area_scaled = re.fullmatch(r"I\((\w+)\s*/\s*(\d+)\)", term)
     if area_scaled:
         return f"{label(area_scaled.group(1))} (per {area_scaled.group(2)})"

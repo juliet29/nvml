@@ -11,8 +11,11 @@ journal *args="":
 nd *args:
     uv run python -m public.shared {{args}}
 
-transfer:
+transfer-all:
     bash /home/groups/risheej/jnwagwu/artifacts/p2an/transfer_results.sh
+
+transfer-custom:
+  bash qtransfer.sh
 
 view:
     bash /home/groups/risheej/jnwagwu/artifacts/p2an/view_figs.sh

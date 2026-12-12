@@ -1,15 +1,14 @@
 from pathlib import Path
 from typing import Annotated
 
+import polars as pl
 from cyclopts import App, Parameter
 from loguru import logger
-
-from nvml import DataPaths as dp
-from nvml.rprep.collate import DataSpec, collate_data_from_files
-import polars as pl
 from utils4plans.io import make_dir
 
+from nvml import DataPaths as dp
 from nvml.df_names import dfc
+from nvml.rprep.collate import DataSpec, collate_data_from_files
 from nvml.rrun.defn import (
     CORE_FEATURES,
     add_lhs,
@@ -20,7 +19,14 @@ from nvml.rrun.defn import (
     qoi_tier_defns,
 )
 from nvml.rrun.make_summary import coeff_and_sumamry_save, time_id
-from nvml.rrun.run import binomial_model, gaussian_model, multinomial_model
+from nvml.rrun.quality import (
+    fit_quality,
+    quality_coef_frames,
+    quality_summary,
+    quality_tiers,
+    quality_variant_rhs,
+)
+from nvml.rrun.run import binomial_model, gaussian_model
 
 glm = App("glm")
 
@@ -66,7 +72,7 @@ def powerset(
 
 @glm.command()
 def two_part(
-    threshold_q: float = 0.75,
+    threshold_q: float = 0.60,
     data_spec: Annotated[DataSpec, Parameter(name="*")] = default_data_spec,
     out: Path = dp.reg.run_v1,
 ):
@@ -95,52 +101,128 @@ def two_part(
     )
 
 
+def _collate_for_variant(variant: str, k: int, n_pcs: int, data_spec: DataSpec):
+    spec = data_spec._replace(num_pcs=n_pcs)
+    if "cluster" in variant:
+        spec = spec._replace(cluster_path=dp.kern.v2.clusters_h5, k=k)
+    return collate_data_from_files(spec).to_pandas()
+
+
 @glm.command()
-def gold_standard(
-    threshold_q: float = 0.75,
+def quality_coeffs(
+    variant: str = "explicit",
+    k: int = 4,
+    threshold_q: float = 0.60,
+    n_pcs: int = 5,
     data_spec: Annotated[DataSpec, Parameter(name="*")] = default_data_spec,
     out: Path = dp.reg.run_v1,
 ):
-    df = collate_data_from_files(data_spec).to_pandas()
-    high = df[df[dfc.intake] >= df[dfc.intake].quantile(threshold_q)].copy()
-    iz_high = high[dfc.iz_ratio] >= high[dfc.iz_ratio].median()
-    ui_high = high[dfc.ui] >= high[dfc.ui].median()
-    high["quality"] = [
-        3 if a and b else 1 if a else 2 if b else 0 for a, b in zip(iz_high, ui_high)
+    df = _collate_for_variant(variant, k, n_pcs, data_spec)
+    tiers = quality_tiers(df, threshold_q)
+    result = fit_quality(tiers, quality_variant_rhs(variant, n_pcs))
+    logger.info(f"{variant}: {quality_summary(result)}")
+
+    _, odds, annot = quality_coef_frames(result)
+    with pl.Config(
+        tbl_rows=-1,
+        tbl_cols=-1,
+        tbl_hide_dataframe_shape=True,
+        tbl_formatting="ASCII_MARKDOWN",
+    ):
+        logger.info(
+            f"\nOdds ratios vs 'neither' — {variant}\n"
+            + str(pl.from_pandas(annot.reset_index(names="feature")))
+        )
+
+    p = out / f"quality_odds_{variant.replace('+', '_')}_{time_id()}.csv"
+    make_dir(p)
+    pl.from_pandas(odds.reset_index(names="feature")).write_csv(p)
+    logger.success(f"Saved to {p}")
+
+
+def _quality_compare_rows(threshold_q: float, n_pcs: int, ks, data_spec: DataSpec):
+    def fit_variant(variant: str, df, rhs: str):
+        tiers = quality_tiers(df, threshold_q)
+        return {"variant": variant, **quality_summary(fit_quality(tiers, rhs))}
+
+    base = collate_data_from_files(data_spec._replace(num_pcs=n_pcs)).to_pandas()
+    rows = [
+        fit_variant("explicit", base, quality_variant_rhs("explicit", n_pcs)),
+        fit_variant("pca", base, quality_variant_rhs("pca", n_pcs)),
+        fit_variant("explicit+pca", base, quality_variant_rhs("explicit+pca", n_pcs)),
     ]
-    features = [f for f in CORE_FEATURES if f != dfc.ww]
-    result = multinomial_model(
-        add_lhs("quality", combine_features(features)), high
-    ).fit(disp=False)
-    logger.info(
-        f"gold-standard multinomial: pseudo_r2={result.prsquared:.3f} "
-        f"aic={result.aic:.1f} n={len(high)}"
+    for k in ks:
+        spec = data_spec._replace(cluster_path=dp.kern.v2.clusters_h5, k=k, num_pcs=n_pcs)
+        try:
+            df_k = collate_data_from_files(spec).to_pandas()
+        except KeyError:
+            logger.warning(f"No clusters for k={k}; skipping")
+            continue
+        rows.append(
+            fit_variant(f"cluster_k{k}", df_k, quality_variant_rhs("cluster", n_pcs))
+        )
+        rows.append(
+            fit_variant(
+                f"explicit+cluster_k{k}",
+                df_k,
+                quality_variant_rhs("explicit+cluster", n_pcs),
+            )
+        )
+    return rows
+
+
+def _print_quality_comparison(table: pl.DataFrame):
+    fmt = table.select(
+        pl.col("variant"),
+        pl.col("explained_deviance").round(3).cast(pl.Utf8).alias("McFadden D2"),
+        pl.col("aic").round(1).cast(pl.Utf8).alias("AIC"),
+        pl.col("bic").round(1).cast(pl.Utf8).alias("BIC"),
+        pl.col("n").cast(pl.Utf8).alias("N"),
+        pl.col("converged").cast(pl.Utf8).alias("converged"),
+    )
+    variants = fmt["variant"].to_list()
+    wide = fmt.drop("variant").transpose(
+        include_header=True, header_name="metric", column_names=variants
+    )
+    with pl.Config(
+        tbl_rows=-1,
+        tbl_cols=-1,
+        tbl_hide_dataframe_shape=True,
+        tbl_formatting="ASCII_MARKDOWN",
+    ):
+        logger.info(
+            "\nQuality model comparison (multinomial, high-intake)\n" + str(wide)
+        )
+    best = table.sort("aic").row(0, named=True)
+    logger.success(
+        f"Best by AIC: {best['variant']} "
+        f"(AIC={best['aic']:.1f}, McFadden D2={best['explained_deviance']:.3f})"
     )
 
-    class_names = ["iz_hi", "ui_hi", "both_hi"]
-    coef = result.params
-    pvals = result.pvalues
-    coef.columns = class_names
-    pvals.columns = class_names
-    rows = [
-        {
-            "class": cls,
-            "feature": feature,
-            "coef": float(coef.loc[feature, cls]),
-            "p_value": float(pvals.loc[feature, cls]),
-        }
-        for feature in coef.index
-        for cls in class_names
-    ]
-    p = out / f"gold_standard_multinomial_coeffs_{time_id()}.csv"
-    make_dir(p)
-    pl.from_dicts(rows).write_csv(p)
-    logger.success(f"Saved to {p}")
+
+@glm.command()
+def quality_report(
+    threshold_q: float = 0.60,
+    n_pcs: int = 5,
+    ks: tuple[int, ...] = (3, 4, 5),
+    refresh: bool = False,
+    data_spec: Annotated[DataSpec, Parameter(name="*")] = default_data_spec,
+    cache: Path = dp.reg.run_v1 / "quality_multinomial_compare.csv",
+):
+    if cache.exists() and not refresh:
+        table = pl.read_csv(cache)
+        logger.info(f"Loaded cached comparison from {cache}")
+    else:
+        table = pl.from_dicts(_quality_compare_rows(threshold_q, n_pcs, ks, data_spec))
+        make_dir(cache)
+        table.write_csv(cache)
+        logger.success(f"Computed and cached comparison to {cache}")
+    _print_quality_comparison(table)
 
 
 @glm.command()
 def stage2_compare(
-    threshold_q: float = 0.75,
+    threshold_q: float = 0.60,
     k: int = 4,
     n_pcs: int = 5,
     data_spec: Annotated[DataSpec, Parameter(name="*")] = default_data_spec,

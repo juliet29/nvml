@@ -16,6 +16,11 @@ def calc_qdim_edge(edge: Edge, U: xr.DataArray):
     return f_in
 
 
+def calc_intake(da: xr.DataArray):
+    da1 = da.sel({dn.is_external: 1}).sum(dim=dn.edge_num)
+    return da1
+
+
 def plan_qdim(graph: FlowGraph, U: xr.DataArray):
     U_1 = U.where(
         cond=U >= settings.wind_speed_cutoff, drop=True
@@ -31,13 +36,8 @@ def plan_qdim(graph: FlowGraph, U: xr.DataArray):
     return da
 
 
-def calc_intake(da: xr.DataArray):
-    da1 = da.sel({dn.is_external: 1}).sum(dim=dn.edge_num)
-    return da1
-
-
 def calc_interzonal_ratio(da: xr.DataArray):
-    intake = calc_intake(da)
+    intake = make_flow_data.calc_intake(da)
     internal = da.sel({dn.is_external: 0}).sum(dim=dn.edge_num)
     return internal / (intake + internal)
 
@@ -90,7 +90,7 @@ def calc_flow_qois(
     da = plan_qdim(graph, U)
 
     vals = {
-        dfc.intake: calc_intake(da),
+        dfc.intake: make_flow_data.calc_intake(da),
         dfc.iz_ratio: calc_interzonal_ratio(da),
         dfc.ui: calc_uniformity_index(graph, U),
     }

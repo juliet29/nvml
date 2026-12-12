@@ -5,6 +5,7 @@ import matplotlib
 matplotlib.use("Agg")
 import polars as pl
 from cyclopts import App
+from loguru import logger
 from plan2eplus.ezcase.ez import EZ
 from plan2eplus.visuals.data.data_plot import DataPlot
 from utils4plots import save_mpl_fig
@@ -15,7 +16,10 @@ from nvml._study.config.cstore import CONFIGS_DICT
 from nvml.df_names import dfc
 from nvml.io import get_ambient_ds_from_cfg, read_graph
 from nvml.labels import label
-from nvml.qoi.viz_plan_flow import subsurface_flow_dataarray
+from nvml.qoi.viz_plan_flow import (
+    representative_snapshot_index,
+    subsurface_flow_dataarray,
+)
 from nvml.rprep.collate import DataSpec, collate_data_from_files
 from nvml.settings import settings
 from nvml.typst_table import save_typst_table
@@ -40,15 +44,12 @@ PERF_METRICS = [
 def select_progression(df):
     high = df[df[dfc.intake] >= df[dfc.intake].quantile(0.75)]
     low = df[df[dfc.intake] <= df[dfc.intake].quantile(0.15)]
-    both = high.assign(_s=high[dfc.iz_ratio] + high[dfc.ui])
+    all_score = df[[dfc.intake, dfc.iz_ratio, dfc.ui]].rank(pct=True).min(axis=1)
     return [
         ("low_intake", "Low intake", low.sort_values(dfc.intake).iloc[len(low) // 2]),
-        ("high_intake", "High intake, low distribution", high.sort_values(dfc.iz_ratio).iloc[0]),
-        (
-            "high_distribution", "High intake and distribution",
-            high.sort_values([dfc.iz_ratio, dfc.ui], ascending=[False, True]).iloc[0],
-        ),
-        ("gold_standard", "High on all metrics", both.sort_values("_s").iloc[-1]),
+        ("high_uniformity", "High intake and uniformity", high.loc[high[dfc.ui].idxmax()]),
+        ("high_interzonal", "High intake and interzonal flow", high.loc[high[dfc.iz_ratio].idxmax()]),
+        ("gold_standard", "High on all metrics", df.loc[all_score.idxmax()]),
     ]
 
 
@@ -81,16 +82,19 @@ def progression(wind_drn: str = "N"):
             kernel="wl", label_scheme="int_ext", num_pcs=5,
         )
     ).to_pandas()
-    wind_mask = (
-        add_wind_sector_coord(get_ambient_ds_from_cfg(cfg))[dn.wind_sector].to_numpy()
-        == wind_drn
+    ambient_ds = add_wind_sector_coord(get_ambient_ds_from_cfg(cfg))
+    snapshot_ix = representative_snapshot_index(ambient_ds, wind_drn)
+    logger.info(
+        f"Snapshot for {wind_drn}: "
+        f"{float(ambient_ds[dn.wind_dir].to_numpy()[snapshot_ix]):.0f} deg, "
+        f"{float(ambient_ds[dn.wind_speed].to_numpy()[snapshot_ix]):.1f} m/s"
     )
     chosen = select_progression(df)
 
     for i, (key, name, row) in enumerate(chosen):
         graph = read_graph(cfg.make_graph_path(row[dfc.case_name]))
         case = EZ(cfg.make_case_data(row[dfc.case_name]).idf)
-        flow_da = subsurface_flow_dataarray(graph, case.objects.subsurfaces, wind_mask)
+        flow_da = subsurface_flow_dataarray(graph, case.objects.subsurfaces, snapshot_ix)
         dpl = plan_data_plot(case, flow_da)
         dpl.finalize()
         save_mpl_fig(dpl.fig, settings.fig_path("plans", f"progression_{i}_{key}"))

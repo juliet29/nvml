@@ -18,6 +18,12 @@ from nvml.labels import pretty_term
 from nvml.rprep.collate import DataSpec, collate_data_from_files
 from nvml.rrun.defn import add_lhs, baseline_rhs, combine_features
 from nvml.rrun.interfaces import get_coeff_data, get_model_summary_data
+from nvml.rrun.quality import (
+    fit_quality,
+    quality_coef_frames,
+    quality_tiers,
+    quality_variant_rhs,
+)
 from nvml.rrun.run import binomial_model, gamma_model
 from nvml.rrun.viz_coeffs import plain_log_x, plot_coeffs
 from nvml.settings import settings
@@ -200,5 +206,49 @@ def gold_standard(
     cbar.set_ticks(ticks)
     cbar.set_ticklabels([f"{np.exp(t):g}" for t in ticks])
     ax.set_xticklabels(ax.get_xticklabels(), rotation=30, ha="right", fontsize=9)
+    ax.set_yticklabels(ax.get_yticklabels(), rotation=0, fontsize=8)
+    save_mpl_fig(fig, out)
+
+
+@fig_coeffs.command()
+def quality_odds(
+    out: Path | None = None,
+    variant: str = "explicit",
+    k: int = 4,
+    threshold_q: float = 0.60,
+    n_pcs: int = 5,
+    data_spec: Annotated[DataSpec, Parameter(name="*")] = default_data_spec,
+):
+    out = out or settings.fig_path("models", f"quality_odds_{variant.replace('+', '_')}")
+    spec = data_spec._replace(num_pcs=n_pcs)
+    if "cluster" in variant:
+        spec = spec._replace(cluster_path=dp.kern.v2.clusters_h5, k=k)
+    df = collate_data_from_files(spec).to_pandas()
+    tiers = quality_tiers(df, threshold_q)
+    result = fit_quality(tiers, quality_variant_rhs(variant, n_pcs))
+    log_odds, _, annot = quality_coef_frames(result)
+
+    vmax = float(np.abs(log_odds.to_numpy()).max())
+    fig, ax = plt.subplots(
+        figsize=(5.5, 0.55 * len(log_odds) + 1.6), layout="constrained"
+    )
+    sns.heatmap(
+        log_odds,
+        ax=ax,
+        cmap=sns.diverging_palette(230, 20, as_cmap=True),
+        center=0,
+        vmin=-vmax,
+        vmax=vmax,
+        annot=annot.to_numpy(),
+        fmt="",
+        annot_kws={"fontsize": 8},
+        linewidths=0.5,
+        cbar_kws={"label": "Odds ratio"},
+    )
+    cbar = ax.collections[0].colorbar
+    ticks = [t for t in np.log([0.25, 0.5, 1, 2, 4]) if abs(t) <= vmax]
+    cbar.set_ticks(ticks)
+    cbar.set_ticklabels([f"{np.exp(t):g}" for t in ticks])
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=20, ha="right", fontsize=9)
     ax.set_yticklabels(ax.get_yticklabels(), rotation=0, fontsize=8)
     save_mpl_fig(fig, out)

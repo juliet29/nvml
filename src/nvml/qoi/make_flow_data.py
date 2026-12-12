@@ -8,8 +8,8 @@ from utils4plans.computation.loops2 import DatasetMaker
 
 from nvml import dn
 from nvml._study.config.config import MakeConfig
-from nvml.qoi.defns import calc_flow_qois
 from nvml.io import get_ambient_ds_from_cfg, read_graph
+from nvml.qoi.defns import calc_flow_qois
 from nvml.xr_helpers import wind_sector_as_str
 
 
