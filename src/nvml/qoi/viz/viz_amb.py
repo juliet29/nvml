@@ -4,12 +4,12 @@ import polars as pl
 import seaborn as sns
 import xarray as xr
 from loguru import logger
+from nvml.settings import settings
 from polars import selectors as cs
 from utils4plots.colors import DefaultColors
 
 from nvml import dn
 from nvml.labels import label
-from nvml.settings import settings
 
 AMB_UNITS = {
     dn.wind_dir: "°",
@@ -21,8 +21,8 @@ AMB_UNITS = {
 def plot_qoi_ambient_corr_dist(
     flow_qoi: xr.Dataset,
     ambient_ds: xr.Dataset,
-    qois: list[str],
-    amb_vars: list[str],
+    qois: list[str],  # TODO: add defaults
+    amb_vars: list[str],  # TODO: add defaults
     drn_range: tuple = (180, 360),
 ):
     in_range = (ambient_ds[dn.wind_dir] >= drn_range[0]) & (

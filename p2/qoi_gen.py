@@ -1,10 +1,22 @@
+from typing import Literal
+
+import xarray as xr
 from cyclopts import App
 from loguru import logger
 
+from nvml.io import get_ambient_ds_from_cfg
 from nvml.qoi.make_flow_data import FlowQOIDatasetMaker
+from nvml.qoi.viz_amb import (
+    plot_ambient_dep_scatter_per_qoi,
+)
+from p2._utils import show_or_save
 from p2.paths.active_paths import acp
 
 N_JOBS = 5
+
+BIG_SIZE = (15, 7.5)  # TODO: move to utils4plots
+# TODO: move to src
+QOI_OPTIONS = Literal["intake", "interzonal_ratio", "uniformity_index"]
 
 
 qois_app = App(
@@ -14,7 +26,7 @@ qois_app = App(
 
 
 @qois_app.command()
-def make(
+def make_dataset(
     true_run: bool = False,
     save: bool = False,
     njobs: int = N_JOBS,
@@ -27,3 +39,20 @@ def make(
         acp.graph_cfg, dir_path=out, true_run=true_run, save=save, njobs=njobs
     )
     fq.run()
+
+
+@qois_app.command()
+def make_figs():
+    pass
+
+
+@qois_app.command()
+def preview_ambient_scatter(qoi: QOI_OPTIONS, save: bool):
+    ads = get_ambient_ds_from_cfg(acp.graph_cfg)
+    fq = xr.open_dataset(acp.qois.dataset)
+
+    figs, fig_labels = plot_ambient_dep_scatter_per_qoi(
+        qoi, fq, ads
+    )  # TODO: fig size is controlled by src, fig scale set by env variable in src/domain/viz/all_figs.py
+    for f, lb in zip(figs, fig_labels):
+        show_or_save(f, save, lb)
