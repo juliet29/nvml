@@ -1,3 +1,9 @@
+# iteration-specific selections
+
+graph_cfg_selection: "msd_aug_20"
+regression_selection: "run_v1"
+kernel_selection: "v2"
+
+# -- analysis selections
 random_state: 12345
-graph_cfg: "msd_aug20"
 wind_speed_cutoff: 1.0

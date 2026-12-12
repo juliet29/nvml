@@ -1,13 +1,11 @@
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Literal
 
 import pyprojroot
 from pydantic import DirectoryPath, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict, YamlConfigSettingsSource
-from pytask import Product
 
 BASE_DIR = pyprojroot.find_root(pyprojroot.has_dir(".git"))
-TaskProduct = Annotated[Path, Product]
 
 
 class Settings(BaseSettings):
@@ -17,9 +15,13 @@ class Settings(BaseSettings):
     msd_eplus_v2: DirectoryPath
     case_names_file: str
 
+    # -- iteration-specific paths, from config.yaml ---
+    graph_cfg_selection: str
+    regression_selection: str
+    kernel_selection: str
+
     # -- experimental config ---
     random_state: int
-    graph_cfg: str
     wind_speed_cutoff: float
 
     # settings config -----

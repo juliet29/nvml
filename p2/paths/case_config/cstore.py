@@ -1,31 +1,38 @@
-from typing import Literal
+from typing import Literal, TypeGuard, get_args
 
 import polars as pl
 
-# from nvml._study._root.paths import PATH_TO_MSD_TEMP, PATH_TO_TEMP
-from nvml._study.config.case_50 import case_names_50
-from nvml._study.config.config import MakeConfig
-from nvml._paths import DataPaths
-from nvml.settings import settings
+from nvml.case_config import MakeConfig
 
-# TODO: location of external data should be in .env and settings, not hard coded here!
+# from nvml._study._root.paths import PATH_TO_MSD_TEMP, PATH_TO_TEMP
+from p2.paths.case_config.case_50 import case_names_50
+from p2.settings import settings
+
+
+class FlowGraphs:
+    base = settings.path_to_data / "flow_graphs"
+    test = base / "fg_test_1"
+    jun24_3 = base / "fg_260624_3"
+    jun30_50 = base / "fg_260630_50"
+    aug20 = base / "fg_260820"
+
+
 test_create_config = MakeConfig(
     eplus_model_source=settings.msd_eplus_v1,
     case_names=["100268"],
-    data_store=DataPaths.fg.test,
+    data_store=FlowGraphs.test,
 )
 
 jun24config = MakeConfig(
     eplus_model_source=settings.msd_eplus_v1,
     case_names=["100268", "100275", "100306"],
-    data_store=DataPaths.fg.jun24_3,
+    data_store=FlowGraphs.jun24_3,
 )
 
 case50 = MakeConfig(
     eplus_model_source=settings.msd_eplus_v1,
     case_names=case_names_50,
-    data_store=DataPaths.fg.jun30_50,
-    # json_file_name=""
+    data_store=FlowGraphs.jun30_50,
 )
 
 
@@ -38,15 +45,22 @@ def get_msd_cases_config():
     msd_cases = MakeConfig(
         eplus_model_source=path,
         case_names=case_names,
-        data_store=DataPaths.fg.aug20,
+        data_store=FlowGraphs.aug20,
         sql_file_name="results/eplusout.sql",
     )
 
     return msd_cases
 
 
-config_names = Literal["jun24", "case50", "msd_aug20", "test_create"]
-CONFIGS_DICT: dict[config_names, MakeConfig] = {
+ConfigNames = Literal["jun24", "case50", "msd_aug20", "test_create"]
+
+
+def is_config_name(val: str) -> TypeGuard[ConfigNames]:
+    VALID_CONFIGS: set[str] = set(get_args(ConfigNames))
+    return val in VALID_CONFIGS
+
+
+CONFIGS_DICT: dict[ConfigNames, MakeConfig] = {
     "jun24": jun24config,
     "test_create": test_create_config,
     "case50": case50,
