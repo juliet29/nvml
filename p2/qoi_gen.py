@@ -6,7 +6,7 @@ from loguru import logger
 
 from nvml.io import get_ambient_ds_from_cfg
 from nvml.qoi.make_flow_data import FlowQOIDatasetMaker
-from nvml.qoi.viz.all_figs import QOIFigs, generate_figures
+from nvml.qoi.viz.all_figs import QOIFigs, QOIFigureSet
 from nvml.qoi.viz.viz_amb import (
     plot_ambient_dep_scatter_per_qoi,
 )
@@ -45,11 +45,14 @@ def make_dataset(
 
 @qoi_app.command()
 def make_figs(
-    only: set[QOIFigs] = frozenset(),
+    only: frozenset[QOIFigs] = frozenset(),
 ):
     # TODO set up ActiveSettings, which controls the profile....
-    output_path = settings.path_to_figures / "qoi"
-    generate_figures(acp.graph_cfg, acp.qois.dataset, output_path, only)
+    output_path = settings.path_to_figures / "qoi"  # TODO: define fig paths
+    QOIFigureSet(acp.graph_cfg, acp.qois.dataset, output_path).generate(only)
+
+
+### ---- MORE EPHEMERAL ----
 
 
 @qoi_app.command()
