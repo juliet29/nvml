@@ -1,8 +1,8 @@
 # iteration-specific selections
 
-graph_cfg_selection: "msd_aug_20"
+graph_cfg_selection: "msd_aug20"
 qois_selection: "v1"
-exp_feat_selection: "v5"
+exp_feat_selection: "v1"
 graph_feat_selection: "v2"
 regression_selection: "v1"
 

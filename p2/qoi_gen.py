@@ -6,9 +6,11 @@ from loguru import logger
 
 from nvml.io import get_ambient_ds_from_cfg
 from nvml.qoi.make_flow_data import FlowQOIDatasetMaker
-from nvml.qoi.viz_amb import (
+from nvml.qoi.viz.all_figs import QOIFigs, generate_figures
+from nvml.qoi.viz.viz_amb import (
     plot_ambient_dep_scatter_per_qoi,
 )
+from p2._settings import settings
 from p2._utils import show_or_save
 from p2.paths.active_paths import acp
 
@@ -19,13 +21,13 @@ BIG_SIZE = (15, 7.5)  # TODO: move to utils4plots
 QOI_OPTIONS = Literal["intake", "interzonal_ratio", "uniformity_index"]
 
 
-qois_app = App(
+qoi_app = App(
     name="qois",
     help="Generate qoi data based on selected flow graphs in `config.yaml`, preview associated figures",
 )
 
 
-@qois_app.command()
+@qoi_app.command()
 def make_dataset(
     true_run: bool = False,
     save: bool = False,
@@ -41,12 +43,16 @@ def make_dataset(
     fq.run()
 
 
-@qois_app.command()
-def make_figs():
-    pass
+@qoi_app.command()
+def make_figs(
+    only: set[QOIFigs] = frozenset(),
+):
+    # TODO set up ActiveSettings, which controls the profile....
+    output_path = settings.path_to_figures / "qoi"
+    generate_figures(acp.graph_cfg, acp.qois.dataset, output_path, only)
 
 
-@qois_app.command()
+@qoi_app.command()
 def preview_ambient_scatter(qoi: QOI_OPTIONS, save: bool):
     ads = get_ambient_ds_from_cfg(acp.graph_cfg)
     fq = xr.open_dataset(acp.qois.dataset)

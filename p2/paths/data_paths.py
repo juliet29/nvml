@@ -21,11 +21,9 @@ class QOIs(LookUpTable[QOIDir]):
 
 class ExplictFeatures(LookUpTable[ExplicitFeaturesDir]):
     base = settings.path_to_data / "exp_feat"
-    aug20 = base / "aug20"
-    aug20v2 = ExplicitFeaturesDir(base / "aug20v2")
-    v3 = ExplicitFeaturesDir(base / "v3")
-    v4 = ExplicitFeaturesDir(base / "v4")
-    v5 = ExplicitFeaturesDir(base / "v5")
+    v1 = ExplicitFeaturesDir(base / "v1")
+    # v4 = ExplicitFeaturesDir(base / "v4")
+    # v5 = ExplicitFeaturesDir(base / "v5")
 
 
 class GraphFeatures(LookUpTable[GraphRepDir]):

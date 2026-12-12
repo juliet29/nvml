@@ -50,33 +50,15 @@ class Settings(BaseSettings):
         )
 
     # ------ figures ------
-    figure_profile: Literal["journal", "slides"] = "slides"
+    figure_profile: Literal["journal", "slides"] = (
+        "slides"  # TODO: add this to yaml.. # TODO: how to broadcast this.. to all_figs.py efficiently
+    )
 
     @computed_field
     @property
     def path_to_figures(self) -> Path:
         return self.artifacts / "figures" / self.figure_profile
 
-    @computed_field
-    @property
-    def figure_ext(self) -> str:
-        return "pdf" if self.figure_profile == "journal" else "svg"
-
-    def fig_path(self, *parts: str | Path) -> Path:
-        return self.path_to_figures.joinpath(*parts).with_suffix(f".{self.figure_ext}")
-
-    def results_path(self, *parts: str | Path, ext: str) -> Path:
-        return self.path_to_results.joinpath(*parts).with_suffix(f".{ext}")
-
-    @computed_field
-    @property
-    def path_to_figure_data(self) -> Path:
-        return self.artifacts / "figure_data"
-
-    def fig_data_path(self, *parts: str | Path, ext: str) -> Path:
-        return self.path_to_figure_data.joinpath(*parts).with_suffix(f".{ext}")
-
-    # ------ other artifacts ----------
     @computed_field
     @property
     def path_to_data(self) -> Path:
@@ -87,6 +69,26 @@ class Settings(BaseSettings):
     def path_to_results(self) -> Path:
         return self.artifacts / "results"
 
+    # @computed_field
+    # @property
+    # def figure_ext(self) -> str:
+    #     return "pdf" if self.figure_profile == "journal" else "svg"
+    #
+    # def fig_path(self, *parts: str | Path) -> Path:
+    #     return self.path_to_figures.joinpath(*parts).with_suffix(f".{self.figure_ext}")
+    #
+    # def results_path(self, *parts: str | Path, ext: str) -> Path:
+    #     return self.path_to_results.joinpath(*parts).with_suffix(f".{ext}")
+    #
+    # @computed_field
+    # @property
+    # def path_to_figure_data(self) -> Path:
+    #     return self.artifacts / "figure_data"
+    #
+    # def fig_data_path(self, *parts: str | Path, ext: str) -> Path:
+    #     return self.path_to_figure_data.joinpath(*parts).with_suffix(f".{ext}")
+    #
+    # ------ other artifacts ----------
     # --- config for accessing graphs..
 
 

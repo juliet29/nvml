@@ -12,7 +12,9 @@ direction_map: dict[WindDirectionBinNames, CardinalNameLiteral] = {
 
 
 class dfc:
-    case_name = "case_name"
+    case_name = (
+        "case_name"  # TODO: create as much agreement with constants as possible..
+    )
     wind_sector = dn.wind_sector
 
     # qoi

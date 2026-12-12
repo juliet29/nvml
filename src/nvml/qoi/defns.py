@@ -1,9 +1,8 @@
 import xarray as xr
 from plyze.flow_graph.interfaces import Edge, FlowGraph, ZoneNode
 
-from nvml import dn
+from nvml import das, dn
 from nvml.df_names import dfc
-from nvml.settings import settings
 
 
 # class FlowQOI(NamedTuple):
@@ -23,7 +22,7 @@ def calc_intake(da: xr.DataArray):
 
 def plan_qdim(graph: FlowGraph, U: xr.DataArray):
     U_1 = U.where(
-        cond=U >= settings.wind_speed_cutoff, drop=True
+        cond=U >= das.wind_speed_cutoff, drop=True
     )  # NOTE: dropping U < 1 m/s -> can do some quantile analysis later
 
     flows = [calc_qdim_edge(edge, U_1) for edge in graph.edges_with_data]
@@ -37,7 +36,7 @@ def plan_qdim(graph: FlowGraph, U: xr.DataArray):
 
 
 def calc_interzonal_ratio(da: xr.DataArray):
-    intake = make_flow_data.calc_intake(da)
+    intake = calc_intake(da)
     internal = da.sel({dn.is_external: 0}).sum(dim=dn.edge_num)
     return internal / (intake + internal)
 
@@ -64,7 +63,7 @@ def calc_zone_inflow_across_plan(G: FlowGraph, U: xr.DataArray):
         return net_inflow_per_area
 
     U_1 = U.where(
-        cond=U >= settings.wind_speed_cutoff, drop=True
+        cond=U >= das.wind_speed_cutoff, drop=True
     )  # NOTE: dropping U < 1 m/s -> can do some quantile analysis later, need to put in config
     inflows = [i for i in (calc(z) for z in G.zone_nodes) if i is not None]
     zone_ix = list(range(len(inflows)))
@@ -90,7 +89,7 @@ def calc_flow_qois(
     da = plan_qdim(graph, U)
 
     vals = {
-        dfc.intake: make_flow_data.calc_intake(da),
+        dfc.intake: calc_intake(da),
         dfc.iz_ratio: calc_interzonal_ratio(da),
         dfc.ui: calc_uniformity_index(graph, U),
     }

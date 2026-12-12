@@ -1,14 +1,10 @@
 import matplotlib.pyplot as plt
 import numpy as np
-import polars as pl
 import seaborn as sns
 import xarray as xr
-from loguru import logger
-from nvml.settings import settings
-from polars import selectors as cs
 from utils4plots.colors import DefaultColors
 
-from nvml import dn
+from nvml import das, dfc, dn
 from nvml.labels import label
 
 AMB_UNITS = {
@@ -18,11 +14,11 @@ AMB_UNITS = {
 }
 
 
-def plot_qoi_ambient_corr_dist(
+def plot_amb_distrib_of_corr(
     flow_qoi: xr.Dataset,
     ambient_ds: xr.Dataset,
-    qois: list[str],  # TODO: add defaults
-    amb_vars: list[str],  # TODO: add defaults
+    qois: list[str] = [dfc.intake, dfc.iz_ratio, dfc.ui],
+    amb_vars: list[str] = [dn.wind_dir, dn.wind_speed, dn.t_out],
     drn_range: tuple = (180, 360),
 ):
     in_range = (ambient_ds[dn.wind_dir] >= drn_range[0]) & (
@@ -69,8 +65,12 @@ def plot_qoi_ambient_corr_dist(
     return figs, [period for period, _ in periods]
 
 
-def get_random_plans(da: xr.DataArray | xr.Dataset, n_samples: int = 4):
-    rng = np.random.default_rng(seed=settings.random_state)
+def get_random_plans(
+    da: xr.DataArray | xr.Dataset,
+    n_samples: int = 4,
+    random_state: int = das.random_state,
+):
+    rng = np.random.default_rng(seed=random_state)
     idx = rng.choice(da.sizes[dn.case_name], size=n_samples, replace=False)
     return da.isel({dn.case_name: idx})
 
@@ -94,6 +94,7 @@ def plot_ambient_dep_scatter_per_qoi(
     n_plans: int = 4,
     sample_frac: float = 0.1,
     wind_sample_frac: float = 0.3,
+    random_state: int = das.random_state,
 ):
 
     df = prep_df(qoi, flow_qoi, ambient_ds, n_plans).reset_index()
@@ -104,13 +105,11 @@ def plot_ambient_dep_scatter_per_qoi(
         is_wind = amb_var == dn.wind_dir
         if is_wind:
             in_range = df[df[dn.wind_dir].between(*drn_range)]
-            data = in_range.sample(
-                frac=wind_sample_frac, random_state=settings.random_state
-            )
+            data = in_range.sample(frac=wind_sample_frac, random_state=random_state)
         else:
-            data = df.sample(frac=sample_frac, random_state=settings.random_state)
+            data = df.sample(frac=sample_frac, random_state=random_state)
         g = sns.lmplot(
-            data,
+            data,  # pyright: ignore[reportArgumentType]
             x=amb_var,
             y=qoi,
             col=dn.case_name,
@@ -131,45 +130,5 @@ def plot_ambient_dep_scatter_per_qoi(
 
     amb_vars = [dn.wind_dir, dn.wind_speed, dn.t_out]
     figs = [make(i).figure for i in amb_vars]
-    return figs, amb_vars
-    # return make(qoi).figure
-
-
-def plot_ambient_dep_box_per_qoi(
-    qoi: str,
-    flow_qoi: xr.Dataset,
-    ambient_ds: xr.Dataset,
-    drn_range: tuple = (180, 360),
-    n_plans: int = 50,
-):
-    # TODO: Rotate axes or make the plot bigger
-
-    logger.info(f"Making plot for {qoi}")
-    pdf = prep_df(qoi, flow_qoi, ambient_ds, n_plans)
-    df = (
-        pl.from_pandas(pdf, include_index=True)
-        .filter(pl.col(dn.wind_dir) > drn_range[0])
-        .filter(pl.col(dn.wind_dir) < drn_range[1])
-    )
-
-    all_corrs = pl.concat(
-        [
-            sub.drop_nulls()
-            .select(cs.float())
-            .corr()
-            .with_columns(
-                pl.lit(case[0]).alias(dn.case_name),
-                pl.Series(dn.label, sub.select(cs.float()).columns),
-            )
-            for case, sub in df.partition_by(dn.case_name, as_dict=True).items()
-        ]
-    )
-
-    g = sns.catplot(
-        data=all_corrs.filter(pl.col(dn.label) != qoi).to_pandas(),
-        x=dn.label,
-        y=qoi,
-        kind="box",
-        hue=dn.label,
-    )
-    return g.figure
+    labels = [f"{qoi}_{v}" for v in amb_vars]
+    return figs, labels
