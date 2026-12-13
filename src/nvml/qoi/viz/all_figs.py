@@ -31,8 +31,8 @@ class QOIFigureSet:
 
     @cached_property
     def data(self):
-        ads = get_ambient_ds_from_cfg(self.graph_cfg)
         fq = xr.open_dataset(self.qoi_path)
+        ads = get_ambient_ds_from_cfg(self.graph_cfg)
         return fq, ads
 
     def qoi_distrib(self):
@@ -41,15 +41,14 @@ class QOIFigureSet:
         # return plot_qoi_distrib(fq)
 
     def amb_distrib_of_corr(self):
-        fq, ads = self.data
-        return plot_amb_distrib_of_corr(fq, ads)
+        return plot_amb_distrib_of_corr(*self.data)
 
     def amb_scatter(self):
-        fq, ads = self.data
-        return plot_ambient_dep_scatter_per_qoi(dfc.intake, fq, ads)
+        return plot_ambient_dep_scatter_per_qoi(dfc.intake, *self.data)
 
     def generate(self, only: frozenset[QOIFigs] = frozenset()):
         figs_to_produce: dict[QOIFigs, FigureProducer] = {
+            # QOIFigs.qoi_distrib: self.qoi_distrib,
             QOIFigs.amb_distrib_of_corr: self.amb_distrib_of_corr,
             QOIFigs.amb_scatter: self.amb_scatter,
         }

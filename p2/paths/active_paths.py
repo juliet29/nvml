@@ -24,6 +24,10 @@ class ActivePaths(NamedTuple):
         return DataPaths.qois()[self.qois_selection]
 
     @property
+    def exp_feat(self):
+        return DataPaths.exp_feat()[self.exp_feat_selection]
+
+    @property
     def graph_feat(self):
         return DataPaths.graph_feat()[self.graph_feat_selection]
 

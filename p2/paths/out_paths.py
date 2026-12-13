@@ -1,5 +1,2 @@
-from enum import StrEnum
-
-
-class CaseFigure(StrEnum):
+class FigurePaths:
     qoi = "qoi"

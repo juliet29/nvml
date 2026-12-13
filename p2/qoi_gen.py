@@ -13,6 +13,7 @@ from nvml.qoi.viz.viz_amb import (
 from p2._settings import settings
 from p2._utils import show_or_save
 from p2.paths.active_paths import acp
+from p2.paths.out_paths import FigurePaths
 
 N_JOBS = 5
 
@@ -22,8 +23,8 @@ QOI_OPTIONS = Literal["intake", "interzonal_ratio", "uniformity_index"]
 
 
 qoi_app = App(
-    name="qois",
-    help="Generate qoi data based on selected flow graphs in `config.yaml`, preview associated figures",
+    name="qoi",
+    help="Generate qoi data and figures based on flow graphs and qois selected in `config.yaml` and , preview associated figures",
 )
 
 
@@ -31,7 +32,7 @@ qoi_app = App(
 def make_dataset(
     true_run: bool = False,
     save: bool = False,
-    njobs: int = N_JOBS,
+    njobs: int = 5,
 ):
     out = acp.qois.dataset
     logger.info(
@@ -48,7 +49,7 @@ def make_figs(
     only: frozenset[QOIFigs] = frozenset(),
 ):
     # TODO set up ActiveSettings, which controls the profile....
-    output_path = settings.path_to_figures / "qoi"  # TODO: define fig paths
+    output_path = settings.path_to_figures / FigurePaths.qoi
     QOIFigureSet(acp.graph_cfg, acp.qois.dataset, output_path).generate(only)
 
 
