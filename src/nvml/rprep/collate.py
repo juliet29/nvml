@@ -8,7 +8,7 @@ import xarray as xr
 from loguru import logger
 
 from nvml import dn
-from nvml.df_names import dfc, direction_map
+from nvml.df_names import dfc
 from nvml.flearn.cluster.get_features import create_features
 from nvml.flearn.cluster.interfaces import ClusterData, ClusterId
 from nvml.flearn.graphs.labels import LabelSchemeNames
@@ -25,28 +25,6 @@ class RegDataId(NamedTuple):
 
 
 # TODO: this should be in feature explicit!
-class RegDataPaths(NamedTuple):
-    features_const: Path
-    features_wdep: Path
-
-    @property
-    def fc(self):
-        return pl.read_parquet(self.features_const)
-
-    @property
-    def fw(self):
-        return pl.read_parquet(self.features_wdep)
-
-
-def prepare_core_feature_df(rdp: RegDataPaths, wind_dir: WindDirectionBinNames):
-    if wind_dir in direction_map.keys():
-        long_card_drn = direction_map.get(wind_dir)
-        wdf = rdp.fw.filter(pl.col(dfc.wind_sector) == long_card_drn)
-        df = rdp.fc.join(wdf, on=dfc.case_name)
-    else:
-        df = rdp.fc
-
-    return df
 
 
 def prepare_pca_df(pca_path: Path, pca_id: PCAId, n: int):

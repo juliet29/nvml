@@ -7,7 +7,7 @@ from plyze.flow_graph.interfaces import ZoneNodeData
 from plyze.qoi.xarray_helpers import CardinalNameLiteral
 
 from nvml import dn
-from nvml._study.config.config import MakeConfig
+from nvml.case_config import MakeConfig
 from nvml.io import get_ambient_ds_from_cfg, read_graph
 from nvml.xr_helpers import WindPolarsEnum, add_wind_sector_coord
 

@@ -1,7 +1,7 @@
 from plan2eplus.ezcase.ez import EZ
 from plan2eplus.visuals.simple_plots import make_base_plot
 
-from nvml._study.config.config import MakeConfig
+from nvml.case_config import MakeConfig
 
 
 def plot_one(cfg: MakeConfig, case_name: str):

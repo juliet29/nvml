@@ -8,7 +8,7 @@ from rich.pretty import pretty_repr
 from utils4plans.lists import get_unique_one
 
 from nvml.constants import DataNames
-from nvml.fexp.coinc_helpers.interfaces import EdgeAndNormal, ZoneAndOutwardNormals
+from nvml.fexp.wind_dep.coinc_helpers.interfaces import EdgeAndNormal, ZoneAndOutwardNormals
 
 """Properties derived from the graph, idf, or both"""
 

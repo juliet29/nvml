@@ -9,9 +9,9 @@ from plyze.flow_graph.interfaces import FlowGraph
 from plyze.qoi.xarray_helpers import CardinalNameLiteral
 
 from nvml.constants import DataNames as dn
-from nvml.fexp.coinc_helpers.angles import wind_angles_to_vector
-from nvml.fexp.coinc_helpers.incident import make_zone_outward_normal_da
-from nvml.fexp.coinc_helpers.intext import get_normals_for_windows_across_zones
+from nvml.fexp.wind_dep.coinc_helpers.angles import wind_angles_to_vector
+from nvml.fexp.wind_dep.coinc_helpers.incident import make_zone_outward_normal_da
+from nvml.fexp.wind_dep.coinc_helpers.intext import get_normals_for_windows_across_zones
 
 
 class CoincidentType(Enum):

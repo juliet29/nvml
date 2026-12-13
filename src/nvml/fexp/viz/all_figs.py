@@ -6,8 +6,9 @@ from pathlib import Path
 from utils4plots import FigureProducer, ProfileName, save_figure_set
 
 from nvml import das, dfc
-from nvml.rprep.collate import RegDataPaths, prepare_core_feature_df
-from nvml.rprep.viz_collate import plot_feature_distributions
+from nvml.fexp.data.interfaces import RegDataPaths
+from nvml.fexp.data.read import prepare_exp_features_df
+from nvml.fexp.viz.viz_distributions import plot_feature_distributions
 from nvml.xr_helpers import WindDirectionBinNames
 
 
@@ -24,7 +25,7 @@ class FexpFigureSet:
 
     @cached_property
     def df(self):
-        return prepare_core_feature_df(self.reg_dp, self.wind_drn)
+        return prepare_exp_features_df(self.reg_dp, self.wind_drn)
 
     def feat_distrib(self):
         return plot_feature_distributions(self.df, dfc.get_features())

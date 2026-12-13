@@ -5,7 +5,7 @@ from icecream import ic
 from plan2eplus.ezcase.ez import EZ
 from plan2eplus.geometry.directions import WallNormal
 
-from nvml._study.config.config import MakeConfig
+from nvml.case_config import MakeConfig
 from nvml._study.config.cstore import CONFIGS_DICT
 from nvml.constants import DataNames as dn
 from nvml.regression.coinc import calc_plan_coinc, tabulate_coinc_features

@@ -1,4 +1,3 @@
-from pathlib import Path
 from typing import Any
 
 import polars as pl
@@ -7,17 +6,17 @@ from plan2eplus.ezcase.ez import EZ
 from utils4plans.computation.loops2 import DatasetMaker
 from utils4plans.io import make_dir
 
-from nvml._study.config.config import MakeConfig
+from nvml.case_config import MakeConfig
+from nvml.fexp.data.gather import gather_constant_data, gather_wind_dependent_data
+from nvml.fexp.data.interfaces import RegDataPaths
 from nvml.io import get_ambient_ds_from_cfg, read_graph
-from nvml.fexp.make_fexp.gather import gather_constant_data, gather_wind_dependent_data
 
 
 class RegDatasetMaker(DatasetMaker):
     def __init__(
         self,
         cfg: MakeConfig,
-        wdep_path: Path,
-        const_path: Path,
+        rdp: RegDataPaths,
         true_run: bool = False,
         save: bool = False,
         njobs: int = 3,
@@ -25,17 +24,17 @@ class RegDatasetMaker(DatasetMaker):
     ) -> None:
         self.cfg = cfg
         file_name = ""
-        super().__init__(cfg, wdep_path, file_name, true_run, save, njobs, test_rng)
+        super().__init__(cfg, rdp.wind_dep, file_name, true_run, save, njobs, test_rng)
         self.ambient_ds = get_ambient_ds_from_cfg(self.cfg)
 
-        self.wdep_path = wdep_path
+        self.wdep_path = rdp.wind_dep
 
-        make_dir(const_path)
-        self.const_path = const_path
+        make_dir(rdp.constants)
+        self.const_path = rdp.constants
 
     def process_fx(self, obj: None | Any = None, ix: int = 0):
+        case_name = self.cfg.get_one_case(ix)
         try:
-            case_name = self.cfg.get_one_case(ix)
             G = read_graph(self.cfg.get_one_graph_path(ix))
             if not G:
                 logger.critical(f"No graph for {case_name}, skipping..")

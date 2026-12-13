@@ -1,6 +1,6 @@
 from cyclopts import App
 
-from nvml._study.config.config import MakeConfig
+from nvml.case_config import MakeConfig
 from nvml._study.config.cstore import CONFIGS_DICT
 from nvml.regression.area import calc_plan_area_metrics
 from nvml.regression.qoi import calc_qdim_quantity, gather_qdim

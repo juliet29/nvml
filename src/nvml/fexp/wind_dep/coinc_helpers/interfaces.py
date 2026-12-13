@@ -2,7 +2,7 @@ from typing import NamedTuple
 
 from plan2eplus.geometry.directions import WallNormal
 
-from nvml.fexp.coinc_helpers.angles import wind_angles_to_vector
+from nvml.fexp.wind_dep.coinc_helpers.angles import wind_angles_to_vector
 
 
 class EdgeAndNormal(NamedTuple):

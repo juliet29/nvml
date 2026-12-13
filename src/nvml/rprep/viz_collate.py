@@ -48,8 +48,18 @@ def plot_group_corr(df: pl.DataFrame, features: list[str], title: str):
 
     fig, ax = plt.subplots(figsize=(1.2 + 0.9 * len(features), 1 + 0.8 * len(features)))
     sns.heatmap(
-        corr, ax=ax, mask=mask, cmap=cmap, center=0, vmin=-1, vmax=1,
-        square=True, linewidths=0.5, annot=True, cbar=False, fmt=".2f",
+        corr,
+        ax=ax,
+        mask=mask,
+        cmap=cmap,
+        center=0,
+        vmin=-1,
+        vmax=1,
+        square=True,
+        linewidths=0.5,
+        annot=True,
+        cbar=False,
+        fmt=".2f",
     )
     ax.set_title(title)
     ax.set_xticklabels(ax.get_xticklabels(), rotation=45, ha="right")
@@ -62,9 +72,7 @@ def plot_feature_qoi_corr(df: pl.DataFrame, features: list[str], qois: list[str]
     sub = df.select(features + qois).with_columns(
         [pl.col(c).cast(pl.Int8) for c in features if df.schema[c] == pl.Boolean]
     )
-    corr = (
-        sub.to_pandas().corr().loc[features, qois].rename(index=label, columns=label)
-    )
+    corr = sub.to_pandas().corr().loc[features, qois].rename(index=label, columns=label)
     cmap = sns.diverging_palette(230, 20, as_cmap=True)
     fig, ax = plt.subplots(figsize=(1.6 * len(qois) + 2, 0.5 * len(features) + 1))
     sns.heatmap(
@@ -72,25 +80,4 @@ def plot_feature_qoi_corr(df: pl.DataFrame, features: list[str], qois: list[str]
     )
     ax.set_xticklabels(ax.get_xticklabels(), rotation=45, ha="right")
     ax.set_yticklabels(ax.get_yticklabels(), rotation=0)
-    return fig
-
-
-def plot_feature_distributions(df: pl.DataFrame, features: list[str]):
-    ncol = 3
-    nrow = int(np.ceil(len(features) / ncol))
-    fig, axes = plt.subplots(nrow, ncol, figsize=(4 * ncol, 3 * nrow))
-    flat = axes.flatten()
-
-    def panel(ax, feature: str):
-        values = df[feature]
-        if df.schema[feature] == pl.Boolean:
-            values = values.cast(pl.Int8)
-        ax.hist(values.to_numpy(), bins=30, color="steelblue", edgecolor="white")
-        ax.set_title(label(feature))
-
-    for ax, feature in zip(flat, features):
-        panel(ax, feature)
-    for ax in flat[len(features):]:
-        ax.axis("off")
-    fig.tight_layout()
     return fig

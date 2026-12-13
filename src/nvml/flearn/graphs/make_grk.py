@@ -9,7 +9,7 @@ from loguru import logger
 from plyze.flow_graph.interfaces import FlowGraph
 from utils4plans.computation.loops2 import DatasetMaker
 
-from nvml._study.config.config import MakeConfig
+from nvml.case_config import MakeConfig
 from nvml.io import read_graph
 from nvml.flearn.graphs.labels import LabelSchemeNames, LabelTags, try_all_labels
 

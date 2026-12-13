@@ -2,7 +2,7 @@ import numpy as np
 import xarray as xr
 
 from nvml.constants import DataNames as dn
-from nvml.fexp.coinc_helpers.interfaces import ZoneAndOutwardNormals
+from nvml.fexp.wind_dep.coinc_helpers.interfaces import ZoneAndOutwardNormals
 
 
 def pad_array(data: list[list[np.ndarray]]):

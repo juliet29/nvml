@@ -6,7 +6,7 @@ from loguru import logger
 from matplotlib.axes import Axes
 from plyze.flow_graph.interfaces import FlowGraph
 
-from nvml._study.config.config import MakeConfig
+from nvml.case_config import MakeConfig
 
 matplotlib.use("module://matplotlib-backend-kitty")
 

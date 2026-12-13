@@ -1,7 +1,7 @@
 from plyze.flow_graph.interfaces import ZoneNodeData
 
 from nvml import dn
-from nvml._study.config.config import MakeConfig
+from nvml.case_config import MakeConfig
 from nvml.io import read_graph
 
 DIFF_THRESHOLD = 0.1

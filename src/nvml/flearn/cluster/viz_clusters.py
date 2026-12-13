@@ -6,7 +6,7 @@ import polars as pl
 from loguru import logger
 from matplotlib.axes import Axes
 
-from nvml._study.config.config import MakeConfig
+from nvml.case_config import MakeConfig
 from nvml.flearn.cluster.interfaces import ClusterData
 from nvml.flearn.graphs.labels import LabelSchemeNames
 from nvml.flearn.graphs.viz_graphs import plot_one
