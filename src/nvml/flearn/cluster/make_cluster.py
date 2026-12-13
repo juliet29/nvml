@@ -36,7 +36,7 @@ def make_cluster_data_with_silhouette_scores(X: NDArray, k: int):
 
 
 def save_clusters(
-    kernel_path: Path, out_path: Path, n_clusters: list[int] = [2, 3, 4, 5]
+    kernel_path: Path, out_path: Path, n_clusters: list[int] = das.n_clusters
 ):
 
     def make(kernel, scheme, k):

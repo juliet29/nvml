@@ -1,7 +1,6 @@
 import matplotlib.cm as cm
 import numpy as np
 import polars as pl
-import seaborn as sns
 from matplotlib.axes import Axes
 from matplotlib.colors import Colormap
 from sklearn.cluster import SpectralClustering
@@ -38,13 +37,7 @@ def study_sil_score(X: np.ndarray, k_to_try: list[int]):
         {spc.k: k_to_try, spc.score: scores},
         schema_overrides={spc.k: pl.Categorical},
         strict=False,
-    )
-    return df
-
-
-def score_plot(df: pl.DataFrame, ax: Axes):
-    sns.pointplot(data=df, x=spc.k, y=spc.score, ax=ax)
-
+    ) return df
 
 def sil_dist_plot(
     X: np.ndarray,

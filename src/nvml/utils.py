@@ -12,6 +12,7 @@ class ActiveSettings(NamedTuple):
     random_state: int
     wind_speed_cutoff: float
     wind_drn: WindDirectionBinNames
+    n_clusters: list[int]
 
 
-das = ActiveSettings("slides", 12345, 1, "N")
+das = ActiveSettings("slides", 12345, 1, "N", [2, 3, 4, 5])

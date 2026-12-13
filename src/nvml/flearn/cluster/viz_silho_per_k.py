@@ -1,23 +1,27 @@
 from pathlib import Path
 
-import h5py
 import matplotlib.pyplot as plt
-import numpy as np
-from nvml.settings import settings
-from utils4plots import save_mpl_fig
 
-from nvml import DataPaths as dp
-from nvml.flearn.cluster.viz_sil import score_plot, study_sil_score
+from nvml import das
+from nvml.flearn.interfaces import ClusterData, ClusterId, KernelId
 
 
-def silhouette(
-    kernel: str = "wl",
-    label: str = "int_ext",
-    out: Path = settings.fig_path("cluster", "silhouette"),
+def sil_score(cd: ClusterData):
+    return float(cd.coeffs.mean())
+
+
+def plot_silho_per_k(
+    cluster_path: Path, kernel_id: KernelId, n_clusters: list[int] = das.n_clusters
 ):
-    with h5py.File(dp.kern.v2.kernel_matrices_h5, "r") as f:
-        X = np.array(f[f"{kernel}/{label}"])
-    scores = study_sil_score(X, [2, 3, 4, 5])
+    def score(k):
+        cid = ClusterId(kernel_id.kernel, kernel_id.scheme, k)
+        cd = ClusterData.load(cluster_path, cid)
+        return sil_score(cd)
+
+    scores = [score(i) for i in n_clusters]
+
     fig, ax = plt.subplots()
-    score_plot(scores, ax)
-    save_mpl_fig(fig, out)
+    ax.plot(n_clusters, scores, marker="o")
+    ax.set(xlabel="k", ylabel="Silhouette score")
+
+    return fig, kernel_id.path_name
