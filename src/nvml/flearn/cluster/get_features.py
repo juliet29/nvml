@@ -1,6 +1,6 @@
 import numpy as np
 
-from nvml.flearn.cluster.interfaces import ClusterData
+from nvml.flearn.interfaces import ClusterData
 
 
 def create_features(cd: ClusterData):

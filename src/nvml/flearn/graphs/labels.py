@@ -1,7 +1,9 @@
-from typing import Literal, get_args
+from typing import get_args
 
 import networkx as nx
 from plyze.flow_graph.interfaces import FlowGraph
+
+from nvml.flearn.interfaces import LabelSchemeNames
 
 # from copy import deepcopy
 
@@ -57,9 +59,6 @@ def external_internal_edge_label(G: FlowGraph):
     d.update({i.as_tuple: 2 for i in G.edges_with_data if i.is_external})
     nx.set_edge_attributes(G, d, LabelTags.EDGE_LABEL)
     return G
-
-
-LabelSchemeNames = Literal["null", "int_ext", "area_ratio", "discrete_area_ratio"]
 
 
 class LabelSchemes:

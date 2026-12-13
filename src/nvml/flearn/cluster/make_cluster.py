@@ -9,12 +9,12 @@ from numpy.typing import NDArray
 from sklearn.cluster import SpectralClustering
 from sklearn.metrics import silhouette_samples
 
-from nvml.settings import settings
+from nvml import das
 from nvml.flearn.graphs.labels import LabelSchemeNames
 from nvml.flearn.kernel.interfaces import KernelNames
 
 
-def cluster(X: NDArray, k: int, random_state: int = settings.random_state):
+def cluster(X: NDArray, k: int, random_state: int = das.random_state):
     model = SpectralClustering(
         n_clusters=k,
         affinity="precomputed",

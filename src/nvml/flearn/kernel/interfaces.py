@@ -1,5 +1,5 @@
 from functools import partial
-from typing import Callable, Literal
+from typing import Callable
 
 import numpy as np
 from grakel import Graph as grk_graph
@@ -12,8 +12,9 @@ from grakel import (  # noqa
     WeisfeilerLehman,
 )
 
+from nvml.flearn.interfaces import KernelNames
+
 KFxType = Callable[[list[grk_graph]], np.ndarray]
-KernelNames = Literal["wl", "sp", "sm"]
 
 
 def mkf(grk_class: type[Kernel], **kwargs):

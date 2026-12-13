@@ -1,6 +1,6 @@
 from itertools import product
 from pathlib import Path
-from typing import NamedTuple, get_args
+from typing import get_args
 
 import h5py
 import numpy as np
@@ -8,44 +8,7 @@ from loguru import logger
 from numpy.typing import NDArray
 from sklearn.decomposition import KernelPCA
 
-from nvml.flearn.graphs.labels import LabelSchemeNames
-from nvml.flearn.kernel.interfaces import KernelNames
-
-
-class PCAId(NamedTuple):
-    kernel: KernelNames
-    scheme: LabelSchemeNames
-
-    @property
-    def name(self):
-        cname = f"{self.kernel}/{self.scheme}"
-        return cname
-
-    @property
-    def as_tuple(self):
-        return (self.kernel, self.scheme)
-
-    @property
-    def path_name(self):
-        cname = f"{self.kernel}_{self.scheme}"
-        return cname
-
-
-class PCANames:
-    components = "components"
-    eigenvalues = "eigenvalues"
-
-
-class PCAData(NamedTuple):
-    input: h5py.Group
-
-    @property
-    def components(self) -> NDArray:
-        return np.array(self.input[PCANames.components])
-
-    @property
-    def eigenvalues(self) -> NDArray:
-        return np.array(self.input[PCANames.eigenvalues])
+from nvml.flearn.interfaces import KernelNames, LabelSchemeNames, PCANames
 
 
 def compute_pca(X: NDArray):
