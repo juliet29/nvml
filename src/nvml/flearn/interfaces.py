@@ -1,18 +1,17 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, NamedTuple
+from typing import ClassVar, Generic, Iterable, Literal, Self, TypeVar
 
+import h5py
+import numpy as np
 from numpy.typing import NDArray
 
-from nvml.io import read_h5_array
-
-# TODO: naming, and data access.. for graphs, kernel, pca, cluster
 LabelSchemeNames = Literal["null", "int_ext", "area_ratio", "discrete_area_ratio"]
 KernelNames = Literal["wl", "sp", "sm"]
 
 
 @dataclass
-class PCAId:
+class KernelId:
     kernel: KernelNames
     scheme: LabelSchemeNames
 
@@ -25,47 +24,67 @@ class PCAId:
 
     @property
     def path_name(self):
-        cname = f"{self.kernel}_{self.scheme}"
-        return cname
+        return f"{self.kernel}_{self.scheme}"
 
 
 @dataclass
-class ClusterId(PCAId):
+class ClusterId(KernelId):
     k: int
 
     def get_name(self) -> str:
         return f"{self.kernel}/{self.scheme}/{self.k}"
 
 
-class PCANames:
-    components = "components"
-    eigenvalues = "eigenvalues"
+# TODO: these might reasonably live in a utils
+def read_h5_array(path: Path, key: str) -> NDArray:
+    with h5py.File(path, "r") as f:
+        return np.array(f[key])
 
-    def as_list(self, name):
-        comps, eigs = tuple(f"{name}/{i}" for i in [self.components, self.eigenvalues])
-        return comps, eigs
+
+IdT = TypeVar("IdT", bound=KernelId)
 
 
 @dataclass
-class PCAData:
-    id: PCAId
+class H5GroupData(Generic[IdT]):
+    id: IdT
+    FIELDS: ClassVar[tuple[str, ...]]
+
+    def save(self, f: h5py.File):
+        for name in self.FIELDS:
+            f.create_dataset(
+                f"{self.id.get_name()}/{name}",
+                data=getattr(self, name),
+                compression="gzip",
+            )
+
+    @classmethod
+    def load(cls, path: Path, id: IdT) -> Self:
+        key = id.get_name()
+        arrays = {name: read_h5_array(path, f"{key}/{name}") for name in cls.FIELDS}
+        return cls(id, **arrays)
+
+
+@dataclass
+class KernelData(H5GroupData[KernelId]):
+    matrix: NDArray
+    FIELDS: ClassVar[tuple[str, ...]] = ("matrix",)
+
+
+@dataclass
+class PCAData(H5GroupData[KernelId]):
     components: NDArray
     eigenvalues: NDArray
-
-    @classmethod
-    def load(cls, path: Path, id: PCAId):
-        comps, eigs = PCANames().as_list(id.get_name())
-        return cls(id, read_h5_array(path, comps), read_h5_array(path, eigs))
+    FIELDS: ClassVar[tuple[str, ...]] = ("components", "eigenvalues")
 
 
 @dataclass
-class ClusterData(NamedTuple):
-    id: ClusterId
+class ClusterData(H5GroupData[ClusterId]):
     labels: NDArray
     coeffs: NDArray
+    FIELDS: ClassVar[tuple[str, ...]] = ("labels", "coeffs")
 
-    @classmethod
-    def load(cls, path: Path, id: ClusterId):
-        dataset = read_h5_array(path, id.get_name())
-        # TODO: issues is that these are read differntly...
-        return cls(id, labels=dataset[0], coeffs=dataset[1])
+
+def save_group_datasets(out_path: Path, items: Iterable[H5GroupData]):
+    with h5py.File(out_path, "w") as f:
+        for data in items:
+            data.save(f)

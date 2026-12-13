@@ -1,18 +1,15 @@
 from pathlib import Path
 from typing import NamedTuple
 
-import h5py
-import numpy as np
 import polars as pl
 import xarray as xr
 from loguru import logger
+from nvml.flearn.cluster.interfaces import ClusterId
 
 from nvml import dn
 from nvml.df_names import dfc
-from nvml.flearn.cluster.get_features import create_features
-from nvml.flearn.cluster.interfaces import ClusterData, ClusterId
 from nvml.flearn.graphs.labels import LabelSchemeNames
-from nvml.flearn.kernel.interfaces import KernelNames
+from nvml.flearn.interfaces import KernelNames
 from nvml.flearn.pca.make_pca import PCAId
 from nvml.xr_helpers import WindDirectionBinNames
 
@@ -25,22 +22,6 @@ class RegDataId(NamedTuple):
 
 
 # TODO: this should be in feature explicit!
-
-
-def prepare_pca_df(pca_path: Path, pca_id: PCAId, n: int):
-    f = h5py.File(pca_path, "r")
-    arr = np.array(f[pca_id.name][dn.components])  # pyright: ignore[reportIndexIssue]
-
-    pca = arr[:, :n]
-    pcns = [f"pc_{i}" for i in range(n)]
-    pca_df = pl.DataFrame(pca, schema=pcns)
-    return pca_df
-
-
-def prepare_cluster_df(cluster_path: Path, cid: ClusterId):
-    cd = ClusterData.from_id(cluster_path, cid)
-    feature = create_features(cd)
-    return pl.DataFrame({dfc.cluster: feature})
 
 
 def prepare_qoi_df(qoi_path: Path):

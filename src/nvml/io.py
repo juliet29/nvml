@@ -1,9 +1,6 @@
 from pathlib import Path
 
-import h5py
-import numpy as np
 import xarray as xr
-from numpy.typing import NDArray
 from plyze import FlowGraphModel
 from plyze.flow_graph.create.main import make_ambient_data
 from plyze.flow_graph.interfaces import FlowGraph
@@ -48,8 +45,3 @@ def get_ambient_ds_from_cfg(cfg: MakeConfig, ix: int = 0):
     res = get_ambient_data_as_ds(cfg.get_one_case_data(ix).sql)
     res = add_wind_sector_coord(res)
     return res
-
-
-def read_h5_array(path: Path, key: str) -> NDArray:
-    with h5py.File(path, "r") as f:
-        return np.array(f[key])

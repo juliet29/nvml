@@ -5,17 +5,17 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 from cyclopts import App
+from nvml._study.config.cstore import CONFIGS_DICT
+from nvml.flearn.cluster.interfaces import ClusterData
+from nvml.settings import settings
 from utils4plots import save_mpl_fig
 from utils4plots.colors import DefaultColors
 
 from nvml import DataPaths as dp
-from nvml._study.config.cstore import CONFIGS_DICT
-from nvml.flearn.cluster.interfaces import ClusterData
 from nvml.flearn.cluster.viz_sil import score_plot, study_sil_score
-from nvml.flearn.pca.make_pca import PCAId
+from nvml.flearn.pca.make_pca import KernelId
 from nvml.flearn.pca.viz_scree import plot_scree
 from nvml.io import read_graph
-from nvml.settings import settings
 
 fig_learned = App("learned")
 
@@ -30,7 +30,7 @@ def scree(
     label: str = "int_ext",
     out: Path = settings.fig_path("pca", "scree"),
 ):
-    fig = plot_scree(dp.kern.v2.pca_h5, PCAId(kernel, label))
+    fig = plot_scree(dp.kern.v2.pca_h5, KernelId(kernel, label))
     save_mpl_fig(fig, out)
 
 
@@ -51,8 +51,13 @@ def cluster_graphs(kernel: str = "wl", label_scheme: str = "int_ext"):
                 for n in graph.nodes
             ]
             nx.draw(
-                graph, pos=graph.layout, ax=ax, node_color=node_colors,
-                node_size=120, edge_color="0.6", with_labels=False,
+                graph,
+                pos=graph.layout,
+                ax=ax,
+                node_color=node_colors,
+                node_size=120,
+                edge_color="0.6",
+                with_labels=False,
             )
             ax.set_title(f"{cfg.get_one_case(ix)} ({cd.coeffs[ix]:.2f})", fontsize=8)
 
@@ -66,8 +71,15 @@ def cluster_graphs(kernel: str = "wl", label_scheme: str = "int_ext"):
                 else:
                     axes[cluster][col].axis("off")
             axes[cluster][0].text(
-                -0.12, 0.5, f"Cluster {cluster}", rotation=90, va="center",
-                ha="center", fontsize=10, color=color, fontweight="bold",
+                -0.12,
+                0.5,
+                f"Cluster {cluster}",
+                rotation=90,
+                va="center",
+                ha="center",
+                fontsize=10,
+                color=color,
+                fontweight="bold",
                 transform=axes[cluster][0].transAxes,
             )
 

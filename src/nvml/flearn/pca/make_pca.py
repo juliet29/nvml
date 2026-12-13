@@ -2,42 +2,39 @@ from itertools import product
 from pathlib import Path
 from typing import get_args
 
-import h5py
-import numpy as np
 from loguru import logger
 from numpy.typing import NDArray
 from sklearn.decomposition import KernelPCA
 
-from nvml.flearn.interfaces import KernelNames, LabelSchemeNames, PCANames
+from nvml.flearn.interfaces import (
+    KernelData,
+    KernelId,
+    KernelNames,
+    LabelSchemeNames,
+    PCAData,
+    save_group_datasets,
+)
 
 
 def compute_pca(X: NDArray):
     model = KernelPCA(kernel="precomputed")
-    pcs = model.fit_transform(X)
-    lambdas = model.eigenvalues_
-
-    return pcs, lambdas
+    components = model.fit_transform(X)
+    eigenvalues = model.eigenvalues_
+    return components, eigenvalues
 
 
 def save_pcas(kernel_path: Path, out_path: Path):
+
+    def make(kernel, scheme):
+        id = KernelId(kernel, scheme)
+        logger.info(f"Saving PCA for {id.get_name()}")
+
+        # find the relevant kernel
+        matrix = KernelData.load(kernel_path, id).matrix
+
+        components, eigenvalues = compute_pca(matrix)
+        return PCAData(id, components, eigenvalues)
+
     groups = list(product(get_args(KernelNames), get_args(LabelSchemeNames)))
-
-    kernel_file = h5py.File(kernel_path, "r")
-
-    with h5py.File(out_path, "w") as f:
-        for kernel, scheme in groups:
-            dataset_name = f"{kernel}/{scheme}"
-
-            logger.info(f"Saving PCA for {dataset_name}")
-            X = np.array(kernel_file[dataset_name])
-
-            pcs, eigvalues = compute_pca(X)
-            f.create_dataset(
-                f"{dataset_name}/{PCANames.components}", data=pcs, compression="gzip"
-            )
-
-            f.create_dataset(
-                f"{dataset_name}/{PCANames.eigenvalues}",
-                data=eigvalues,
-                compression="gzip",
-            )
+    data = (make(*g) for g in groups)
+    save_group_datasets(out_path, data)

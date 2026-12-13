@@ -10,7 +10,7 @@ from nvml.case_config import MakeConfig
 from nvml.flearn.cluster.interfaces import ClusterData
 from nvml.flearn.graphs.labels import LabelSchemeNames
 from nvml.flearn.graphs.viz_graphs import plot_one
-from nvml.flearn.kernel.interfaces import KernelNames
+from nvml.flearn.interfaces import KernelNames
 
 
 # TODO: check that kernels are all different
