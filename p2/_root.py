@@ -5,11 +5,13 @@ from utils4plans.logs import logset
 from utils4plots import set_dynamic_params
 
 from p2._settings import settings
+from p2.fexp_gen import fexp_app
 from p2.qoi_gen import qoi_app
 
 app = App(name="np")
 app.register_install_completion_command()
 app.command(qoi_app)
+app.command(fexp_app)
 
 
 def main():

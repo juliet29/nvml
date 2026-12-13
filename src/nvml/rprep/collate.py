@@ -8,12 +8,12 @@ import xarray as xr
 from loguru import logger
 
 from nvml import dn
+from nvml.df_names import dfc, direction_map
 from nvml.flearn.cluster.get_features import create_features
 from nvml.flearn.cluster.interfaces import ClusterData, ClusterId
 from nvml.flearn.graphs.labels import LabelSchemeNames
 from nvml.flearn.kernel.interfaces import KernelNames
 from nvml.flearn.pca.make_pca import PCAId
-from nvml.df_names import dfc, direction_map
 from nvml.xr_helpers import WindDirectionBinNames
 
 
@@ -24,6 +24,7 @@ class RegDataId(NamedTuple):
     num_pcs: int
 
 
+# TODO: this should be in feature explicit!
 class RegDataPaths(NamedTuple):
     features_const: Path
     features_wdep: Path
@@ -110,7 +111,9 @@ class DataSpec(NamedTuple):
 
 
 def collate_data_from_files(dsp: DataSpec):
-    logger.info(f"Loading data for {dsp.wind_drn} / {dsp.pca_id.name} / n={dsp.num_pcs}...")
+    logger.info(
+        f"Loading data for {dsp.wind_drn} / {dsp.pca_id.name} / n={dsp.num_pcs}..."
+    )
     fexp_df = prepare_core_feature_df(dsp.reg_dp, dsp.wind_drn)
     pca_df = prepare_pca_df(dsp.pca, dsp.pca_id, dsp.num_pcs)
     if dsp.cluster_path is not None and dsp.k is not None:

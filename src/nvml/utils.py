@@ -4,11 +4,14 @@ from typing import NamedTuple
 
 from utils4plots.save import ProfileName
 
+from nvml.xr_helpers import WindDirectionBinNames
+
 
 class ActiveSettings(NamedTuple):
     profile: ProfileName
     random_state: int
     wind_speed_cutoff: float
+    wind_drn: WindDirectionBinNames
 
 
-das = ActiveSettings("slides", 12345, 1)
+das = ActiveSettings("slides", 12345, 1, "N")
