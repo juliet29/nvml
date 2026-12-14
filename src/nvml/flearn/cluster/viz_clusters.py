@@ -5,15 +5,17 @@ import numpy as np
 import polars as pl
 from loguru import logger
 from matplotlib.axes import Axes
+from nvml.flearn.cluster.interfaces import ClusterData
+from nvml.flearn.graphs.viz_graphs import plot_one
 
 from nvml.case_config import MakeConfig
-from nvml.flearn.cluster.interfaces import ClusterData
 from nvml.flearn.graphs.labels import LabelSchemeNames
-from nvml.flearn.graphs.viz_graphs import plot_one
 from nvml.flearn.interfaces import KernelNames
 
 
 # TODO: check that kernels are all different
+# TODO: revise this plot with new API
+# TODO: may update further with new labeling scheme
 def plot_cluster_group(
     cfg: MakeConfig, cd: ClusterData, indices: list[int], ax_group: list[Axes]
 ):
