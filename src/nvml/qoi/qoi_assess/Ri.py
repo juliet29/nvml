@@ -15,29 +15,20 @@ RHO = 1.225  # kg/m3  # TODO: verify from energyplus
 G = 9.8  # TODO..
 
 
-def calc_Ri_edge(edge: Edge, dT: xr.DataArray, qdim: xr.DataArray, T: xr.DataArray):
-    height = math.sqrt(
-        edge.data.surface_area
-    )  # TODO: not totally accurate -> need more data in plyze
-
-    Ri = (dT / T) * (RHO * G * height) / qdim**2
-    Ri.name = dn.Ri
-    return Ri
-
-
-def calc_Ri_across_edges(edges: list[Edge], ds: xr.Dataset, T: xr.DataArray):
+def calc_Ri_across_edges(graph: FlowGraph, ds: xr.Dataset, T: xr.DataArray):
     def get_height_factor(edge: Edge):
         return (
             RHO * G * math.sqrt(edge.data.surface_area)
         )  # TODO: not totally accurate -> need more data in plyze
 
     edge_data = xr.DataArray(
-        [get_height_factor(e) for e in edges],
+        [get_height_factor(e) for e in graph.edges_with_data],
         dims=dn.edge_num,
-        coords={dn.edge_num: list(range(len(edges)))},
+        coords={dn.edge_num: list(range(graph.number_of_edges()))},
     )
     temporal_edge_data = edge_data / T
     Ri = ds[dn.dT] / (ds[dn.q_dim] ** 2) * temporal_edge_data
+    Ri.name = dn.Ri
     return Ri
 
 
@@ -57,19 +48,17 @@ def calc_across_edges(
     return da  # dt by n_edges
 
 
-def assemble_Ri_plan(T: xr.DataArray, U: xr.DataArray, graph: FlowGraph):
+def assemble_buoyancy_data_across_plan(
+    T: xr.DataArray, U: xr.DataArray, graph: FlowGraph
+):
     qdim = calc_across_edges(calc_qdim_edge, graph, U=U)
     dT = calc_across_edges(calc_Tdiff_edge, graph=graph, T=T)
     ds = xr.Dataset({i.name: i for i in [qdim, dT]})
-
-    # Ris = calc_across_edges(calc_Ri_edge, graph=graph, dT=dT, qdim=qdim, T=T)
-
-    # Ris = [calc_Ri_edge(T, U, edge, graph) for edge in graph.edges_with_data]
-    edge_nums = list(range(len(Ris)))
+    Ri = calc_Ri_across_edges(graph, ds, T)
 
     is_ext = [1 if i.is_external else 0 for i in graph.edges_with_data]
-    # TODO: pull this out into a util
-    da = xr.concat(Ris, dim=dn.edge_num).assign_coords(
-        {dn.edge_num: edge_nums, dn.is_external: (dn.edge_num, is_ext)}
+
+    full_ds = ds.assign({Ri.name: Ri}).assign_coords(
+        {dn.is_external: (dn.edge_num, is_ext), dn.U: (dn.datetime, U)}
     )
-    return da
+    return full_ds
