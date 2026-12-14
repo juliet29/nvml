@@ -4,7 +4,8 @@ import xarray as xr
 from cyclopts import App
 from loguru import logger
 
-from nvml.io import get_ambient_ds_from_cfg
+from nvml import dn
+from nvml.io import get_ambient_ds_from_cfg, read_graph_from_cfg
 from nvml.qoi.make_flow_data import FlowQOIDatasetMaker
 from nvml.qoi.viz.all_figs import QOIFigs, QOIFigureSet
 from nvml.qoi.viz.viz_amb import (
@@ -66,3 +67,69 @@ def preview_ambient_scatter(qoi: QOI_OPTIONS, save: bool):
     )  # TODO: fig size is controlled by src, fig scale set by env variable in src/domain/viz/all_figs.py
     for f, lb in zip(figs, fig_labels):
         show_or_save(f, save, lb)
+
+
+@qoi_app.command()
+def study_temp():
+    # ruff: disable[F401, E402]
+    import matplotlib
+    import matplotlib.pyplot as plt
+    import numpy as np
+    import xarray as xr
+    from ptpython.repl import embed
+    from xarray.groupers import BinGrouper, UniqueGrouper
+
+    from nvml.qoi.calcs.flow import calc_qdim_edge
+    from nvml.qoi.calcs.temperature import calc_Tdiff_edge
+    from nvml.qoi.qoi_assess.Ri import (
+        assemble_buoyancy_data_across_plan,
+        calc_across_edges,
+        calc_Ri_across_edges,
+    )
+
+    matplotlib.use("module://matplotlib-backend-kitty")
+
+    graph = read_graph_from_cfg(acp.graph_cfg)
+    ads = get_ambient_ds_from_cfg(acp.graph_cfg)
+
+    tads = ads.sel({dn.wind_sector: "N"})
+    T = tads.t_out
+    U = tads.wind_speed
+    assert graph
+
+    ds = assemble_buoyancy_data_across_plan(T, U, graph)
+
+    # assign day / night coords
+    hour = ds[dn.datetime].dt.hour
+    is_day = (hour >= 6) & (hour < 18)
+    period, day, night = "period", "day", "night"
+    # ds = ds.assign_coords(period=xr.where(is_day, "day", "night"))
+
+    # drop points wher Ri is 0..
+    ds[dn.Ri] = xr.where(ds[dn.q_dim] == 0, np.nan, ds[dn.Ri])
+
+    # group by wind speed and period
+    u_bins = np.arange(0, 12, 2)  # TODO: smarter grouping.. with min/ max or pandas
+    dsg = ds.groupby_bins(dn.U, bins=4).median()
+    dsg = ds.groupby(
+        U=BinGrouper(bins=u_bins, include_lowest=True), period=UniqueGrouper()
+    ).median()
+
+    dsg.plot.scatter(
+        x=dn.q_dim, y=dn.Ri, hue=dn.is_external, col="U_bins", row=period, yscale="log"
+    )
+    plt.show()
+
+    dsg.plot.scatter(
+        x=dn.dT, y=dn.Ri, hue=dn.is_external, col="U_bins", row=period, yscale="log"
+    )
+    plt.show()
+
+    # also probably want to show U vs T correlation:
+    # tads.drop(dn.wind_sector).plot.scatter(x=dn.t_out, y=dn.wind_speed)
+    # but do want to facet by period and wind speed
+    #
+    #
+    # finally -> want to base wind speed cut off on Ri of external windows recieveing ventilation, although data seem to suggest that the best appraoch may be no cut off at all..; because of temperature-wind speed interatction => higher speeds, mean highet termperatures => >> buoyancy.. for openings that are not ventilated.
+
+    embed(globals(), locals(), vi_mode=True)

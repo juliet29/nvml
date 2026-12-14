@@ -8,13 +8,13 @@ def calc_Tdiff_edge(edge: Edge, graph: FlowGraph, T: xr.DataArray):
     def get_temp(name):
         data = graph.get_node_data(name)
         assert isinstance(data, ZoneNodeData)
-        return data.temperature
+        return data.temperature.drop_vars(dn.space_name)
 
     if edge.is_external:
         T_i = get_temp(edge.internal_node)
     else:
-        ni, nj = get_temp(edge.u), get_temp(edge.v)
-        T_i = (ni.temperature + nj.temperature) / 2
+        ti, tj = get_temp(edge.u), get_temp(edge.v)
+        T_i = (ti + tj) / 2
 
     # match datetimes in case T is changed for any reason
     dT = T_i.sel({dn.datetime: T[dn.datetime]}) - T

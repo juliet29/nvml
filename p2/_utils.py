@@ -1,6 +1,7 @@
 import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
+from ptpython.repl import embed
 
 
 def show_or_save(fig: Figure, save: bool, name: str):
@@ -15,3 +16,5 @@ def show_or_save(fig: Figure, save: bool, name: str):
 
 
 # TODO: use parts concept heavily!
+def drop_into_ptpython():
+    embed(globals(), locals(), vi_mode=True)

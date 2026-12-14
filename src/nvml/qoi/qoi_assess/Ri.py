@@ -59,6 +59,6 @@ def assemble_buoyancy_data_across_plan(
     is_ext = [1 if i.is_external else 0 for i in graph.edges_with_data]
 
     full_ds = ds.assign({Ri.name: Ri}).assign_coords(
-        {dn.is_external: (dn.edge_num, is_ext), dn.U: (dn.datetime, U)}
+        {dn.is_external: (dn.edge_num, is_ext), dn.U: (dn.datetime, U.data)}
     )
     return full_ds

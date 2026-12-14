@@ -20,6 +20,11 @@ def read_graph(x: Path | FlowGraph):
     return x
 
 
+def read_graph_from_cfg(cfg: MakeConfig, ix: int = 0):
+    path = cfg.get_one_graph_path(ix)
+    return read_graph(path)
+
+
 def graph_to_ds(x: Path | FlowGraph):
     def handle(x: Path | FlowGraph):
         G = read_graph(x)
