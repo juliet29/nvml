@@ -4,9 +4,10 @@ from plyze.flow_graph.interfaces import Edge, FlowGraph, ZoneNode
 from nvml import das, dn
 
 
-def calc_qdim_edge(edge: Edge, U: xr.DataArray):
+def calc_qdim_edge(edge: Edge, graph: FlowGraph, U: xr.DataArray):
     ed = edge.data
     f_in = ed.flow_in.sel({dn.datetime: U[dn.datetime]}) / (ed.surface_area * U)
+    f_in.name = dn.q_dim
     return f_in
 
 
@@ -15,7 +16,7 @@ def calc_plan_qdim(
 ):
     U_1 = U.where(cond=U >= wind_speed_cutoff, drop=True)
 
-    flows = [calc_qdim_edge(edge, U_1) for edge in graph.edges_with_data]
+    flows = [calc_qdim_edge(edge, graph, U_1) for edge in graph.edges_with_data]
     is_ext = [1 if i.is_external else 0 for i in graph.edges_with_data]
     edge_nums = list(range(len(flows)))
     da = xr.concat(flows, dim=dn.edge_num).assign_coords(

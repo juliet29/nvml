@@ -17,10 +17,12 @@ def calc_Tdiff_edge(edge: Edge, graph: FlowGraph, T: xr.DataArray):
         T_i = (ni.temperature + nj.temperature) / 2
 
     # match datetimes in case T is changed for any reason
-    return T_i.sel({dn.datetime: T[dn.datetime]}) - T
+    dT = T_i.sel({dn.datetime: T[dn.datetime]}) - T
+    dT.name = dn.dT
+    return dT
 
 
-def calc_plan_Tdiff(graph: FlowGraph, T: xr.DataArray):
+def calc_Tdiff_plan(graph: FlowGraph, T: xr.DataArray):
     # TODO: may need to filter according to how have filtered U.., but may keep it in the graph
     temps = [calc_Tdiff_edge(edge, graph, T) for edge in graph.edges_with_data]
     edge_nums = list(range(len(temps)))

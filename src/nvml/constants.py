@@ -39,6 +39,9 @@ class DataNames:
     theta = "theta"
     T = "T"  # exterior
 
+    # qoi assessment
+    dT = "dT"
+
     # coordinates
 
     case_ix = "case_ix"
