@@ -23,6 +23,6 @@ def mkf(grk_class: type[Kernel], **kwargs):
 
 kernel_fxs: dict[KernelNames, Callable[[], Kernel]] = {
     "wl": partial(mkf, WeisfeilerLehman),
-    "sp": partial(mkf, ShortestPath),
-    "sm": partial(mkf, SubgraphMatching, k=4, n_jobs=12, verbose=True),
+    # "sp": partial(mkf, ShortestPath),
+    "sm": partial(mkf, SubgraphMatching, k=4, n_jobs=28, verbose=True),
 }

@@ -9,8 +9,9 @@ class GraphFeatDir(_BasePath):
             return self / "test_gk_graphs.joblib"
         return self / "gk_graphs.joblib"
 
-    @property
-    def kernel_matrices_h5(self) -> Path:
+    def kernel_matrices_h5(self, test: bool = True) -> Path:
+        if test:
+            return self / "test_kernel_matrices.h5"
         return self / "kernel_matrices.h5"
 
     @property

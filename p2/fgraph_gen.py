@@ -5,6 +5,7 @@ from nvml.flearn.graphs.area_dist import (
     add_labels_to_case_df,
 )
 from nvml.flearn.graphs.make_grk import ManyLabelsGklDatasetMaker
+from nvml.flearn.kernel.make_kernel import save_kernels
 from p2.paths.active_paths import acp
 
 fgraph_app = App(
@@ -50,6 +51,14 @@ def make_graphs(
         njobs=njobs,
     )
     rd.run()
+
+
+@fgraph_app.command()
+def make_kernels(true_run: bool = False):
+    base = acp.graph_feat
+    save_kernels(
+        base.gk_graphs_joblib(not true_run), base.kernel_matrices_h5(not true_run)
+    )
 
 
 # @fgraph_app.command()

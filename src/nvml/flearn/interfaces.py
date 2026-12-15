@@ -8,7 +8,7 @@ from numpy.typing import NDArray
 
 LabelSchemeNames = Literal["null", "int_ext", "normal_area_ratio"]
 # KernelNames = Literal["wl", "sp", "sm"]
-KernelNames = Literal["wl"]
+KernelNames = Literal["wl", "sm"]
 
 
 @dataclass

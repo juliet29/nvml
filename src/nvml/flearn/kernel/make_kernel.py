@@ -4,6 +4,7 @@ from typing import get_args
 
 import joblib
 from loguru import logger
+from tqdm import tqdm
 
 from nvml.flearn.graphs.labels import LabelSchemeNames
 from nvml.flearn.graphs.make_grk import GKDict
@@ -21,12 +22,20 @@ def make_kernel_matrix(gk_dict: GKDict, scheme: LabelSchemeNames, kernel: Kernel
 
     # shortest path handling for expensive subgraph matching..
     if kernel == "sm" and scheme == "null":
-        graphs = gk_dict[scheme][0:50]
-
-    elif kernel == "sm":
-        graphs = gk_dict[scheme][0:100]
+        graphs = gk_dict[scheme][0:10]  # null has too much matchin
+    #
+    # elif kernel == "sm":
+    #     graphs = gk_dict[scheme][0:100]
+    # else:
     else:
         graphs = gk_dict[scheme]
+
+    bar = tqdm(total=len(graphs) * (len(graphs) + 1) // 2, desc=f"{kernel}/{scheme}")
+    compute_pair = fx.pairwise_operation
+    def tracked(x, y):
+        bar.update(1)
+        return compute_pair(x, y)
+    fx.pairwise_operation = tracked
 
     matrix = fx.fit_transform(graphs)
     return matrix
