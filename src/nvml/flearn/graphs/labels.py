@@ -29,7 +29,7 @@ def external_internal_node_label(G: FlowGraph):
 
 
 def normalized_area_label(G: FlowGraph, sub_df: pl.DataFrame):
-    d = dict(sub_df.select(dn.space_name, dn.label).iter_rows())
+    d = dict(sub_df.select(dn.space_name, pl.col(dn.label).cast(pl.Int32)).iter_rows())
     d.update({i: 0 for i in list(G.nodes) if i in G.external_node_names})
     nx.set_node_attributes(G, d, LabelTags.NODE_LABEL)
     return G

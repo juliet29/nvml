@@ -30,6 +30,7 @@ class GraphFeatures(LookUpTable[GraphFeatDir]):
     base = settings.path_to_data / "graph_feat"
     v1 = GraphFeatDir(base / "v1")
     v2 = GraphFeatDir(base / "v2")
+    v3 = GraphFeatDir(base / "v3")
 
 
 class RegressionModels(LookUpTable[RegModelDir]):
