@@ -62,6 +62,7 @@ class DataNames:
     # clustering
     label = "label"
     torch_geometric_graph_label = "y"
+    normalized_area = "normalized_area"
     # flow_graph
     flow_graph_data = "data"
 

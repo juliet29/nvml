@@ -1,7 +1,7 @@
 from typing import Generic, TypeVar
 
 from p2._settings import settings
-from p2.paths.file_names import ExplicitFeaturesDir, GraphRepDir, QOIDir, RegModelDir
+from p2.paths.file_names import ExplicitFeaturesDir, GraphFeatDir, QOIDir, RegModelDir
 
 T = TypeVar("T")
 
@@ -26,10 +26,10 @@ class ExplictFeatures(LookUpTable[ExplicitFeaturesDir]):
     # v5 = ExplicitFeaturesDir(base / "v5")
 
 
-class GraphFeatures(LookUpTable[GraphRepDir]):
+class GraphFeatures(LookUpTable[GraphFeatDir]):
     base = settings.path_to_data / "graph_feat"
-    v1 = GraphRepDir(base / "v1")
-    v2 = GraphRepDir(base / "v2")
+    v1 = GraphFeatDir(base / "v1")
+    v2 = GraphFeatDir(base / "v2")
 
 
 class RegressionModels(LookUpTable[RegModelDir]):
