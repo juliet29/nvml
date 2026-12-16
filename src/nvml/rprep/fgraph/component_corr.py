@@ -43,7 +43,7 @@ def assess_and_save_correlated_components(
     test: bool = True,
 ):
     # find components that explain x perc of variance later, for now just take 70
-    N = 5 if test else 70
+    N = 5 if test else 70  # put this into a das..
     n_resamples = 50 if test else _n_resamples
 
     pcad = PCAData.load(pca_path, kernel_id)

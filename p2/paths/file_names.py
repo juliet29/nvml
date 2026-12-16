@@ -68,3 +68,18 @@ class RegModelDir(_BasePath):
     @property
     def data_spec(self) -> Path:
         return self / "data_spec.json"
+
+    def summaries(
+        self,
+        kernel: str,
+        label_scheme: str,
+        wind_dir: str,
+        qoi_v: str,
+        graph_feat_v: str,
+        feat_type: str,
+    ):
+        return (
+            self
+            / f"{feat_type}_summary"
+            / f"{kernel}_{label_scheme}_{wind_dir}_qoi{qoi_v}_graph_feat{graph_feat_v}.csv"
+        )

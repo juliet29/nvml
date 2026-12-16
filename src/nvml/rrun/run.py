@@ -10,7 +10,7 @@ from utils4plans.io import make_dir
 
 
 def gamma_model(model_def: str, df: pl.DataFrame):
-    logger.info(f"Making model for {model_def}")
+    # logger.info(f"Making model for {model_def}")
     gamma_family = sm.families.Gamma(link=sm.families.links.Log())
     model = smf.glm(formula=model_def, data=df, family=gamma_family)
     return model

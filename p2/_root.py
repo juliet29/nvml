@@ -9,6 +9,7 @@ from p2.fexp_gen import fexp_app
 from p2.fgraph_gen import fgraph_app
 from p2.qoi_gen import qoi_app
 from p2.rprep_gen import rprep_app
+from p2.rrun_gen import rrun_app
 
 app = App(name="np")
 app.register_install_completion_command()
@@ -16,6 +17,7 @@ app.command(qoi_app)
 app.command(fexp_app)
 app.command(fgraph_app)
 app.command(rprep_app)
+app.command(rrun_app)
 
 
 def main():

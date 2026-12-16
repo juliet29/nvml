@@ -34,5 +34,8 @@ def make_corr(
 
 @rprep_app.command()
 def get_corr(kid: KernelId = KernelId(kernel="wl", scheme="int_ext")):
+    from ptpython.repl import embed  # noqa
+
     path = acp.graph_feat.correlated_pcas(*kid.as_tuple, test=False)
-    return filter_pcs(path)
+    df = filter_pcs(path)
+    embed(globals(), locals(), vi_mode=True)

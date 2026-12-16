@@ -8,8 +8,8 @@ from nvml.df_names import dfc
 
 def powerset(iterable):
     "powerset([1,2,3]) -> () (1,) (2,) (3,) (1,2) (1,3) (2,3) (1,2,3)"
-    if len(iterable) > 6:
-        raise ValueError(f"{len(iterable)} > 6: going to produce more than 64 groups!")
+    # if len(iterable) > 6:
+    #     raise ValueError(f"{len(iterable)} > 6: going to produce more than 64 groups!")
 
     s = list(iterable)
     return chain.from_iterable(combinations(s, r) for r in range(1, len(s) + 1))
@@ -113,6 +113,7 @@ def baseline_rhs():
 def conditional_rhs():
     return combine_features([t for t in baseline_terms() if t != dfc.ww])
 
+
 FEATURE_BLOCKS = {
     "general": [f"I({dfc.area} / {AREA_SCALE})", dfc.num_rooms],
     "graph": [dfc.avg_edges_per_node, f"C({dfc.max_degree_capped})"],
@@ -133,7 +134,9 @@ def block_powerset(response: str):
         combinations(names, r) for r in range(1, len(names) + 1)
     )
     defns = [
-        add_lhs(response, combine_features([f for g in combo for f in FEATURE_BLOCKS[g]]))
+        add_lhs(
+            response, combine_features([f for g in combo for f in FEATURE_BLOCKS[g]])
+        )
         for combo in combos
     ]
     return defns, f"{response}_block_powerset"
