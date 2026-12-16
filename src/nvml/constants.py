@@ -79,3 +79,5 @@ class DataNames:
     # pca / kernel
     components = "components"
     eigenvalues = "eigenvalues"
+    kernel = "kernel"
+    scheme = "scheme"

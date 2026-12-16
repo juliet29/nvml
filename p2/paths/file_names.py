@@ -81,5 +81,5 @@ class RegModelDir(_BasePath):
         return (
             self
             / f"{feat_type}_summary"
-            / f"{kernel}_{label_scheme}_{wind_dir}_qoi{qoi_v}_graph_feat{graph_feat_v}.csv"
+            / f"{kernel}_{label_scheme}_{wind_dir}_qoi{qoi_v}_graph_feat{graph_feat_v}.parquet"
         )

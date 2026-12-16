@@ -14,7 +14,7 @@ LabelSchemeNames = Literal["null", "int_ext", "normal_area_ratio"]
 KernelNames = Literal["wl", "sm"]
 
 
-@dataclass
+@dataclass(frozen=True)
 class KernelId:
     kernel: KernelNames
     scheme: LabelSchemeNames
@@ -31,7 +31,7 @@ class KernelId:
         return f"{self.kernel}_{self.scheme}"
 
 
-@dataclass
+@dataclass(frozen=True)
 class ClusterId(KernelId):
     k: int
 

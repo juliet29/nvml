@@ -68,7 +68,7 @@ def run_many_reg(
 
     result_df = pl.from_dicts(summaries)
     make_dir(out_path)
-    result_df.write_csv(out_path)
+    result_df.write_parquet(out_path)
 
     logger.success(f"Saved to {out_path}")
 

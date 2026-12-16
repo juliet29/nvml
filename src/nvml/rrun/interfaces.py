@@ -5,6 +5,7 @@ from statsmodels.genmod.generalized_linear_model import GLMResultsWrapper
 class ModelFitData:
     defn = "defn"
     n_features = "n_features"
+    features = "features"
     aic = "aic"
     bic = "bic"
     deviance = "deviance"
@@ -27,10 +28,12 @@ class CoeffData:
 
 def get_model_summary_data(defn: str, res: GLMResultsWrapper) -> dict:
     mfd = ModelFitData
-    feature_names = [name for name in res.params.index if name != CoeffData.intercept]
+    param_names = res.params.index.to_list()
+    feature_names = [name for name in param_names if name != CoeffData.intercept]
     return {
         mfd.defn: defn,
         mfd.n_features: len(feature_names),
+        mfd.features: feature_names,
         mfd.aic: res.aic,
         mfd.bic: res.bic_llf,
         mfd.deviance: res.deviance,
