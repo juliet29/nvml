@@ -47,6 +47,7 @@ def make_graphs(
         acp.graph_cfg,
         acp.graph_feat.gk_graphs_joblib(test=not true_run),
         acp.graph_feat.normalized_area_labels,
+        case_path=acp.graph_feat.case_names,
         true_run=true_run,
         save=save,
         njobs=njobs,

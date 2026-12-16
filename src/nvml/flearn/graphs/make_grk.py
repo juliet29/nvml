@@ -10,6 +10,7 @@ from grakel import graph_from_networkx
 from loguru import logger
 from plyze.flow_graph.interfaces import FlowGraph
 from utils4plans.computation.loops2 import DatasetMaker
+from utils4plans.lists import unnest
 
 from nvml import dn
 from nvml.case_config import MakeConfig
@@ -49,6 +50,7 @@ class ManyLabelsGklDatasetMaker(DatasetMaker):
         cfg: MakeConfig,
         dir_path: Path,
         label_path: Path,
+        case_path: Path,
         file_name: str = "",
         true_run: bool = False,
         save: bool = False,
@@ -57,6 +59,7 @@ class ManyLabelsGklDatasetMaker(DatasetMaker):
     ) -> None:
         self.cfg = cfg
         self.label_partitions = partition_label_df(label_path)
+        self.case_path = case_path
 
         super().__init__(cfg, dir_path, file_name, true_run, save, njobs, test_rng)
 
@@ -79,13 +82,17 @@ class ManyLabelsGklDatasetMaker(DatasetMaker):
                     print(f"\n========= {k}:\n")
                     pprint(v)
 
-            return gk_label_dict
+            return case_name, gk_label_dict
 
         except Exception as e:
             logger.critical(f"Issue proccessing {ix}:{case_name} -- {e}")
 
-    def agglom_fx(self, labeled_graphs: list[dict[LabelSchemeNames, grk_graph]]):
+    def agglom_fx(
+        self,
+        cases_and_labeled_graphs: list[tuple[str, dict[LabelSchemeNames, grk_graph]]],
+    ):
         logger.info("Agglomerating data!")
+        self.case_names, labeled_graphs = unnest(cases_and_labeled_graphs)
 
         self.graph_dict: GKDict = pd.DataFrame(labeled_graphs).to_dict(orient="list")
         return self.graph_dict
@@ -93,3 +100,7 @@ class ManyLabelsGklDatasetMaker(DatasetMaker):
     def save_fx(self, gd: dict):
         joblib.dump(self.graph_dict, self.save_path)
         logger.success("Saved graphs!")
+        logger.debug(len(self.case_names))
+
+        pl.DataFrame({dn.case_name: self.case_names}).write_parquet(self.case_path)
+        logger.success("Saved case names!")

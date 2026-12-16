@@ -4,6 +4,18 @@ _BasePath = type(Path())
 
 
 class GraphFeatDir(_BasePath):
+    @property
+    def normalized_areas(self) -> Path:
+        return self / "norm_areas.parquet"
+
+    @property
+    def normalized_area_labels(self) -> Path:
+        return self / "norm_area_labels.parquet"
+
+    @property
+    def case_names(self) -> Path:
+        return self / "case_names.parquet"
+
     def gk_graphs_joblib(self, test: bool = True) -> Path:
         if test:
             return self / "test_gk_graphs.joblib"
@@ -15,20 +27,17 @@ class GraphFeatDir(_BasePath):
         return self / "kernel_matrices.h5"
 
     @property
-    def clusters_h5(self) -> Path:
-        return self / "clusters.h5"
-
-    @property
     def pca_h5(self) -> Path:
         return self / "pca.h5"
 
-    @property
-    def normalized_areas(self) -> Path:
-        return self / "norm_areas.parquet"
+    def correlated_pcas(self, kernel: str, label_scheme: str, test: bool = True):
+        if test:
+            return self / "pca_corr" / f"test_{kernel}_{label_scheme}.parquet"
+        return self / "pca_corr" / f"{kernel}_{label_scheme}.parquet"
 
     @property
-    def normalized_area_labels(self) -> Path:
-        return self / "norm_area_labels.parquet"
+    def clusters_h5(self) -> Path:
+        return self / "clusters.h5"
 
 
 class ExplicitFeaturesDir(_BasePath):

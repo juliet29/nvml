@@ -4,7 +4,10 @@ from typing import ClassVar, Generic, Iterable, Literal, Self, TypeVar
 
 import h5py
 import numpy as np
+import polars as pl
 from numpy.typing import NDArray
+
+from nvml import dn
 
 LabelSchemeNames = Literal["null", "int_ext", "normal_area_ratio"]
 # KernelNames = Literal["wl", "sp", "sm"]
@@ -76,6 +79,23 @@ class PCAData(H5GroupData[KernelId]):
     components: NDArray
     eigenvalues: NDArray
     FIELDS: ClassVar[tuple[str, ...]] = ("components", "eigenvalues")
+
+    @property
+    def n_components(self):
+        return self.components.shape[1]
+
+    @classmethod
+    def cname(cls, v: int):
+        return f"{dn.components}_{v}"
+
+    def as_dataframe(self, cases_path: Path, n_components: int | None = None):
+        n = n_components if n_components else self.n_components
+        ns = [self.cname(i) for i in range(n)]
+        cdf = pl.read_parquet(cases_path)
+        df = pl.DataFrame(self.components[:, :n], schema=ns).with_columns(
+            cdf.to_series()
+        )
+        return df
 
 
 @dataclass

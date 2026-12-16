@@ -81,7 +81,7 @@ class dfc:
 
     @classmethod
     def pc(cls, v: int):
-        return f"pc_{v}"
+        return f"{dn.components}_{v}"
 
     @classmethod
     def all_params(cls, v: int):

@@ -76,6 +76,6 @@ class DataNames:
     # features
     degree_dom_node = "degree_dom_node"
 
-    # pca / kernel # TODO: move here -> duplicate locally
+    # pca / kernel
     components = "components"
     eigenvalues = "eigenvalues"
