@@ -1,3 +1,8 @@
+from typing import Literal
+
+QOINames = Literal["intake", "interzonal_ratio", "uniformity_index"]
+
+
 class DataNames:
     # properties
     is_external = "is_external"
@@ -25,6 +30,8 @@ class DataNames:
 
     # flow qois
     intake = "intake"
+    izr = "interzonal_ratio"
+    ui = "uniformity_index"
     # dist = "dist"
     # cv = "coeff_variation"
 

@@ -13,6 +13,7 @@ class ActiveSettings(NamedTuple):
     wind_speed_cutoff: float
     wind_drn: WindDirectionBinNames
     n_clusters: list[int]
+    percentage_of_variance_explained: int
 
 
-das = ActiveSettings("slides", 12345, 1, "N", [2, 3, 4, 5])
+das = ActiveSettings("slides", 12345, 1, "N", [2, 3, 4, 5], 80)

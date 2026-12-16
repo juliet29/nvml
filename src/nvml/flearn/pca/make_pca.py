@@ -35,6 +35,8 @@ def save_pcas(kernel_path: Path, out_path: Path):
         components, eigenvalues = compute_pca(matrix)
         return PCAData(id, components, eigenvalues)
 
+    logger.info(f"Saved to {out_path}")
     groups = list(product(get_args(KernelNames), get_args(LabelSchemeNames)))
     data = (make(*g) for g in groups)
     save_group_datasets(out_path, data)
+    logger.success(f"Saved to {out_path}")

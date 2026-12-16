@@ -2,7 +2,7 @@ import xarray as xr
 from plyze.flow_graph.interfaces import FlowGraph
 
 from nvml import dn
-from nvml.df_names import dfc
+from nvml.constants import QOINames
 from nvml.qoi.calcs.flow import calc_plan_qdim, calc_zone_inflow_across_plan
 
 
@@ -34,11 +34,15 @@ def calc_flow_qois(
     U = ambient_ds[dn.wind_speed]
     da = calc_plan_qdim(graph, U)
 
-    vals = {
-        dfc.intake: calc_intake(da),
-        dfc.iz_ratio: calc_interzonal_ratio(da),
-        dfc.ui: calc_uniformity_index(graph, U),
+    # TODO: add type guard so this stays consistent
+    vals: dict[QOINames, xr.DataArray] = {
+        dn.intake: calc_intake(da),
+        dn.izr: calc_interzonal_ratio(da),
+        dn.ui: calc_uniformity_index(graph, U),
     }
     return xr.Dataset(
         vals
     )  # NEED TO CHECK ALL PLACES THIS IS CALLED FOR DN REF.. OR JUST BREAK
+
+
+# we only get dfc AFTER hAVE collated

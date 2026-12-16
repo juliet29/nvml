@@ -1,7 +1,9 @@
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+import polars as pl
 import xarray as xr
 from loguru import logger
 from utils4plans.computation.loops2 import DatasetMaker
@@ -10,7 +12,7 @@ from nvml import dn
 from nvml.case_config import MakeConfig
 from nvml.io import get_ambient_ds_from_cfg, read_graph
 from nvml.qoi.defns import calc_flow_qois
-from nvml.xr_helpers import wind_sector_as_str
+from nvml.xr_helpers import WindDirectionBinNames, wind_sector_as_str
 
 
 class FlowQOIDatasetMaker(DatasetMaker):
@@ -48,9 +50,29 @@ class FlowQOIDatasetMaker(DatasetMaker):
         )
         print(names)
         self.ds = xr.concat(datasets, dim=names).pipe(wind_sector_as_str)
+        # TODO: save as wind drn, period medians
         return self.ds
 
     def save_fx(self, ds: xr.Dataset):
         self.ds.to_netcdf(self.save_path)
 
         logger.success("Saved graphs!")
+
+
+@dataclass
+class QOIData:
+    dataset: xr.Dataset
+
+    def as_dataframe(self):
+        return pl.from_pandas(self.dataset.to_dataframe(), include_index=True)
+
+    @classmethod
+    def load(cls, path: Path, wind_drn: WindDirectionBinNames | None = None):
+        ds = xr.load_dataset(path)
+        if not wind_drn:
+            # TODO: in future this wil already be grouped
+            data = ds.groupby(dn.wind_sector).median(dim=dn.datetime)  # .to_dataframe()
+            return cls(data)
+        data = ds.sel({dn.wind_sector: wind_drn}).median(dim=dn.datetime)
+        return cls(data)
+        # comes out as 1 result per case

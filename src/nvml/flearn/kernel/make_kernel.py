@@ -1,8 +1,19 @@
+from functools import partial
 from itertools import product
 from pathlib import Path
-from typing import get_args
+from typing import Callable, get_args
 
 import joblib
+import numpy as np
+from grakel import Graph as grk_graph
+from grakel import (  # noqa
+    GraphletSampling,
+    Kernel,
+    ShortestPath,
+    SubgraphMatching,
+    VertexHistogram,
+    WeisfeilerLehman,
+)
 from loguru import logger
 from tqdm import tqdm
 
@@ -14,7 +25,19 @@ from nvml.flearn.interfaces import (
     KernelNames,
     save_group_datasets,
 )
-from nvml.flearn.kernel.interfaces import kernel_fxs
+
+KFxType = Callable[[list[grk_graph]], np.ndarray]
+
+
+def mkf(grk_class: type[Kernel], **kwargs):
+    return grk_class(normalize=True, **kwargs)
+
+
+kernel_fxs: dict[KernelNames, Callable[[], Kernel]] = {
+    "wl": partial(mkf, WeisfeilerLehman),
+    # "sp": partial(mkf, ShortestPath),
+    "sm": partial(mkf, SubgraphMatching, k=4, n_jobs=28, verbose=True),
+}
 
 
 def make_kernel_matrix(gk_dict: GKDict, scheme: LabelSchemeNames, kernel: KernelNames):
@@ -23,18 +46,16 @@ def make_kernel_matrix(gk_dict: GKDict, scheme: LabelSchemeNames, kernel: Kernel
     # shortest path handling for expensive subgraph matching..
     if kernel == "sm" and scheme == "null":
         graphs = gk_dict[scheme][0:10]  # null has too much matchin
-    #
-    # elif kernel == "sm":
-    #     graphs = gk_dict[scheme][0:100]
-    # else:
     else:
         graphs = gk_dict[scheme]
 
     bar = tqdm(total=len(graphs) * (len(graphs) + 1) // 2, desc=f"{kernel}/{scheme}")
     compute_pair = fx.pairwise_operation
+
     def tracked(x, y):
         bar.update(1)
         return compute_pair(x, y)
+
     fx.pairwise_operation = tracked
 
     matrix = fx.fit_transform(graphs)
