@@ -19,10 +19,14 @@ from nvml.xr_helpers import WindDirectionBinNames
 # here because also reads qois.. but may move to flearn
 # interpretabilit would live just in flearn/kernel
 #
-class CorrDF:
+class CorrNames:
     pt_est = "pt_est"
     low = "low"
     high = "high"
+    sign = "sign"
+
+
+cn = CorrNames
 
 
 def assess_and_save_correlated_components(
@@ -56,10 +60,9 @@ def assess_and_save_correlated_components(
         ]  # retuns 2 by 2 matrix  # taking log because qoi is non-gaussian
         return corr
 
-    cdf = CorrDF
-
     def calc(ix):
-        x = rdf.select(pcad.cname(ix)).to_series().to_numpy()
+        name = pcad.cname(ix)
+        x = rdf.select(name).to_series().to_numpy()
 
         ci = bootstrap(
             (x, y),
@@ -70,7 +73,12 @@ def assess_and_save_correlated_components(
             rng=random_state,
         ).confidence_interval
 
-        d = {cdf.pt_est: get_corr(x, y), cdf.low: ci.low, cdf.high: ci.high}
+        d = {
+            dn.components: name,
+            cn.pt_est: get_corr(x, y),
+            cn.low: ci.low,
+            cn.high: ci.high,
+        }
 
         if test:
             logger.debug(f"pc_{ix}: {d}")

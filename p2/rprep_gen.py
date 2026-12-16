@@ -4,6 +4,7 @@ from nvml import dn
 from nvml.constants import QOINames
 from nvml.flearn.interfaces import KernelId
 from nvml.rprep.fgraph.component_corr import assess_and_save_correlated_components
+from nvml.rprep.fgraph.filter_components import filter_pcs
 from p2.paths.active_paths import acp
 
 rprep_app = App(
@@ -13,19 +14,25 @@ rprep_app = App(
 
 
 @rprep_app.command()
-def study_corr(
+def make_corr(
     true_run: bool = False,
     kid: KernelId = KernelId(kernel="wl", scheme="int_ext"),
-    # save: bool = False,
-    # njobs: int = 16,
 ):
     pca_path = acp.graph_feat.pca_h5
     qoi_path = acp.qois.dataset
     case_path = acp.graph_feat.case_names
 
-    out_path = acp.graph_feat.correlated_pcas(*kid.as_tuple, test=not true_run)
-    qoi: QOINames = dn.intake
+    out_path = acp.graph_feat.correlated_pcas(
+        *kid.as_tuple, test=not true_run
+    )  # TODO: give its own directory for rprep
+    qoi: QOINames = dn.intake  # pyright: ignore[reportAssignmentType] # TODO: fix this
 
     assess_and_save_correlated_components(
         qoi, pca_path, qoi_path, case_path, out_path, kid, test=not true_run
     )
+
+
+@rprep_app.command()
+def get_corr(kid: KernelId = KernelId(kernel="wl", scheme="int_ext")):
+    path = acp.graph_feat.correlated_pcas(*kid.as_tuple, test=False)
+    return filter_pcs(path)
