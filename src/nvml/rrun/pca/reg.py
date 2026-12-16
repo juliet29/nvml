@@ -13,7 +13,7 @@ from nvml.qoi.make_flow_data import QOIData
 from nvml.rprep.col2 import RegData
 from nvml.rprep.fgraph.filter_components import filter_pcs
 from nvml.rrun.defn import add_lhs, combine_features, powerset
-from nvml.rrun.interfaces import get_model_summary_data
+from nvml.rrun.results import get_model_summary_data
 from nvml.rrun.run import gamma_model
 from nvml.xr_helpers import WindDirectionBinNames
 

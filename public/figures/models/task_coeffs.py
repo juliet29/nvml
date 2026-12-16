@@ -17,7 +17,7 @@ from nvml.df_names import dfc
 from nvml.labels import pretty_term
 from nvml.rprep.collate import DataSpec, collate_data_from_files
 from nvml.rrun.defn import add_lhs, baseline_rhs, combine_features
-from nvml.rrun.interfaces import get_coeff_data, get_model_summary_data
+from nvml.rrun.results import get_coeff_data, get_model_summary_data
 from nvml.rrun.quality import (
     fit_quality,
     quality_coef_frames,

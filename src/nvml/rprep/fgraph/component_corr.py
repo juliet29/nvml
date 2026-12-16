@@ -43,10 +43,10 @@ def assess_and_save_correlated_components(
     test: bool = True,
 ):
     # find components that explain x perc of variance later, for now just take 70
-    N = 5 if test else 70  # put this into a das..
     n_resamples = 50 if test else _n_resamples
 
     pcad = PCAData.load(pca_path, kernel_id)
+    N = min(5 if test else 70, pcad.n_components)  # put this into a das..
     qd = QOIData.load(qoi_path, wind_drn)
     rdf = RegData(
         qoi=qd.as_dataframe(), pcas=pcad.as_dataframe(cases_path, N)
@@ -85,8 +85,7 @@ def assess_and_save_correlated_components(
         return d
 
     res = [calc(ix) for ix in tqdm(range(N))]
-    names = [pcad.cname(i) for i in range(N)]
-    df = pl.DataFrame(res).insert_column(0, pl.Series(names).alias(dn.components))
+    df = pl.DataFrame(res)
     make_dir(out_path)
     df.write_parquet(out_path)
 

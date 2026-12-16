@@ -2,6 +2,7 @@ import polars as pl
 from statsmodels.genmod.generalized_linear_model import GLMResultsWrapper
 
 
+# better approach than named tuple for what will become entries to dataframes
 class ModelFitData:
     defn = "defn"
     n_features = "n_features"
@@ -12,6 +13,8 @@ class ModelFitData:
     null_deviance = "null_deviance"
     explained_deviance = "explained_deviance"
     pseudo_r2 = "pseudo_r2"
+    converged = "converged"
+    n_iterations = "n_iterations"
 
 
 class CoeffData:
@@ -40,6 +43,8 @@ def get_model_summary_data(defn: str, res: GLMResultsWrapper) -> dict:
         mfd.null_deviance: res.null_deviance,
         mfd.explained_deviance: 1.0 - (res.deviance / res.null_deviance),
         mfd.pseudo_r2: res.pseudo_rsquared(),
+        mfd.converged: bool(res.converged),
+        mfd.n_iterations: res.fit_history["iteration"],
     }
 
 

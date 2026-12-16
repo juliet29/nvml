@@ -17,7 +17,7 @@ from nvml.rprep.collate import DataSpec, collate_data_from_files
 from nvml.xr_helpers import WindDirectionBinNames, add_wind_sector_coord
 from nvml.labels import pretty_term
 from nvml.rrun.defn import add_lhs, baseline_rhs, combine_features, pca_rhs
-from nvml.rrun.interfaces import get_model_summary_data
+from nvml.rrun.results import get_model_summary_data
 from nvml.rrun.run import gamma_model
 from nvml.settings import settings
 from nvml.typst_table import save_typst_table, save_typst_values

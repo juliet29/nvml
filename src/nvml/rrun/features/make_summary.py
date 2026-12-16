@@ -7,7 +7,7 @@ from loguru import logger
 from tqdm import tqdm
 from utils4plans.io import make_dir
 
-from nvml.rrun.interfaces import get_coeff_data, get_model_summary_data
+from nvml.rrun.results import get_coeff_data, get_model_summary_data
 from nvml.rrun.run import gamma_model
 
 
