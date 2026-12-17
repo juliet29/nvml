@@ -5,7 +5,7 @@ from nvml import dn
 from nvml.constants import QOINames
 from nvml.flearn.interfaces import KernelId
 from nvml.rrun.pca.reg import run_many_reg
-from nvml.rrun.pca.viz_best import plot_best_components
+from nvml.rrun.pca.viz_best import get_best_components
 from nvml.rrun.pca.viz_sets import plot_best_sets
 from nvml.xr_helpers import WindDirectionBinNames
 from p2._utils import make_summary_name
@@ -93,4 +93,4 @@ def prev_best_comp(
     wind_dir: WindDirectionBinNames = "N",  # TODO: fix with das
 ):
     path = make_summary_name(RegTypes.pca, acp, kid, wind_dir)
-    plot_best_components(path)
+    get_best_components(path)

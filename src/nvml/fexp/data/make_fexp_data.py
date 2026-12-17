@@ -65,6 +65,3 @@ class ExplicitFeaturesDatasetMaker(DatasetMaker):  # rename -> explicit features
         cd.write_parquet(self.const_path)
 
         logger.success("Saved regression data!")
-
-
-# TODO: loader..
