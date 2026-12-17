@@ -9,6 +9,8 @@ from nvml import dn
 from nvml.rrun.results import ModelFitData as mfd
 
 FREQ = "freq"
+N_LISTS = "n_lists"
+WEIGHTED_FREQ = "weighted_freq"
 
 
 def handle(df: pl.DataFrame, nf: int):
@@ -25,15 +27,22 @@ def handle(df: pl.DataFrame, nf: int):
     return freq
 
 
-def score_and_sort(df: pl.DataFrame):
+def score_and_sort(df: pl.DataFrame, n_lists: pl.DataFrame):
     # pivot and drop empty (n_feature, componen pairs) => component doesn't show up as top performer at this n_feature
-    long = df.unpivot(
-        index=mfd.n_features, variable_name=dn.components, value_name=FREQ
-    ).drop_nulls(FREQ)
+    long = (
+        df.unpivot(index=mfd.n_features, variable_name=dn.components, value_name=FREQ)
+        .drop_nulls(FREQ)
+        .join(n_lists, on=mfd.n_features)
+    )
     scores = (
         long.group_by(dn.components)
-        .agg(pl.col(FREQ).mean())
-        .sort(FREQ, descending=True)
+        .agg(
+            pl.col(FREQ).mean(),
+            (
+                (pl.col(FREQ) * pl.col(N_LISTS)).sum() / pl.col(N_LISTS).sum()
+            ).alias(WEIGHTED_FREQ),
+        )
+        .sort(WEIGHTED_FREQ, descending=True)
     )
     return scores
 
@@ -49,7 +58,9 @@ def plot_best_components(path: Path):
     data = {i: handle(df, i) for i in range(1, largest_n_features + 1)}
     res = pl.DataFrame(
         [{mfd.n_features: n, **frequencies} for n, frequencies in data.items()]
-    )
+    )  # TODO: this could be a plot output..
+    n_lists = df.group_by(mfd.n_features).len().rename({"len": N_LISTS})
+    scores = score_and_sort(res, n_lists)
     embed(globals(), locals(), vi_mode=True)
 
     pass

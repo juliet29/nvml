@@ -22,6 +22,7 @@ class QOIs(LookUpTable[QOIDir]):
 class ExplictFeatures(LookUpTable[ExplicitFeaturesDir]):
     base = settings.path_to_data / "exp_feat"
     v1 = ExplicitFeaturesDir(base / "v1")
+    v2 = ExplicitFeaturesDir(base / "v2")
     # v4 = ExplicitFeaturesDir(base / "v4")
     # v5 = ExplicitFeaturesDir(base / "v5")
 

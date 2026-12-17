@@ -6,8 +6,7 @@ from pathlib import Path
 from utils4plots import FigureProducer, ProfileName, save_figure_set
 
 from nvml import das, dfc
-from nvml.fexp.data.interfaces import RegDataPaths
-from nvml.fexp.data.read import prepare_exp_features_df
+from nvml.fexp.data.interfaces import ExplicitFeatureDataPaths, ExplicitFeaturesData
 from nvml.fexp.viz.viz_distributions import plot_feature_distributions
 from nvml.xr_helpers import WindDirectionBinNames
 
@@ -18,17 +17,17 @@ class FexpFigs(StrEnum):
 
 @dataclass
 class FexpFigureSet:
-    reg_dp: RegDataPaths
+    paths: ExplicitFeatureDataPaths
+    output_path: Path
     wind_drn: WindDirectionBinNames = das.wind_drn
-    output_path: Path = Path("")
     profile: ProfileName = das.profile
 
     @cached_property
-    def df(self):
-        return prepare_exp_features_df(self.reg_dp, self.wind_drn)
+    def data(self):
+        return ExplicitFeaturesData.load(self.paths, self.wind_drn).df
 
     def feat_distrib(self):
-        return plot_feature_distributions(self.df, dfc.get_features())
+        return plot_feature_distributions(self.data, dfc.get_features())
 
     def generate(self, only: frozenset[FexpFigs] = frozenset()):
         figs_to_produce: dict[FexpFigs, FigureProducer] = {

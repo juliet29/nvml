@@ -2,7 +2,7 @@
 
 graph_cfg_selection: "msd_aug20"
 qois_selection: "v1"
-exp_feat_selection: "v1"
+exp_feat_selection: "v2"
 graph_feat_selection: "v3"
 regression_selection: "v1"
 

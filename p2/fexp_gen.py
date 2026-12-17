@@ -1,7 +1,7 @@
 from cyclopts import App
 
-from nvml.fexp.data.interfaces import RegDataPaths
-from nvml.fexp.data.make_reg_data import RegDatasetMaker
+from nvml.fexp.data.interfaces import ExplicitFeatureDataPaths
+from nvml.fexp.data.make_fexp_data import ExplicitFeaturesDatasetMaker
 from nvml.fexp.viz.all_figs import FexpFigs, FexpFigureSet
 from nvml.xr_helpers import WindDirectionBinNames
 from p2._settings import settings
@@ -14,20 +14,20 @@ fexp_app = App(
 )
 
 
-def make_rdp():
+def make_paths():
     ep = acp.exp_feat
-    return RegDataPaths(ep.const_features, ep.wdep_features)
+    return ExplicitFeatureDataPaths(ep.const_features, ep.wdep_features)
 
 
 @fexp_app.command()
 def make_dataset(
     true_run: bool = False,
     save: bool = False,
-    njobs: int = 5,
+    njobs: int = 28,
 ):
-    rd = RegDatasetMaker(
+    rd = ExplicitFeaturesDatasetMaker(
         acp.graph_cfg,
-        make_rdp(),
+        make_paths(),
         true_run=true_run,
         save=save,
         njobs=njobs,
@@ -41,4 +41,4 @@ def make_figs(
 ):
     # TODO: Active Settings default for wind dir, profile
     output_path = settings.path_to_figures / FigurePaths.fexp
-    FexpFigureSet(make_rdp(), wind_drn, output_path).generate(only)
+    FexpFigureSet(make_paths(), output_path, wind_drn).generate(only)

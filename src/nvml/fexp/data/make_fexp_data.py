@@ -8,15 +8,15 @@ from utils4plans.io import make_dir
 
 from nvml.case_config import MakeConfig
 from nvml.fexp.data.gather import gather_constant_data, gather_wind_dependent_data
-from nvml.fexp.data.interfaces import RegDataPaths
+from nvml.fexp.data.interfaces import ExplicitFeatureDataPaths
 from nvml.io import get_ambient_ds_from_cfg, read_graph
 
 
-class RegDatasetMaker(DatasetMaker):
+class ExplicitFeaturesDatasetMaker(DatasetMaker):  # rename -> explicit features..
     def __init__(
         self,
         cfg: MakeConfig,
-        rdp: RegDataPaths,
+        rdp: ExplicitFeatureDataPaths,
         true_run: bool = False,
         save: bool = False,
         njobs: int = 3,
@@ -26,9 +26,7 @@ class RegDatasetMaker(DatasetMaker):
         file_name = ""
         super().__init__(cfg, rdp.wind_dep, file_name, true_run, save, njobs, test_rng)
         self.ambient_ds = get_ambient_ds_from_cfg(self.cfg)
-
         self.wdep_path = rdp.wind_dep
-
         make_dir(rdp.constants)
         self.const_path = rdp.constants
 
@@ -67,3 +65,6 @@ class RegDatasetMaker(DatasetMaker):
         cd.write_parquet(self.const_path)
 
         logger.success("Saved regression data!")
+
+
+# TODO: loader..
