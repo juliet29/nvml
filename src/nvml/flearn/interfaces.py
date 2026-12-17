@@ -88,6 +88,10 @@ class PCAData(H5GroupData[KernelId]):
     def cname(cls, v: int):
         return f"{dn.components}_{v}"
 
+    @classmethod
+    def cix(cls, name: str):
+        return int(name.split("_")[1])
+
     def as_dataframe(self, cases_path: Path, n_components: int | None = None):
         n = n_components if n_components else self.n_components
         ns = [self.cname(i) for i in range(n)]

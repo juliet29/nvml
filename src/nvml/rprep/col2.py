@@ -35,31 +35,30 @@ class RegData(NamedTuple):
         return table
 
 
-class QOIxFgraph(NamedTuple):
-    qoi_path: Path
+class FgraphSource(NamedTuple):
     pca_path: Path
     cases_path: Path
     kernel_id: KernelId
+
+    def frame(self) -> pl.DataFrame:
+        return PCAData.load(self.pca_path, self.kernel_id).as_dataframe(self.cases_path)
+
+
+class QOIxFgraph(NamedTuple):
+    fgraph: FgraphSource
+    qoi_path: Path
     wind_drn: WindDirectionBinNames
 
-
-def get_qoi_fgraph(ps: QOIxFgraph):
-    pdf = PCAData.load(ps.pca_path, ps.kernel_id).as_dataframe(ps.cases_path)
-    qdf = QOIData.load(ps.qoi_path, ps.wind_drn).as_dataframe()
-    rdf = RegData(qoi=qdf, pcas=pdf).joined_on_case()
-    return rdf
+    def reg_data(self) -> pl.DataFrame:
+        qdf = QOIData.load(self.qoi_path, self.wind_drn).as_dataframe()
+        return RegData(qoi=qdf, pcas=self.fgraph.frame()).joined_on_case()
 
 
 class FexpxFgraph(NamedTuple):
+    fgraph: FgraphSource
     fexp_paths: ExplicitFeatureDataPaths
-    pca_path: Path
-    cases_path: Path
-    kernel_id: KernelId
     wind_drn: WindDirectionBinNames
 
-
-def get_fexp_fgraph(ps: FexpxFgraph):
-    pdf = PCAData.load(ps.pca_path, ps.kernel_id).as_dataframe(ps.cases_path)
-    edf = ExplicitFeaturesData.load(ps.fexp_paths, ps.wind_drn).df
-    rdf = RegData(pcas=pdf, explicit=edf).joined_on_case()
-    return rdf
+    def reg_data(self) -> pl.DataFrame:
+        edf = ExplicitFeaturesData.load(self.fexp_paths, self.wind_drn).df
+        return RegData(pcas=self.fgraph.frame(), explicit=edf).joined_on_case()

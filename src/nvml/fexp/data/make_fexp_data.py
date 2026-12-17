@@ -65,3 +65,8 @@ class ExplicitFeaturesDatasetMaker(DatasetMaker):  # rename -> explicit features
         cd.write_parquet(self.const_path)
 
         logger.success("Saved regression data!")
+
+
+# rename ExplicitFeaturesDatasetMaker + drop the "" file_name placeholder passed to super
+# validate saved cols against dfc.get_features() so the registry + data stay in sync
+# next: const + wind_dep feed FexpxFgraph for the pca-vs-explicit comparison

@@ -38,9 +38,8 @@ def get_best_components(path: Path):
     data = {i: handle(df, i) for i in range(1, largest_n_features + 1)}
     res = pl.DataFrame(
         [{mfd.n_features: n, **frequencies} for n, frequencies in data.items()]
-    )  # TODO: this could be a plot output.. # thread this to scores
+    )  # TODO: this could be a plot output.. # thread this to scores, can integrate long from below if needed
 
-    embed(globals(), locals(), vi_mode=True)
     return res
 
 
@@ -67,7 +66,3 @@ def score_and_sort(path: Path):
         .sort(WEIGHTED_FREQ, descending=True)
     )
     return scores
-
-    scores = score_and_sort(res, n_lists)
-
-    pass

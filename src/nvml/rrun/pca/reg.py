@@ -6,16 +6,14 @@ from tqdm import tqdm
 from utils4plans.io import make_dir
 from utils4plans.lists import unnest
 
-from nvml import das, dn
+from nvml import dn
 from nvml.constants import QOINames
-from nvml.flearn.interfaces import KernelId, PCAData
-from nvml.qoi.make_flow_data import QOIData
-from nvml.rprep.col2 import RegData
+from nvml.flearn.interfaces import PCAData
+from nvml.rprep.col2 import QOIxFgraph
 from nvml.rprep.fgraph.filter_components import filter_pcs
 from nvml.rrun.defn import add_lhs, combine_features, powerset
 from nvml.rrun.results import get_model_summary_data
 from nvml.rrun.run import gamma_model
-from nvml.xr_helpers import WindDirectionBinNames
 
 
 def make_groups(pca_corr_df: pl.DataFrame, max_size: int = 8):
@@ -39,24 +37,13 @@ def run_one_reg(
 
 
 def run_many_reg(
+    sources: QOIxFgraph,
     qoi: QOINames,
-    pca_path: Path,
-    qoi_path: Path,
-    cases_path: Path,
     corr_path: Path,
     out_path: Path,
-    kernel_id: KernelId,
-    wind_drn: WindDirectionBinNames = das.wind_drn,
     test: bool = True,
 ):
-    pass
-
-    # TODO factor this out into an rprep util..
-    pcad = PCAData.load(pca_path, kernel_id)
-    qd = QOIData.load(qoi_path, wind_drn)
-    rdf = RegData(
-        qoi=qd.as_dataframe(), pcas=pcad.as_dataframe(cases_path)
-    ).joined_on_case()
+    rdf = sources.reg_data()
 
     pca_corr_df = filter_pcs(corr_path)
 

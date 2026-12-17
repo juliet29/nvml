@@ -31,6 +31,10 @@ class dfc:
     max_degree = "max_degree"
     max_degree_capped = "max_degree_capped"
 
+    node_connectivity = "node_connectivity"
+    fraction_connected_nodes = "fraction_connected_nodes"
+    n_components = "n_components"
+
     # paths
     num_paths = "num_paths"
     avg_path_length = "avg_path_length"
@@ -51,7 +55,13 @@ class dfc:
 
     @classmethod
     def get_graph_theory(cls):
-        return [cls.avg_edges_per_node, cls.max_degree]
+        return [
+            cls.avg_edges_per_node,
+            cls.max_degree,
+            cls.node_connectivity,
+            cls.fraction_connected_nodes,
+            cls.n_components,
+        ]
 
     @classmethod
     def get_paths(cls):
