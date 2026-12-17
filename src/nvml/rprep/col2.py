@@ -4,7 +4,11 @@ from typing import NamedTuple
 import polars as pl
 
 from nvml import dn
-from nvml.fexp.data.interfaces import ExplicitFeatureDataPaths, ExplicitFeaturesData
+from nvml.fexp.data.interfaces import (
+    ExplicitFeatureDataPaths,
+    ExplicitFeaturesData,
+    FexpSource,
+)
 from nvml.flearn.interfaces import KernelId, PCAData
 from nvml.qoi.make_flow_data import QOIData
 from nvml.xr_helpers import WindDirectionBinNames
@@ -13,7 +17,7 @@ from nvml.xr_helpers import WindDirectionBinNames
 class RegData(NamedTuple):
     qoi: pl.DataFrame | None = None
     pcas: pl.DataFrame | None = None
-    explicit: pl.DataFrame | None = None
+    fexp: pl.DataFrame | None = None
 
     def provided(self):
         return [(name, df) for name, df in self._asdict().items() if df is not None]
@@ -54,6 +58,15 @@ class QOIxFgraph(NamedTuple):
         return RegData(qoi=qdf, pcas=self.fgraph.frame()).joined_on_case()
 
 
+class QOIxFexp(NamedTuple):
+    fexp: FexpSource
+    qoi_path: Path
+
+    def reg_data(self) -> pl.DataFrame:
+        qdf = QOIData.load(self.qoi_path, self.fexp.wind_drn).as_dataframe()
+        return RegData(qoi=qdf, fexp=self.fexp.frame()).joined_on_case()
+
+
 class FexpxFgraph(NamedTuple):
     fgraph: FgraphSource
     fexp_paths: ExplicitFeatureDataPaths
@@ -61,4 +74,4 @@ class FexpxFgraph(NamedTuple):
 
     def reg_data(self) -> pl.DataFrame:
         edf = ExplicitFeaturesData.load(self.fexp_paths, self.wind_drn).df
-        return RegData(pcas=self.fgraph.frame(), explicit=edf).joined_on_case()
+        return RegData(pcas=self.fgraph.frame(), fexp=edf).joined_on_case()

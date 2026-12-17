@@ -1,10 +1,11 @@
 from cyclopts import App
 
-from nvml.fexp.data.interfaces import ExplicitFeatureDataPaths
+from nvml.fexp.corr import find_uncorr_blocks
 from nvml.fexp.data.make_fexp_data import ExplicitFeaturesDatasetMaker
 from nvml.fexp.viz.all_figs import FexpFigs, FexpFigureSet
 from nvml.xr_helpers import WindDirectionBinNames
 from p2._settings import settings
+from p2._utils import make_fexp_paths
 from p2.paths.active_paths import acp
 from p2.paths.out_paths import FigurePaths
 
@@ -12,11 +13,6 @@ fexp_app = App(
     name="fexp",
     help="Explicit features data and figure generation",
 )
-
-
-def make_paths():
-    ep = acp.exp_feat
-    return ExplicitFeatureDataPaths(ep.const_features, ep.wdep_features)
 
 
 @fexp_app.command()
@@ -27,7 +23,7 @@ def make_dataset(
 ):
     rd = ExplicitFeaturesDatasetMaker(
         acp.graph_cfg,
-        make_paths(),
+        make_fexp_paths(acp),
         true_run=true_run,
         save=save,
         njobs=njobs,
@@ -41,4 +37,15 @@ def make_figs(
 ):
     # TODO: Active Settings default for wind dir, profile
     output_path = settings.path_to_figures / FigurePaths.fexp
-    FexpFigureSet(make_paths(), output_path, wind_drn).generate(only)
+    FexpFigureSet(make_fexp_paths(acp), output_path, wind_drn).generate(only)
+
+
+@fexp_app.command()
+def prev_uncorr_blocks(
+    wind_dir: WindDirectionBinNames = "N",  # TODO: fix with das
+):
+    from ptpython.repl import embed  # noqa
+
+    res = find_uncorr_blocks(make_fexp_paths(acp), wind_dir, tau=0.6, show=True)
+
+    embed(globals(), locals(), vi_mode=True)

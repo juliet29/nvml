@@ -2,6 +2,8 @@ import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 
+from nvml.constants import QOINames
+from nvml.fexp.data.interfaces import ExplicitFeatureDataPaths
 from nvml.flearn.interfaces import KernelId
 from nvml.xr_helpers import WindDirectionBinNames
 from p2.paths.active_paths import ActivePaths
@@ -19,12 +21,26 @@ def show_or_save(fig: Figure, save: bool, name: str):
 
 
 def make_summary_name(
-    feat_type: str, ap: ActivePaths, kid: KernelId, wind_dir: WindDirectionBinNames
+    qoi: QOINames,
+    feat_type: str,
+    ap: ActivePaths,
+    wind_dir: WindDirectionBinNames,
+    kid: KernelId | None = None,
 ):
     qoi_v, feat_v = ap.qois_selection, ap.graph_feat_selection
-    return ap.regressions.summaries(
-        kid.kernel, kid.scheme, wind_dir, qoi_v, feat_v, feat_type
-    )
+    if "pca" in feat_type:
+        assert kid
+        return ap.regressions.pca_summary(
+            qoi, kid.kernel, kid.scheme, wind_dir, qoi_v, feat_v, feat_type
+        )
+
+    elif "fexp" in feat_type:
+        return ap.regressions.fexp_summary(qoi, wind_dir, qoi_v, feat_v, feat_type)
+
+
+def make_fexp_paths(ap: ActivePaths):
+    ep = ap.exp_feat
+    return ExplicitFeatureDataPaths(ep.const_features, ep.wdep_features)
 
 
 # here is a place where git hash will be useful..

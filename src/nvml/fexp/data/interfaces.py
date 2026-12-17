@@ -47,3 +47,11 @@ class ExplicitFeaturesData:
         )
         df = constants_df.join(wind_df, on=dfc.case_name)
         return cls(df)
+
+
+class FexpSource(NamedTuple):
+    paths: ExplicitFeatureDataPaths
+    wind_drn: WindDirectionBinNames
+
+    def frame(self) -> pl.DataFrame:
+        return ExplicitFeaturesData.load(self.paths, self.wind_drn).df

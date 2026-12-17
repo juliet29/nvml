@@ -3,15 +3,16 @@ from loguru import logger
 
 from nvml import dn
 from nvml.constants import QOINames
-from nvml.fexp.data.interfaces import ExplicitFeatureDataPaths
+from nvml.fexp.data.interfaces import ExplicitFeatureDataPaths, FexpSource
 from nvml.flearn.interfaces import KernelId
-from nvml.rprep.col2 import FexpxFgraph, FgraphSource, QOIxFgraph
+from nvml.rprep.col2 import FexpxFgraph, FgraphSource, QOIxFexp, QOIxFgraph
+from nvml.rrun.fexp.reg import feature_filter_reg, top_features_reg
 from nvml.rrun.pca.fexp_compare import compare_pcas_explicit_features
 from nvml.rrun.pca.find_best import get_best_components
-from nvml.rrun.pca.reg import run_many_reg
+from nvml.rrun.pca.reg import pc_filter_reg
 from nvml.rrun.pca.viz_sets import plot_best_sets
 from nvml.xr_helpers import WindDirectionBinNames
-from p2._utils import make_summary_name
+from p2._utils import make_fexp_paths, make_summary_name
 from p2.paths.active_paths import acp
 
 rrun_app = App(
@@ -21,7 +22,9 @@ rrun_app = App(
 
 
 class RegTypes:
-    pca = "pca"
+    pca_filter = "pca_filter"
+    fexp_filter = "fexp_filter"
+    fexp_top_powerset = "fexp_top_powerset"
 
 
 best_kids = [
@@ -47,26 +50,52 @@ def trial_pca_reg(
         wind_dir,
     )
     corr_path = acp.graph_feat.correlated_pcas(*kid.as_tuple, test=False)
-    out_path = make_summary_name(RegTypes.pca, acp, kid, wind_dir)
+    out_path = make_summary_name(qoi, RegTypes.pca_filter, acp, wind_dir, kid)
 
-    run_many_reg(sources, qoi, corr_path, out_path, test=not true_run)
+    pc_filter_reg(sources, qoi, corr_path, out_path, test=not true_run)
 
 
-@rrun_app.command()  # TODO: turn this into a loop run with just file?
-def make_all_pca_reg(
+@rrun_app.command()
+def trial_fexp_reg(
     true_run: bool = True,
     qoi: QOINames = dn.intake,  # pyright: ignore[reportArgumentType]
     wind_dir: WindDirectionBinNames = "N",  # TODO: fix with das
 ):
-    for kid in best_kids:
-        trial_pca_reg(qoi=qoi, kid=kid, wind_dir=wind_dir, true_run=true_run)
+
+    sources = QOIxFexp(
+        fexp=FexpSource(make_fexp_paths(acp), wind_dir), qoi_path=acp.qois.dataset
+    )
+
+    out_path = make_summary_name(qoi, RegTypes.fexp_filter, acp, wind_dir)
+    feature_filter_reg(qoi, sources, out_path, test=not true_run)
+
+
+@rrun_app.command()
+def trial_top_features_reg(
+    true_run: bool = True,
+    qoi: QOINames = dn.intake,  # pyright: ignore[reportArgumentType]
+    wind_dir: WindDirectionBinNames = "N",  # TODO: fix with das
+):
+    sources = QOIxFexp(
+        fexp=FexpSource(make_fexp_paths(acp), wind_dir), qoi_path=acp.qois.dataset
+    )
+    summary_path = make_summary_name(qoi, RegTypes.fexp_filter, acp, wind_dir)
+    out_path = make_summary_name(qoi, RegTypes.fexp_top_powerset, acp, wind_dir)
+    top_features_reg(qoi, sources, summary_path, out_path, test=not true_run)
+
+
+# -------------------------------------------------------
+### --------------  EXPERIMENTAL  -----------------------
+# -------------------------------------------------------
 
 
 @rrun_app.command()
 def prev_best_reg(
     wind_dir: WindDirectionBinNames = "N",  # TODO: fix with das
 ):
-    paths = [make_summary_name(RegTypes.pca, acp, ki, wind_dir) for ki in best_kids]
+    paths = [
+        make_summary_name(RegTypes.pca_filter, acp, ki, wind_dir) for ki in best_kids
+    ]
     d = {k: v for k, v in zip(best_kids, paths)}
     plot_best_sets(d)  # pyright: ignore[reportArgumentType]
 
@@ -76,7 +105,7 @@ def prev_best_comp(
     kid: KernelId = KernelId(kernel="sm", scheme="normal_area_ratio"),
     wind_dir: WindDirectionBinNames = "N",  # TODO: fix with das
 ):
-    path = make_summary_name(RegTypes.pca, acp, kid, wind_dir)
+    path = make_summary_name(RegTypes.pca_filter, acp, kid, wind_dir)
     get_best_components(path)
 
 
@@ -91,5 +120,5 @@ def prev_fexp_compare(
         ExplicitFeatureDataPaths(ep.const_features, ep.wdep_features),
         wind_dir,
     )
-    summary_path = make_summary_name(RegTypes.pca, acp, kid, wind_dir)
+    summary_path = make_summary_name(RegTypes.pca_filter, acp, kid, wind_dir)
     comparison = compare_pcas_explicit_features(sources, summary_path)

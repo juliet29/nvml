@@ -69,8 +69,9 @@ class RegModelDir(_BasePath):
     def data_spec(self) -> Path:
         return self / "data_spec.json"
 
-    def summaries(
+    def pca_summary(
         self,
+        qoi: str,
         kernel: str,
         label_scheme: str,
         wind_dir: str,
@@ -81,5 +82,15 @@ class RegModelDir(_BasePath):
         return (
             self
             / f"{feat_type}_summary"
-            / f"{kernel}_{label_scheme}_{wind_dir}_qoi{qoi_v}_graph_feat{graph_feat_v}.parquet"
+            / f"{qoi}_{kernel}_{label_scheme}_{wind_dir}_qoi{qoi_v}_graph_feat{graph_feat_v}.parquet"
+        )
+
+    def fexp_summary(
+        self, qoi: str, wind_dir: str, qoi_v: str, graph_feat_v: str, feat_type: str
+    ):
+        return (
+            self
+            / f"fexp_{feat_type}_summary"
+            / f"{qoi}_{wind_dir}_qoi{qoi_v}_graph_feat{graph_feat_v}.parquet"
+            # TODO: make this based on sha hash
         )
