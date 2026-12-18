@@ -29,9 +29,9 @@ class DataNames:
     theta = "theta"
 
     # flow qois
-    intake = "intake"
-    izr = "interzonal_ratio"
-    ui = "uniformity_index"
+    intake: QOINames = "intake"
+    izr: QOINames = "interzonal_ratio"
+    ui: QOINames = "uniformity_index"
     # dist = "dist"
     # cv = "coeff_variation"
 

@@ -25,7 +25,7 @@ def make_corr(
     out_path = acp.graph_feat.correlated_pcas(
         *kid.as_tuple, test=not true_run
     )  # TODO: give its own directory for rprep
-    qoi: QOINames = dn.intake  # pyright: ignore[reportAssignmentType] # TODO: fix this
+    qoi: QOINames = dn.intake
 
     assess_and_save_correlated_components(
         qoi, pca_path, qoi_path, case_path, out_path, kid, test=not true_run

@@ -37,6 +37,8 @@ def make_summary_name(
     elif "fexp" in feat_type:
         return ap.regressions.fexp_summary(qoi, wind_dir, qoi_v, feat_v, feat_type)
 
+    raise ValueError(f"Unknown feat_type: {feat_type}")
+
 
 def make_fexp_paths(ap: ActivePaths):
     ep = ap.exp_feat

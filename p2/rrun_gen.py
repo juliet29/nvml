@@ -6,14 +6,18 @@ from nvml.constants import QOINames
 from nvml.fexp.interfaces import ExplicitFeatureDataPaths, FexpSource
 from nvml.flearn.interfaces import KernelId
 from nvml.rprep.col2 import FexpxFgraph, FgraphSource, QOIxFexp, QOIxFgraph
-from nvml.rrun.fexp.reg import feature_filter_reg, top_features_reg
+from nvml.rrun.fexp.reg import feature_filter_reg, top_parsimony_reg
 from nvml.rrun.pca.fexp_compare import compare_pcas_explicit_features
 from nvml.rrun.pca.find_best import get_best_components
 from nvml.rrun.pca.reg import pc_filter_reg
 from nvml.rrun.pca.viz_sets import plot_best_sets
+from nvml.rrun.viz.all_figs import RrunArtifacts, RrunArtifactSet
+from nvml.rrun.viz.viz_fexp_parsimony import plot_top_parsimony
 from nvml.xr_helpers import WindDirectionBinNames
+from p2._settings import settings
 from p2._utils import make_fexp_paths, make_summary_name
 from p2.paths.active_paths import acp
+from p2.paths.out_paths import FigurePaths
 
 rrun_app = App(
     name="rrun",
@@ -38,7 +42,7 @@ best_kids = [
 @rrun_app.command()
 def trial_pca_reg(
     true_run: bool = True,
-    qoi: QOINames = dn.intake,  # pyright: ignore[reportArgumentType]
+    qoi: QOINames = dn.intake,
     kid: KernelId = KernelId(kernel="sm", scheme="normal_area_ratio"),
     wind_dir: WindDirectionBinNames = "N",  # TODO: fix with das
 ):
@@ -58,7 +62,7 @@ def trial_pca_reg(
 @rrun_app.command()
 def trial_fexp_reg(
     true_run: bool = True,
-    qoi: QOINames = dn.intake,  # pyright: ignore[reportArgumentType]
+    qoi: QOINames = dn.intake,
     wind_dir: WindDirectionBinNames = "N",  # TODO: fix with das
 ):
 
@@ -71,9 +75,9 @@ def trial_fexp_reg(
 
 
 @rrun_app.command()
-def trial_top_features_reg(
+def trial_fexp_parsimony_reg(
     true_run: bool = True,
-    qoi: QOINames = dn.intake,  # pyright: ignore[reportArgumentType]
+    qoi: QOINames = dn.intake,
     wind_dir: WindDirectionBinNames = "N",  # TODO: fix with das
 ):
     sources = QOIxFexp(
@@ -81,12 +85,56 @@ def trial_top_features_reg(
     )
     summary_path = make_summary_name(qoi, RegTypes.fexp_filter, acp, wind_dir)
     out_path = make_summary_name(qoi, RegTypes.fexp_top_powerset, acp, wind_dir)
-    top_features_reg(qoi, sources, summary_path, out_path, test=not true_run)
+    top_parsimony_reg(qoi, sources, summary_path, out_path, test=not true_run)
+
+
+@rrun_app.command()
+def make_figs(
+    wind_drn: WindDirectionBinNames = "N",
+    only: frozenset[RrunArtifacts] = frozenset(),
+):
+    output_path = settings.path_to_figures / FigurePaths.rrun
+    parsimony_path = make_summary_name(
+        dn.intake, RegTypes.fexp_top_powerset, acp, wind_drn
+    )
+    RrunArtifactSet(output_path, parsimony_path).generate(only)
+
+
+@rrun_app.command()
+def prev_figs(
+    wind_drn: WindDirectionBinNames = "N",
+):
+    output_path = settings.path_to_temp / "rrun"
+    lacp = acp._replace(regression_selection="v1", qois_selection="v1")
+    parsimony_path = make_summary_name(
+        dn.intake, RegTypes.fexp_top_powerset, lacp, wind_drn
+    )
+    fs = RrunArtifactSet(output_path, parsimony_path)
+    figs = {RrunArtifacts.parsimony}
+    fs.generate(only=frozenset(figs))
 
 
 # -------------------------------------------------------
 ### --------------  EXPERIMENTAL  -----------------------
 # -------------------------------------------------------
+
+
+### --- explicit features tests -------
+@rrun_app.command()
+def prev_powerset_fexp():
+    import polars as pl
+
+    wind_dir = "N"
+    qoi = dn.intake
+    lacp = acp._replace(regression_selection="v1", qois_selection="v1")
+
+    out_path = make_summary_name(qoi, RegTypes.fexp_top_powerset, lacp, wind_dir)
+    df = pl.read_parquet(out_path)
+    plot_top_parsimony(df)
+    pass
+
+
+### --- PCA tests -------
 
 
 @rrun_app.command()
