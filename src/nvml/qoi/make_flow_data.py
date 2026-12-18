@@ -10,8 +10,9 @@ from utils4plans.computation.loops2 import DatasetMaker
 
 from nvml import dn
 from nvml.case_config import MakeConfig
-from nvml.io import get_ambient_ds_from_cfg, read_graph
+from nvml.io import read_graph
 from nvml.qoi.defns import calc_flow_qois
+from nvml.qoi.qoi_assess.u_crit import filter_pressure_regime
 from nvml.xr_helpers import WindDirectionBinNames, wind_sector_as_str
 
 
@@ -20,6 +21,7 @@ class FlowQOIDatasetMaker(DatasetMaker):
         self,
         cfg: MakeConfig,
         dir_path: Path,
+        u_crit_path: Path,
         file_name: str = "",
         true_run: bool = False,
         save: bool = False,
@@ -28,7 +30,7 @@ class FlowQOIDatasetMaker(DatasetMaker):
     ) -> None:
         self.cfg = cfg
         super().__init__(cfg, dir_path, file_name, true_run, save, njobs, test_rng)
-        self.ambient_ds = get_ambient_ds_from_cfg(self.cfg)
+        self.ambient_ds = filter_pressure_regime(self.cfg, u_crit_path)
 
     def process_fx(self, obj: None | Any = None, ix: int = 0):
         path = self.cfg.get_one_graph_path(ix)
@@ -48,7 +50,6 @@ class FlowQOIDatasetMaker(DatasetMaker):
             [ds.coords[dn.case_name].item() for ds in datasets],
             name=dn.case_name,
         )
-        print(names)
         self.ds = xr.concat(datasets, dim=names).pipe(wind_sector_as_str)
         # TODO: save as wind drn, period medians
         return self.ds

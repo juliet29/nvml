@@ -3,7 +3,7 @@ from loguru import logger
 
 from nvml import dn
 from nvml.constants import QOINames
-from nvml.fexp.data.interfaces import ExplicitFeatureDataPaths, FexpSource
+from nvml.fexp.interfaces import ExplicitFeatureDataPaths, FexpSource
 from nvml.flearn.interfaces import KernelId
 from nvml.rprep.col2 import FexpxFgraph, FgraphSource, QOIxFexp, QOIxFgraph
 from nvml.rrun.fexp.reg import feature_filter_reg, top_features_reg

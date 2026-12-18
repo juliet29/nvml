@@ -2,6 +2,7 @@ from cyclopts import App
 
 from nvml.fexp.corr import find_uncorr_blocks
 from nvml.fexp.data.make_fexp_data import ExplicitFeaturesDatasetMaker
+from nvml.fexp.interfaces import FexpSource
 from nvml.fexp.viz.all_figs import FexpFigs, FexpFigureSet
 from nvml.xr_helpers import WindDirectionBinNames
 from p2._settings import settings
@@ -46,6 +47,22 @@ def prev_uncorr_blocks(
 ):
     from ptpython.repl import embed  # noqa
 
-    res = find_uncorr_blocks(make_fexp_paths(acp), wind_dir, tau=0.6, show=True)
+    res = find_uncorr_blocks(
+        FexpSource(make_fexp_paths(acp), wind_dir), tau=0.6, show=True
+    )
 
     embed(globals(), locals(), vi_mode=True)
+
+
+@fexp_app.command()
+def prev_figs(
+    wind_drn: WindDirectionBinNames = "N",  # TODO: fix with das
+):
+
+    output_path = settings.path_to_temp / "fexp"
+    fs = FexpFigureSet(make_fexp_paths(acp), output_path, wind_drn)
+    ops = FexpFigs
+    figs = {ops.feat_distrib}
+    fs.generate(only=frozenset(figs))
+    # res = fs.feat_distrib()
+    # save_mpl_fig(res, output_path)

@@ -1,5 +1,7 @@
 import re
 
+from nvml.df_names import dfc
+
 DISPLAY_NAMES = {
     "intake": "Intake",
     "interzonal_ratio": "Interzonal ratio",
@@ -22,14 +24,30 @@ DISPLAY_NAMES = {
     "wind_direction": "Wind direction",
 }
 
+partial_replacements = {
+    "avg": "avg.",
+    "num": "num.",
+    "len": "len.",
+    "dom": "dominant",
+}
+
+
+def general_relabel(s: str):
+    tokens = [partial_replacements.get(t, t) for t in s.split("_")]
+    return " ".join(tokens).capitalize()
+
+
+corrections = {dfc.n_components: "Num. connected components"}
+
 
 def label(name: str) -> str:
-    if name in DISPLAY_NAMES:
-        return DISPLAY_NAMES[name]
-    if name.startswith("pc_"):
-        return f"PC {int(name[3:]) + 1}"
-    spaced = name.replace("_", " ").strip()
-    return spaced[:1].upper() + spaced[1:]
+    if name in corrections:
+        return corrections[name]
+    return general_relabel(name)
+    # if name.startswith("components_"):
+    #     return f"PC {int(name[3:]) + 1}"
+    # spaced = name.replace("_", " ").strip()
+    # return spaced[:1].upper() + spaced[1:]
 
 
 def pretty_term(term: str) -> str:

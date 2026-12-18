@@ -1,10 +1,13 @@
 from pathlib import Path
 
 import xarray as xr
+from loguru import logger
 from plyze import FlowGraphModel
 from plyze.flow_graph.create.main import make_ambient_data
 from plyze.flow_graph.interfaces import FlowGraph
 from plyze.qoi_flow_graph.zone_data import collate_ambient_data, collate_zone_data
+from utils4plans.computation.parallel import parallel_map
+from utils4plans.lists import unnest
 
 from nvml.case_config import MakeConfig
 from nvml.xr_helpers import add_wind_sector_coord
@@ -50,3 +53,33 @@ def get_ambient_ds_from_cfg(cfg: MakeConfig, ix: int = 0):
     res = get_ambient_data_as_ds(cfg.get_one_case_data(ix).sql)
     res = add_wind_sector_coord(res)
     return res
+
+
+def load_graphs_parallel(
+    cfg: MakeConfig,
+    n_cases: int | None = None,
+    n_jobs: int | None = 15,
+    prefer: str | None = None,
+    test: bool = True,
+):
+    if n_cases is None:
+        n_cases = len(cfg)
+    if test:
+        n_cases = 15
+    logger.info("Loading graphs")
+
+    def load_one(i: int):
+        return cfg.get_one_case(i), read_graph_from_cfg(cfg, ix=i)
+
+    res = parallel_map(
+        load_one,
+        range(n_cases),
+        n_jobs=n_jobs,
+        prefer=prefer,
+        ordered=True,
+        total=n_cases,
+        desc="Loading graphs",
+    )
+    res = [item for item in res if item and item[1]]
+    case_names, graphs = unnest(res)
+    return case_names, graphs

@@ -86,6 +86,15 @@ class dfc:
         )
 
     @classmethod
+    def get_feature_groups(cls):
+        return {
+            "Bulk Plan": cls.get_general(),
+            "Graph theory": cls.get_graph_theory(),
+            "Paths (for North direction)": cls.get_paths(),
+            "Coincidence (for North direction)": cls.get_coincidence(),
+        }
+
+    @classmethod
     def get_qois(cls):
         return [cls.intake, cls.iz_ratio, cls.ui]
 

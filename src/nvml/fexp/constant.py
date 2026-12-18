@@ -13,6 +13,12 @@ class BulkPlan(NamedTuple):
     num_rooms: int
 
 
+# class BulkPlan:
+#     area = "area"
+#     num_rooms = "num_rooms"
+#
+
+
 class GraphTheory(NamedTuple):
     avg_edges_per_node: float
     max_degree: float

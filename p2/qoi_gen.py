@@ -5,17 +5,18 @@ from typing import Literal
 import xarray as xr
 from cyclopts import App
 from loguru import logger
+from ptpython.repl import embed  # noqa
 
 from nvml import dn
 from nvml.io import get_ambient_ds_from_cfg, read_graph_from_cfg
 from nvml.qoi.make_flow_data import FlowQOIDatasetMaker
-from nvml.qoi.qoi_assess.Ri_plan import find_many_u_crit
+from nvml.qoi.qoi_assess.u_crit import find_many_u_crit
 from nvml.qoi.viz.all_figs import QOIFigs, QOIFigureSet
 from nvml.qoi.viz.viz_amb import (
     plot_ambient_dep_scatter_per_qoi,
 )
 from p2._settings import settings
-from p2._utils import load_graphs_parallel, show_or_save
+from p2._utils import show_or_save
 from p2.paths.active_paths import acp
 from p2.paths.out_paths import FigurePaths
 
@@ -41,17 +42,27 @@ qoi_app = App(
 
 
 @qoi_app.command()
+def make_u_crit(true_run: bool = False, njobs: int = 20):
+    find_many_u_crit(acp.graph_cfg, acp.qois.u_crit, test=not true_run, n_jobs=njobs)
+
+
+@qoi_app.command()
 def make_dataset(
     true_run: bool = False,
     save: bool = False,
-    njobs: int = 5,
+    njobs: int = 15,
 ):
     out = acp.qois.dataset
     logger.info(
         f"Making flow QOI dataset (true_run={true_run}, njobs={njobs}) -> {out}"
     )
     fq = FlowQOIDatasetMaker(
-        acp.graph_cfg, dir_path=out, true_run=true_run, save=save, njobs=njobs
+        acp.graph_cfg,
+        dir_path=out,
+        u_crit_path=acp.qois.u_crit,
+        true_run=true_run,
+        save=save,
+        njobs=njobs,
     )
     fq.run()
 
@@ -98,15 +109,20 @@ def study_ri():
     # find_plan_u_crit(ds)
 
 
-@qoi_app.command()
-def study_many_ri():
-
-    U, T = get_ut()
-    with timer("get graphs"):
-        case_names, graphs = load_graphs_parallel(acp)
-
-    with timer("find_crit"):
-        find_many_u_crit(case_names, graphs, U, T)
+# @qoi_app.command()
+# def study_many_ri():
+#
+#     U, T = get_ut()
+#     with timer("get graphs"):
+#         case_names, graphs = load_graphs_parallel(acp)
+#
+#     with timer("find_crit"):
+#         da = find_many_u_crit(case_names, graphs, U, T)
+#
+#     ads = get_ambient_ds_from_cfg(acp.graph_cfg)
+#
+#     embed(globals(), locals(), vi_mode=True)
+#
 
 
 @qoi_app.command()
@@ -116,7 +132,6 @@ def study_temp():
     import matplotlib.pyplot as plt
     import numpy as np
     import xarray as xr
-    from ptpython.repl import embed
     from xarray.groupers import BinGrouper, UniqueGrouper
 
     from nvml.qoi.calcs.flow import calc_qdim_edge

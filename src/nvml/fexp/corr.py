@@ -9,7 +9,7 @@ from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import squareform
 
 from nvml import dfc
-from nvml.fexp.data.interfaces import (
+from nvml.fexp.interfaces import (
     ExplicitFeatureDataPaths,
     ExplicitFeaturesData,
     FexpSource,

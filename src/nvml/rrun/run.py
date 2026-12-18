@@ -73,10 +73,11 @@ def run_and_summarize_many_reg(
     _groups: list[tuple[int, ...]],
     out_path: Path,
     test: bool = True,
+    model_name: ModelNames = "gamma",  # TODO: fix for intake / ui
 ):
     groups = _groups[1:5] if test else _groups
 
-    res = [run_one_reg(qoi, i, df) for i in tqdm(groups)]
+    res = [run_one_reg(qoi, model_name, i, df) for i in tqdm(groups)]
     summaries, _ = unnest(res)
 
     result_df = pl.from_dicts(summaries)

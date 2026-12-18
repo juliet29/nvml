@@ -4,7 +4,7 @@ from typing import NamedTuple
 import polars as pl
 
 from nvml import dn
-from nvml.fexp.data.interfaces import (
+from nvml.fexp.interfaces import (
     ExplicitFeatureDataPaths,
     ExplicitFeaturesData,
     FexpSource,

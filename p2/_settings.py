@@ -61,6 +61,11 @@ class Settings(BaseSettings):
 
     @computed_field
     @property
+    def path_to_temp(self) -> Path:
+        return self.artifacts / "temp"
+
+    @computed_field
+    @property
     def path_to_data(self) -> Path:
         return self.artifacts / "data"
 

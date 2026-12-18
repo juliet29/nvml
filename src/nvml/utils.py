@@ -26,6 +26,7 @@ class ActiveSettings(NamedTuple):
     window_height: float
     door_height: float
     Ri_threshold: float
+    u_crit_quantile: float
 
 
 # TODO: should actually be config setting that goes with the eplus data loc, currently, read from msd/ep2/interfaces::make_details
@@ -34,15 +35,16 @@ window_height = room_height * 0.5
 door_height = room_height * 0.7
 
 das = ActiveSettings(
-    "slides",
-    12345,
-    1,
-    "N",
-    [2, 3, 4, 5],
-    80,
-    0.6,
-    room_height,
-    window_height,
-    door_height,
-    0.1,
+    profile="slides",
+    random_state=12345,
+    wind_speed_cutoff=1,
+    wind_drn="N",
+    n_clusters=[2, 3, 4, 5],
+    percentage_of_variance_explained=80,
+    explicit_feature_max_corr=0.6,
+    room_height=room_height,
+    window_height=window_height,
+    door_height=door_height,
+    Ri_threshold=0.1,
+    u_crit_quantile=0.25,
 )

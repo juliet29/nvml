@@ -55,6 +55,10 @@ class QOIDir(_BasePath):
     def dataset(self):
         return self / "qoi.nc"
 
+    @property
+    def u_crit(self):
+        return self / "u_crit.nc"
+
 
 class RegModelDir(_BasePath):
     @property

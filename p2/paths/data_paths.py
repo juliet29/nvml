@@ -17,6 +17,7 @@ class LookUpTable(Generic[T]):
 class QOIs(LookUpTable[QOIDir]):
     base = settings.path_to_data / "qoi"
     v1 = QOIDir(base / "v1")
+    v2 = QOIDir(base / "v2")
 
 
 class ExplictFeatures(LookUpTable[ExplicitFeaturesDir]):
@@ -37,6 +38,7 @@ class GraphFeatures(LookUpTable[GraphFeatDir]):
 class RegressionModels(LookUpTable[RegModelDir]):
     base = settings.path_to_data / "reg"
     v1 = RegModelDir(base / "v1")
+    v2 = RegModelDir(base / "v2")
 
 
 class Temp:

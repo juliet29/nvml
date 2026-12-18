@@ -39,7 +39,7 @@ def calc_zone_inflow_across_plan(
         ]
         if not edges:
             return None
-        edge_qdims = [calc_qdim_edge(i, U_1) for i in edges]
+        edge_qdims = [calc_qdim_edge(i, G, U_1) for i in edges]
         edge_nums = list(range(len(edge_qdims)))
 
         qdim_da = xr.concat(edge_qdims, dim=dn.edge_num).assign_coords(
