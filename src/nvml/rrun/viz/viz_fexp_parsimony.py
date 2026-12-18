@@ -1,6 +1,5 @@
 import textwrap
 
-import matplotlib
 import matplotlib.pyplot as plt
 import polars as pl
 import seaborn as sns
@@ -36,8 +35,8 @@ def annotate_key_point(
     bbox = dict(
         boxstyle="round,pad=0.3", facecolor="white", edgecolor="black", linewidth=0.5
     )
-    Y = 15 if n_features != 5 else -150
-    X = 15 if n_features != 3 else -180
+    OFFSETS = {3: (-180, 15), 5: (15, -150)}
+    X, Y = OFFSETS.get(n_features, (15, 15))
     ax.annotate(
         f"{feat_text}\n{d2_text}",
         xy=xy,
@@ -56,9 +55,10 @@ def plot_top_parsimony(df: pl.DataFrame):
         == pl.col(mfd.explained_deviance).max().over(mfd.n_features)
     ).select(mfd.n_features, mfd.explained_deviance, mfd.bic, mfd.aic, mfd.features)
 
+    selected_n = data.sort(mfd.aic).head(1)[mfd.n_features].item()
+
     pdf = data.to_pandas()
 
-    matplotlib.use("module://matplotlib-backend-kitty")
     fig, ax1 = plt.subplots()
 
     sns.lineplot(
@@ -82,16 +82,25 @@ def plot_top_parsimony(df: pl.DataFrame):
         legend=False,
         marker=MARKER,
     )
-
     ax2.set_ylabel(mfd.aic.upper(), color=AIC_COLOR)
     ax2.spines["right"].set_visible(True)
+
+    ax1.axvline(selected_n, color=AIC_COLOR, linestyle="--", linewidth=1)
+    ax1.text(
+        selected_n,
+        1.0,
+        "Min. AIC",
+        color=AIC_COLOR,
+        ha="center",
+        va="bottom",
+        transform=ax1.get_xaxis_transform(),
+    )
 
     ax1.set_xlabel("Number of features")
 
     for n in (1, 2, 3, 5):
         annotate_key_point(ax1, data, n)
 
-    # ax2.text(x=18, y=0.85, s="Right-axis point", color="tab:orange")
     return fig
 
     # plt.show()
