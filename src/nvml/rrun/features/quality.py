@@ -1,7 +1,7 @@
 import numpy as np
 
 from nvml.df_names import dfc
-from nvml.labels import pretty_term
+from nvml.viz_utils.labels import pretty_term
 from nvml.rrun.defn import add_lhs, combine_features, pca_rhs
 from nvml.rrun.run import multinomial_model
 

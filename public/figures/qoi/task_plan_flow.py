@@ -15,14 +15,14 @@ from nvml import dn
 from nvml._study.config.cstore import CONFIGS_DICT
 from nvml.df_names import dfc
 from nvml.io import get_ambient_ds_from_cfg, read_graph
-from nvml.labels import label
+from nvml.viz_utils.labels import label
 from nvml.qoi.viz_plan_flow import (
     representative_snapshot_index,
     subsurface_flow_dataarray,
 )
 from nvml.rprep.collate import DataSpec, collate_data_from_files
 from nvml.settings import settings
-from nvml.typst_table import save_typst_table
+from nvml.viz_utils.typst_table import save_typst_table
 from nvml.xr_helpers import add_wind_sector_coord
 
 fig_plans = App("plans")

@@ -5,7 +5,7 @@ import xarray as xr
 from utils4plots.colors import DefaultColors
 
 from nvml import das, dfc, dn
-from nvml.labels import label
+from nvml.viz_utils.labels import label
 
 AMB_UNITS = {
     dn.wind_dir: "°",

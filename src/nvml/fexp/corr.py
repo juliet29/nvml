@@ -8,15 +8,15 @@ from ptpython.repl import embed  # noqa
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import squareform
 
-from nvml import dfc
+from nvml import das, dfc
 from nvml.fexp.interfaces import (
     ExplicitFeatureDataPaths,
     ExplicitFeaturesData,
-    FexpSource,
 )
 from nvml.xr_helpers import WindDirectionBinNames
 
 
+# TODO: this can go -> have the figure now ..
 def show_feature_corr(paths: ExplicitFeatureDataPaths, wind_drn: WindDirectionBinNames):
     df = ExplicitFeaturesData.load(paths, wind_drn).df
     cols = df.columns
@@ -48,12 +48,11 @@ def show_feature_corr(paths: ExplicitFeatureDataPaths, wind_drn: WindDirectionBi
 
 
 def find_uncorr_blocks(
-    source: FexpSource,
-    tau: float,  # max allowed correlation TODO: should be in active_settings / das
+    df: pl.DataFrame,
+    tau: float = das.explicit_feature_max_corr,
     pinned: list[str] = [dfc.ww],
     show: bool = False,
 ):
-    df = source.frame()
     other_cols = [c for c in df.columns if c not in pinned]
     logger.info(f"Calculationg correlations for {other_cols}")
     corr_df = (

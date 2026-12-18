@@ -5,7 +5,7 @@ import polars.selectors as cs  # noqa
 import seaborn as sns  # noqa
 
 from nvml.df_names import dfc  # noqa
-from nvml.labels import label
+from nvml.viz_utils.labels import label
 
 
 def plot_corr(

@@ -20,7 +20,7 @@ def feature_filter_reg(
     tau: float = das.explicit_feature_max_corr,
     test: bool = True,
 ):
-    blocks_dict = find_uncorr_blocks(source.fexp, tau)
+    blocks_dict = find_uncorr_blocks(source.fexp.frame(), tau)
     groups = list(product(*blocks_dict.values()))
     # pprint(groups)
     # strs = [combine_features(i) for i in groups]

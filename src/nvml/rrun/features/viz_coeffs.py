@@ -3,7 +3,7 @@ import polars as pl
 from matplotlib.axes import Axes
 from matplotlib.ticker import ScalarFormatter
 
-from nvml.labels import pretty_term
+from nvml.viz_utils.labels import pretty_term
 from nvml.rrun.results import CoeffData as cd
 
 

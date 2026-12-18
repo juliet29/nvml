@@ -2,32 +2,11 @@ import re
 
 from nvml.df_names import dfc
 
-DISPLAY_NAMES = {
-    "intake": "Intake",
-    "interzonal_ratio": "Interzonal ratio",
-    "uniformity_index": "Uniformity index",
-    "area": "Area",
-    "num_rooms": "Number of rooms",
-    "avg_edges_per_node": "Average edges per node",
-    "max_degree": "Max degree",
-    "max_degree_capped": "Max degree",
-    "num_paths": "Number of paths",
-    "avg_path_length": "Average path length",
-    "len_shortest_path": "Shortest path length",
-    "degree_dom_node": "Dominant node degree",
-    "windward": "Windward",
-    "leeward": "Leeward",
-    "side": "Side",
-    "cluster": "Cluster",
-    "wind_speed": "Wind speed",
-    "t_out": "Outdoor temperature",
-    "wind_direction": "Wind direction",
-}
-
 partial_replacements = {
     "avg": "avg.",
     "num": "num.",
     "len": "len.",
+    "max": "max.",
     "dom": "dominant",
 }
 
