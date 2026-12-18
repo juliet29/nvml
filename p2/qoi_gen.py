@@ -7,6 +7,7 @@ from loguru import logger
 from nvml import dn
 from nvml.io import get_ambient_ds_from_cfg, read_graph_from_cfg
 from nvml.qoi.make_flow_data import FlowQOIDatasetMaker
+from nvml.qoi.qoi_assess.Ri_plan import calc_plan_Ri, find_plan_u_crit
 from nvml.qoi.viz.all_figs import QOIFigs, QOIFigureSet
 from nvml.qoi.viz.viz_amb import (
     plot_ambient_dep_scatter_per_qoi,
@@ -70,6 +71,19 @@ def preview_ambient_scatter(qoi: QOI_OPTIONS, save: bool):
 
 
 @qoi_app.command()
+def study_ri():
+    graph = read_graph_from_cfg(acp.graph_cfg, ix=2)
+    assert graph
+    ads = get_ambient_ds_from_cfg(acp.graph_cfg)
+
+    tads = ads.sel({dn.wind_sector: "N"})
+    T = tads.t_out
+    U = tads.wind_speed
+    ds = calc_plan_Ri(graph, U, T)
+    find_plan_u_crit(ds)
+
+
+@qoi_app.command()
 def study_temp():
     # ruff: disable[F401, E402]
     import matplotlib
@@ -81,7 +95,7 @@ def study_temp():
 
     from nvml.qoi.calcs.flow import calc_qdim_edge
     from nvml.qoi.calcs.temperature import calc_Tdiff_edge
-    from nvml.qoi.qoi_assess.Ri import (
+    from nvml.qoi.qoi_assess.Ri_edge import (
         assemble_buoyancy_data_across_plan,
         calc_across_edges,
         calc_Ri_across_edges,

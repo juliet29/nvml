@@ -2,7 +2,7 @@ import xarray as xr
 from plyze.flow_graph.interfaces import FlowGraph
 
 from nvml import dn
-from nvml.qoi.qoi_assess.Ri import assemble_buoyancy_data_across_plan
+from nvml.qoi.qoi_assess.Ri_edge import assemble_buoyancy_data_across_plan
 
 
 def plot_q_vs_Ri(graph: FlowGraph, ads: xr.Dataset):

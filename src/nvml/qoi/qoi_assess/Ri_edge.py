@@ -1,12 +1,12 @@
-import math
 from typing import Callable, Concatenate, ParamSpec
 
 import xarray as xr
 from plyze.flow_graph.interfaces import Edge, FlowGraph
 
-from nvml import dn
+from nvml import das, dn
 from nvml.qoi.calcs.flow import calc_qdim_edge
 from nvml.qoi.calcs.temperature import calc_Tdiff_edge
+from nvml.utils import Physics
 
 P = ParamSpec("P")
 
@@ -17,8 +17,9 @@ G = 9.8  # TODO..
 
 def calc_Ri_across_edges(graph: FlowGraph, ds: xr.Dataset, T: xr.DataArray):
     def get_height_factor(edge: Edge):
+        height = das.window_height if edge.is_external else das.door_height
         return (
-            RHO * G * math.sqrt(edge.data.surface_area)
+            Physics.g * Physics.rho * height
         )  # TODO: not totally accurate -> need more data in plyze
 
     edge_data = xr.DataArray(
