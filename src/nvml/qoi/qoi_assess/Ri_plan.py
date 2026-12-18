@@ -1,3 +1,5 @@
+from typing import Any, NamedTuple
+
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -9,16 +11,35 @@ from nvml.qoi.qoi_assess.Ri_edge import FlowGraph
 from nvml.utils import Physics
 
 
-class BinNames:
-    U_bin = "U_bin"
-    T_bin = "T_bin"
+class Bins:
+    U = "U_bins"
+    T = "T_bins"
 
 
-def calc_plan_Ri(
-    graph: FlowGraph, U: xr.DataArray, T: xr.DataArray
-):  # NOTE: this can be sped up for multiple computations.., pull out T/U calcs and groupings..
+class RiPrep(NamedTuple):
+    dyn: xr.DataArray
+    ds: xr.Dataset
+    U_bins: Any
+    T_bins: Any
+
+
+def prep_Ri_calc(U: xr.DataArray, T: xr.DataArray):
+
     height = das.window_height
     const = Physics.g * Physics.rho * height
+    dyn = const / (T * U**2)
+
+    T_arr = np.array(T.data)
+    U_arr = np.array(U.data)
+
+    _, temp_bins = pd.qcut(T_arr, 10, retbins=True)  # pyright: ignore[reportGeneralTypeIssues]
+    _, vel_bins = pd.qcut(U_arr, 10, retbins=True)  # pyright: ignore[reportGeneralTypeIssues]
+
+    ds = xr.Dataset({dn.T: T, dn.U: U})
+    return RiPrep(dyn, ds, U_bins=vel_bins, T_bins=temp_bins)
+
+
+def calc_plan_Ri(graph: FlowGraph, rp: RiPrep):
     plan_avg_temp = (
         xr.Dataset(
             {
@@ -30,29 +51,51 @@ def calc_plan_Ri(
         .mean(dim=dn.space_name)
     )
 
-    # plan_avg_temp = xr.Dataset({i: i.data.temperature for i in graph.zone_nodes}).mean(
-    #     dim=dn.space_name
-    # )  # need to make ds and space average
-    dT = T - plan_avg_temp
-    Ri = (dT / (T * U**2)) * const
+    dT = rp.ds.T - plan_avg_temp
+    Ri = rp.dyn * dT
 
-    ds = xr.Dataset({dn.Ri: Ri, dn.T: T, dn.U: U, dn.dT: dT})
-    T_arr = np.array(ds.T.data)
-    U_arr = np.array(ds.U.data)
-    out, temp_bins = pd.qcut(T_arr, 10, retbins=True)
-    vout, vel_bins = pd.qcut(U_arr, 10, retbins=True)
+    ds = rp.ds.assign({dn.Ri: Ri, dn.dT: dT})
     dsg = ds.groupby(
-        U=BinGrouper(bins=vel_bins, include_lowest=True),
-        T=BinGrouper(bins=temp_bins, include_lowest=True),
+        U=BinGrouper(bins=rp.U_bins, include_lowest=True),
+        T=BinGrouper(bins=rp.T_bins, include_lowest=True),
     ).median()
+
+    # embed(globals(), locals(), vi_mode=True)
+    # .median()
     return dsg
 
 
 def find_plan_u_crit(ds: xr.Dataset, Ri_threshold: float = das.Ri_threshold):
-    def find_min_u(ti: xr.Dataset):
-        ri = ti[dn.Ri]
-        in_threshold = (ri > -Ri_threshold) & (ri < Ri_threshold)
-        min_u = ti[BinNames.U_bin].where(in_threshold, drop=True).min().item().left
-        return min_u
+    in_threshold = np.abs(ds[dn.Ri]) < Ri_threshold
+    u_mid = xr.DataArray(
+        [iv.mid for iv in ds[Bins.U].values],
+        dims=[Bins.U],
+        coords={Bins.U: ds[Bins.U]},
+    )
+    # find the first velocity bin where Ri is within the threshold
+    # will be a function of temperature because of broadscasting
+    u_crit = (
+        u_mid.where(in_threshold)
+        .min(dim=Bins.U)
+        .fillna(u_mid.max())
+        .assign_coords({dn.T: (Bins.T, [iv.mid for iv in ds[Bins.T].values])})
+    )
+    return u_crit
 
+    # embed(globals(), locals(), vi_mode=True)
+
+
+def find_many_u_crit(
+    case_names: list[str], graphs: list[FlowGraph], U: xr.DataArray, T: xr.DataArray
+):
+    # TODO: take cfg and calc here, and save
+    rp = prep_Ri_calc(U, T)
+    u_crits = [find_plan_u_crit(calc_plan_Ri(g, rp)) for g in graphs]
+    da = xr.concat(u_crits, dim=dn.case_name).assign_coords({dn.case_name: case_names})
     embed(globals(), locals(), vi_mode=True)
+
+    return da
+
+
+def filter_pressure_regime():
+    pass

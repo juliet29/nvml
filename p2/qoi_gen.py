@@ -1,3 +1,5 @@
+import time
+from contextlib import contextmanager
 from typing import Literal
 
 import xarray as xr
@@ -7,15 +9,23 @@ from loguru import logger
 from nvml import dn
 from nvml.io import get_ambient_ds_from_cfg, read_graph_from_cfg
 from nvml.qoi.make_flow_data import FlowQOIDatasetMaker
-from nvml.qoi.qoi_assess.Ri_plan import calc_plan_Ri, find_plan_u_crit
+from nvml.qoi.qoi_assess.Ri_plan import find_many_u_crit
 from nvml.qoi.viz.all_figs import QOIFigs, QOIFigureSet
 from nvml.qoi.viz.viz_amb import (
     plot_ambient_dep_scatter_per_qoi,
 )
 from p2._settings import settings
-from p2._utils import show_or_save
+from p2._utils import load_graphs_parallel, show_or_save
 from p2.paths.active_paths import acp
 from p2.paths.out_paths import FigurePaths
+
+
+@contextmanager
+def timer(label="Block"):
+    t0 = time.perf_counter()
+    yield
+    logger.info(f"[{label}] {time.perf_counter() - t0:.4f} s")
+
 
 N_JOBS = 5
 
@@ -70,17 +80,33 @@ def preview_ambient_scatter(qoi: QOI_OPTIONS, save: bool):
         show_or_save(f, save, lb)
 
 
-@qoi_app.command()
-def study_ri():
-    graph = read_graph_from_cfg(acp.graph_cfg, ix=2)
-    assert graph
+def get_ut():
     ads = get_ambient_ds_from_cfg(acp.graph_cfg)
 
     tads = ads.sel({dn.wind_sector: "N"})
     T = tads.t_out
     U = tads.wind_speed
-    ds = calc_plan_Ri(graph, U, T)
-    find_plan_u_crit(ds)
+    return U, T
+
+
+@qoi_app.command()
+def study_ri():
+    graph = read_graph_from_cfg(acp.graph_cfg, ix=2)
+    assert graph
+    U, T = get_ut()
+    # ds = calc_plan_Ri(graph, U, T)
+    # find_plan_u_crit(ds)
+
+
+@qoi_app.command()
+def study_many_ri():
+
+    U, T = get_ut()
+    with timer("get graphs"):
+        case_names, graphs = load_graphs_parallel(acp)
+
+    with timer("find_crit"):
+        find_many_u_crit(case_names, graphs, U, T)
 
 
 @qoi_app.command()
