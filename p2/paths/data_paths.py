@@ -1,53 +1,36 @@
-from typing import Generic, TypeVar
+from collections.abc import Callable
+from pathlib import Path
+from typing import TypeVar
 
-from p2._settings import settings
 from p2.paths.file_names import ExplicitFeaturesDir, GraphFeatDir, QOIDir, RegModelDir
 
 T = TypeVar("T")
 
 
-class LookUpTable(Generic[T]):
-    def __getitem__(self, key: str) -> T:
-        try:
-            return getattr(self, key)
-        except AttributeError as exc:
-            raise KeyError(key) from exc
-
-
-class QOIs(LookUpTable[QOIDir]):
-    base = settings.path_to_data / "qoi"
-    v1 = QOIDir(base / "v1")
-    v2 = QOIDir(base / "v2")
-
-
-class ExplictFeatures(LookUpTable[ExplicitFeaturesDir]):
-    base = settings.path_to_data / "exp_feat"
-    v1 = ExplicitFeaturesDir(base / "v1")
-    v2 = ExplicitFeaturesDir(base / "v2")
-    # v4 = ExplicitFeaturesDir(base / "v4")
-    # v5 = ExplicitFeaturesDir(base / "v5")
-
-
-class GraphFeatures(LookUpTable[GraphFeatDir]):
-    base = settings.path_to_data / "graph_feat"
-    v1 = GraphFeatDir(base / "v1")
-    v2 = GraphFeatDir(base / "v2")
-    v3 = GraphFeatDir(base / "v3")
-
-
-class RegressionModels(LookUpTable[RegModelDir]):
-    base = settings.path_to_data / "reg"
-    v1 = RegModelDir(base / "v1")
-    v2 = RegModelDir(base / "v2")
-
-
-class Temp:
-    base = settings.path_to_data / "temp_data"
+def versioned(dir_cls: Callable[[Path], T], base: Path, versions: list[str]) -> dict[str, T]:
+    return {version: dir_cls(base / version) for version in versions}
 
 
 class DataPaths:
-    qois = QOIs
-    exp_feat = ExplictFeatures
-    graph_feat = GraphFeatures
-    reg = RegressionModels
-    temp = Temp
+    def __init__(self, root: Path):
+        self.root = root
+
+    @property
+    def qois(self) -> dict[str, QOIDir]:
+        return versioned(QOIDir, self.root / "qoi", ["v1", "v2"])
+
+    @property
+    def exp_feat(self) -> dict[str, ExplicitFeaturesDir]:
+        return versioned(ExplicitFeaturesDir, self.root / "exp_feat", ["v1", "v2"])
+
+    @property
+    def graph_feat(self) -> dict[str, GraphFeatDir]:
+        return versioned(GraphFeatDir, self.root / "graph_feat", ["v1", "v2", "v3"])
+
+    @property
+    def reg(self) -> dict[str, RegModelDir]:
+        return versioned(RegModelDir, self.root / "reg", ["v1", "v2"])
+
+    @property
+    def temp(self) -> Path:
+        return self.root / "temp_data"

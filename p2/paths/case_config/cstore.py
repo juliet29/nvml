@@ -1,3 +1,4 @@
+from functools import lru_cache
 from pathlib import Path
 
 import polars as pl
@@ -12,8 +13,12 @@ class FlowGraphs:
     base = settings.path_to_data / "flow_graphs"
 
 
+def make_base(eplus: str, scale: str, orientation: CardinalNameLiteral) -> str:
+    return f"msd_{eplus}_{scale}_{orientation.lower()}"
+
+
 def graph_store(eplus: str, scale: str, orientation: CardinalNameLiteral) -> Path:
-    return FlowGraphs.base / f"msd_{eplus}_{scale}_{orientation.lower()}"
+    return FlowGraphs.base / make_base(eplus, scale, orientation)
 
 
 EPLUS_SOURCES = {"v1": settings.msd_eplus_v1, "v2": settings.msd_eplus_v2}
@@ -25,6 +30,7 @@ CASE_SETS: dict[tuple[str, str], list[str]] = {
 }
 
 
+@lru_cache
 def config_for(
     eplus: str, scale: str, orientation: CardinalNameLiteral = "SOUTH"
 ) -> MakeConfig:

@@ -14,7 +14,7 @@ from nvml.artifact_utils.provenance import (
 from nvml.flearn.interfaces import KernelId
 from nvml.rrun.registry import Entry
 from p2._settings import Settings, settings
-from p2.paths.case_config.cstore import config_for
+from p2.paths.case_config.cstore import config_for, make_base
 from p2.paths.data_paths import DataPaths
 
 
@@ -33,20 +33,28 @@ class ActivePaths(NamedTuple):
         return config_for(self.eplus_version, self.scale, self.orientation)
 
     @property
+    def base(self) -> str:
+        return make_base(self.eplus_version, self.scale, self.orientation)
+
+    @property
+    def dp(self) -> DataPaths:
+        return DataPaths(settings.path_to_data / self.base)
+
+    @property
     def qois(self):
-        return DataPaths.qois()[self.qois_selection]
+        return self.dp.qois[self.qois_selection]
 
     @property
     def exp_feat(self):
-        return DataPaths.exp_feat()[self.exp_feat_selection]
+        return self.dp.exp_feat[self.exp_feat_selection]
 
     @property
     def graph_feat(self):
-        return DataPaths.graph_feat()[self.graph_feat_selection]
+        return self.dp.graph_feat[self.graph_feat_selection]
 
     @property
     def regressions(self):
-        return DataPaths.reg()[self.regression_selection]
+        return self.dp.reg[self.regression_selection]
 
     @classmethod
     def build(cls, settings: Settings):
