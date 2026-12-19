@@ -2,12 +2,14 @@ from pathlib import Path
 from typing import NamedTuple
 
 from plyze import CaseData
+from plyze.qoi.xarray_helpers import CardinalNameLiteral
 
 
 class MakeConfig(NamedTuple):
     eplus_model_source: Path
     case_names: list[str]
     data_store: Path
+    orientation: CardinalNameLiteral  # = "SOUTH"
     json_file_name: str = "out.json"
     data_folder_name: str = "data"
     idf_file_name: str = "out.idf"

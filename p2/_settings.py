@@ -5,11 +5,11 @@ import pyprojroot
 from pydantic import DirectoryPath, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict, YamlConfigSettingsSource
 
+from plyze.qoi.xarray_helpers import CardinalNameLiteral
+
 from nvml.artifact_utils.provenance import SettingsProvenance
 
 BASE_DIR = pyprojroot.find_root(pyprojroot.has_dir(".git"))
-
-sp = SettingsProvenance()  # if possible, also read from the yaml? or is computed field
 
 
 class Settings(BaseSettings):
@@ -20,17 +20,16 @@ class Settings(BaseSettings):
     case_names_file: str
 
     # -- iteration-specific paths, from config.yaml ---
-    graph_cfg_selection: str
+    eplus_version: str
+    scale: str
+    orientation: CardinalNameLiteral
     qois_selection: str
     exp_feat_selection: str
     graph_feat_selection: str
     regression_selection: str
 
     # -- provenance ---
-    provenance: SettingsProvenance  # = sp
-
-    # random_state: int
-    # wind_speed_cutoff: float
+    provenance: SettingsProvenance
 
     # settings config -----
     model_config = SettingsConfigDict(
@@ -79,28 +78,6 @@ class Settings(BaseSettings):
     @property
     def path_to_results(self) -> Path:
         return self.artifacts / "results"
-
-    # @computed_field
-    # @property
-    # def figure_ext(self) -> str:
-    #     return "pdf" if self.figure_profile == "journal" else "svg"
-    #
-    # def fig_path(self, *parts: str | Path) -> Path:
-    #     return self.path_to_figures.joinpath(*parts).with_suffix(f".{self.figure_ext}")
-    #
-    # def results_path(self, *parts: str | Path, ext: str) -> Path:
-    #     return self.path_to_results.joinpath(*parts).with_suffix(f".{ext}")
-    #
-    # @computed_field
-    # @property
-    # def path_to_figure_data(self) -> Path:
-    #     return self.artifacts / "figure_data"
-    #
-    # def fig_data_path(self, *parts: str | Path, ext: str) -> Path:
-    #     return self.path_to_figure_data.joinpath(*parts).with_suffix(f".{ext}")
-    #
-    # ------ other artifacts ----------
-    # --- config for accessing graphs..
 
 
 settings = Settings()  # pyright: ignore[reportCallIssue]

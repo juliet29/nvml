@@ -1,6 +1,8 @@
 # iteration-specific selections
 
-graph_cfg_selection: "msd_aug20"
+eplus_version: "v2"
+scale: "full"
+orientation: "SOUTH"
 qois_selection: "v2"
 exp_feat_selection: "v2"
 graph_feat_selection: "v3"
@@ -9,6 +11,18 @@ regression_selection: "v2"
 # qois_selection: "v1"
 # regression_selection: "v1"
 
-# -- analysis selections
-random_state: 12345
-wind_speed_cutoff: 1.0
+# -- provenance (SettingsProvenance) ---
+provenance:
+  random_state: 12345
+  wind_speed_cutoff: 1.0
+  wind_drn: "N"
+  n_clusters: [2, 3, 4, 5]
+  percentage_of_variance_explained: 80
+  explicit_feature_max_corr: 0.6
+  parsimony_criterion: "aic"
+
+  room_height: 3.0
+  window_height: 1.5
+  door_height: 2.1
+  Ri_threshold: 0.1
+  u_crit_quantile: 0.25

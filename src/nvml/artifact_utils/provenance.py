@@ -4,8 +4,8 @@ from hashlib import sha1
 from pathlib import Path
 
 from plyze.qoi.xarray_helpers import CardinalNameLiteral
+from pydantic_settings import BaseSettings, YamlConfigSettingsSource
 from utils4plans.io import write_json
-from utils4plots.save import ProfileName
 
 from nvml.rrun.registry import Entry
 from nvml.xr_helpers import WindDirectionBinNames
@@ -22,12 +22,15 @@ def write_spec(out_path: Path, spec):
 
 
 ######################################################################
-##########  Flow Graph <-> plan2eplus models based on msd2 ###########
+##########  Specifications for different parts of the pipeline #######
 ######################################################################
 
 
 @dataclass(frozen=True)
 class FlowGraphSpec:
+    # TODO: build from MakeConfig
+    # path_to_graphs: Path
+    # path_to_models: Path
     plan_orientation: CardinalNameLiteral
     room_height: float
     door_height: float
@@ -62,7 +65,7 @@ class QoiSpec:
     flow_graphs: FlowGraphSpec
     epoch: str
     wind_speed_cutoff: float
-    regime_filter: RegimeFilterSpec | None = None  # None = unfiltered (v1); set for v2
+    regime_filter: RegimeFilterSpec
 
     @property
     def recipe(self):
@@ -70,7 +73,7 @@ class QoiSpec:
             "flow_graphs": self.flow_graphs.digest,
             "epoch": self.epoch,
             "wind_speed_cutoff": self.wind_speed_cutoff,
-            "regime_filter": self.regime_filter.recipe if self.regime_filter else None,
+            "regime_filter": self.regime_filter.recipe,
         }
 
     @property
@@ -116,11 +119,12 @@ class ExpFeatSpec:
 @dataclass(frozen=True)
 class RegSpec:
     qoi: QoiSpec
-    features: GraphFeatSpec | ExpFeatSpec  # could be both
+    features: GraphFeatSpec | ExpFeatSpec  # TODO: could be both
     feat_type: Entry
     qoi_name: str
     wind_drn: str
     random_state: int
+    explicit_feature_max_corr: float | None = None
 
     @property
     def recipe(self):
@@ -131,6 +135,7 @@ class RegSpec:
             "feat_type": self.feat_type.name,
             "wind_drn": self.wind_drn,
             "random_state": self.random_state,
+            "explicit_feature_max_corr": self.explicit_feature_max_corr,
         }
 
     @property
@@ -140,11 +145,10 @@ class RegSpec:
     # having the spec generate the name and this gets passed to DataPaths
     def file_name_prep(self):
         stem = f"{self.qoi_name}_{self.wind_drn}"
-        return {self.feat_type.name}, f"{stem}_{self.digest}.{self.feat_type.file_stem}"
+        return (self.feat_type.name, f"{stem}_{self.digest}.{self.feat_type.stem}")
 
 
-class SettingsProvenance:
-    profile: ProfileName
+class SettingsProvenance(BaseSettings):
     random_state: int
     wind_speed_cutoff: float
     wind_drn: WindDirectionBinNames
@@ -159,7 +163,18 @@ class SettingsProvenance:
     Ri_threshold: float
     u_crit_quantile: float
 
-    pass
-
-
-# TODO: kq
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls,
+        init_settings,
+        env_settings,
+        dotenv_settings,
+        file_secret_settings,
+    ):
+        return (
+            init_settings,
+            env_settings,
+            dotenv_settings,
+            YamlConfigSettingsSource(settings_cls),
+        )
