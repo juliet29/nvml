@@ -5,19 +5,16 @@ from loguru import logger
 
 from nvml import das, dn
 from nvml.constants import QOINames
-from nvml.fexp.interfaces import ExplicitFeatureDataPaths, FexpSource
+from nvml.fexp.interfaces import FexpSource
 from nvml.flearn.interfaces import KernelId
-from nvml.rprep.col2 import FexpxFgraph, FgraphSource, QOIxFexp, QOIxFgraph
+from nvml.rprep.col2 import FgraphSource, QOIxFexp, QOIxFgraph
 from nvml.rrun.best_model import select_best_model
 from nvml.rrun.fexp.reg import (
     best_model_reg_with_coeffs,
     feature_filter_reg,
     top_parsimony_reg,
 )
-from nvml.rrun.pca.fexp_compare import compare_pcas_explicit_features
-from nvml.rrun.pca.find_best import get_best_components
 from nvml.rrun.pca.reg import pc_filter_reg
-from nvml.rrun.pca.viz_sets import plot_best_sets
 from nvml.rrun.viz.all_figs import RrunArtifacts, RrunArtifactSet
 from nvml.rrun.viz.viz_fexp_parsimony import plot_top_parsimony
 from nvml.xr_helpers import WindDirectionBinNames
@@ -168,6 +165,24 @@ def prev_figs(
 
 
 ### --- explicit features tests -------
+
+
+@rrun_app.command()
+def study_filter_reg():
+    import polars as pl
+
+    wind_drn = "N"
+    qoi = dn.intake
+    # lacp = acp._replace(regression_selection="v1", qois_selection="v1")
+
+    # out_path = make_summary_name(qoi, RegTypes.fexp_top_powerset, acp, wind_drn)
+    out_path = settings.path_to_temp / "regs" / "fexp_filter.parquet"
+
+    df = pl.read_parquet(out_path)
+    plot_top_parsimony(df)
+    pass
+
+
 @rrun_app.command()
 def prev_powerset_fexp():
     import polars as pl
@@ -185,36 +200,36 @@ def prev_powerset_fexp():
 ### --- PCA tests -------
 
 
-@rrun_app.command()
-def prev_best_reg(
-    wind_drn: WindDirectionBinNames = "N",  # TODO: fix with das
-):
-    paths = [
-        make_summary_name(RegTypes.pca_filter, acp, ki, wind_drn) for ki in best_kids
-    ]
-    d = {k: v for k, v in zip(best_kids, paths)}
-    plot_best_sets(d)  # pyright: ignore[reportArgumentType]
-
-
-@rrun_app.command()
-def prev_best_comp(
-    kid: KernelId = KernelId(kernel="sm", scheme="normal_area_ratio"),
-    wind_drn: WindDirectionBinNames = "N",  # TODO: fix with das
-):
-    path = make_summary_name(RegTypes.pca_filter, acp, kid, wind_drn)
-    get_best_components(path)
-
-
-@rrun_app.command()
-def prev_fexp_compare(
-    kid: KernelId = KernelId(kernel="sm", scheme="normal_area_ratio"),
-    wind_drn: WindDirectionBinNames = "N",  # TODO: fix with das
-):
-    ep = acp.exp_feat
-    sources = FexpxFgraph(
-        FgraphSource(acp.graph_feat.pca_h5, acp.graph_feat.case_names, kid),
-        ExplicitFeatureDataPaths(ep.const_features, ep.wdep_features),
-        wind_drn,
-    )
-    summary_path = make_summary_name(RegTypes.pca_filter, acp, kid, wind_drn)
-    comparison = compare_pcas_explicit_features(sources, summary_path)
+# @rrun_app.command()
+# def prev_best_reg(
+#     wind_drn: WindDirectionBinNames = "N",  # TODO: fix with das
+# ):
+#     paths = [
+#         make_summary_name(RegTypes.pca_filter, acp, ki, wind_drn) for ki in best_kids
+#     ]
+#     d = {k: v for k, v in zip(best_kids, paths)}
+#     plot_best_sets(d)  # pyright: ignore[reportArgumentType]
+#
+#
+# @rrun_app.command()
+# def prev_best_comp(
+#     kid: KernelId = KernelId(kernel="sm", scheme="normal_area_ratio"),
+#     wind_drn: WindDirectionBinNames = "N",  # TODO: fix with das
+# ):
+#     path = make_summary_name(RegTypes.pca_filter, acp, kid, wind_drn)
+#     get_best_components(path)
+#
+#
+# @rrun_app.command()
+# def prev_fexp_compare(
+#     kid: KernelId = KernelId(kernel="sm", scheme="normal_area_ratio"),
+#     wind_drn: WindDirectionBinNames = "N",  # TODO: fix with das
+# ):
+#     ep = acp.exp_feat
+#     sources = FexpxFgraph(
+#         FgraphSource(acp.graph_feat.pca_h5, acp.graph_feat.case_names, kid),
+#         ExplicitFeatureDataPaths(ep.const_features, ep.wdep_features),
+#         wind_drn,
+#     )
+#     summary_path = make_summary_name(RegTypes.pca_filter, acp, kid, wind_drn)
+#     comparison = compare_pcas_explicit_features(sources, summary_path)

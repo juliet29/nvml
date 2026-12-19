@@ -1,7 +1,6 @@
 from pathlib import Path
 
 from loguru import logger
-from nvml.rrun.defn import powerset
 
 from nvml import dn
 from nvml.constants import QOINames
@@ -9,6 +8,7 @@ from nvml.flearn.interfaces import PCAData
 from nvml.rprep.col2 import QOIxFgraph
 from nvml.rprep.fgraph.filter_components import filter_pcs
 from nvml.rrun.run import run_one_or_more_reg
+from nvml.rrun.utils import powerset
 
 
 # TODO: can now combine these..

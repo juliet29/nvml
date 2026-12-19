@@ -15,7 +15,7 @@ def plot_fexp_coeffs(coeff_df: pl.DataFrame, bm: BestModel):
     # print(coeff_df[CoeffData.defn].first())
     # breakpoint()
 
-    ax = plot_coeffs(coeff_df, bm.defn_with_max_degree_capped, ax)
+    ax = plot_coeffs(coeff_df, bm.features_with_max_degree_capped, ax)
 
     ax.text(
         0.97,

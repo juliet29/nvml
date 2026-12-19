@@ -4,7 +4,7 @@ from matplotlib.axes import Axes
 from matplotlib.ticker import ScalarFormatter
 
 from nvml.rrun.results import CoeffData as cd
-from nvml.viz_utils.labels import pretty_term
+from nvml.artifact_utils.labels import pretty_term
 
 
 def plain_log_x(ax):

@@ -3,7 +3,7 @@ import numpy as np
 import polars as pl
 
 from nvml.df_names import dfc
-from nvml.viz_utils.labels import label
+from nvml.artifact_utils.labels import label
 
 
 def plot_feature_distributions(

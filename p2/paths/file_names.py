@@ -73,46 +73,49 @@ class RegModelDir(_BasePath):
     def data_spec(self) -> Path:
         return self / "data_spec.json"
 
-    def pca_summary(
-        self,
-        qoi: str,
-        kernel: str,
-        label_scheme: str,
-        wind_drn: str,
-        qoi_v: str,
-        graph_feat_v: str,
-        feat_type: str,
-    ):
-        return (
-            self
-            / f"{feat_type}_summary"
-            / f"{qoi}_{kernel}_{label_scheme}_{wind_drn}_qoi{qoi_v}_graph_feat{graph_feat_v}.parquet"
-        )
+    def reg_result(self, loc: str, name: str):
+        p = self / loc / name
+        assert p.suffix
+        return p
 
-    def fexp_summary(
-        self, qoi: str, wind_drn: str, qoi_v: str, graph_feat_v: str, feat_type: str
-    ):
-        return (
-            self
-            / f"fexp_{feat_type}_summary"
-            / f"{qoi}_{wind_drn}_qoi{qoi_v}_graph_feat{graph_feat_v}.parquet"
-            # TODO: make this based on sha hash
-        )
-
-    def fexp_best_model(
-        self, qoi: str, wind_drn: str, qoi_v: str, graph_feat_v: str
-    ):
-        return (
-            self
-            / "fexp_best_model"
-            / f"{qoi}_{wind_drn}_qoi{qoi_v}_graph_feat{graph_feat_v}.json"
-        )
-
-    def fexp_best_model_coeffs(
-        self, qoi: str, wind_drn: str, qoi_v: str, graph_feat_v: str
-    ):
-        return (
-            self
-            / "fexp_best_model_coeffs"
-            / f"{qoi}_{wind_drn}_qoi{qoi_v}_graph_feat{graph_feat_v}.csv"
-        )
+    # def pca_summary(
+    #     self,
+    #     qoi: str,
+    #     kernel: str,
+    #     label_scheme: str,
+    #     wind_drn: str,
+    #     qoi_v: str,
+    #     graph_feat_v: str,
+    #     feat_type: str,
+    # ):
+    #     return (
+    #         self
+    #         / f"{feat_type}_summary"
+    #         / f"{qoi}_{kernel}_{label_scheme}_{wind_drn}_qoi{qoi_v}_graph_feat{graph_feat_v}.parquet"
+    #     )
+    #
+    # def fexp_summary(
+    #     self, qoi: str, wind_drn: str, qoi_v: str, graph_feat_v: str, feat_type: str
+    # ):
+    #     return (
+    #         self
+    #         / f"fexp_{feat_type}_summary"
+    #         / f"{qoi}_{wind_drn}_qoi{qoi_v}_graph_feat{graph_feat_v}.parquet"
+    #         # TODO: make this based on sha hash
+    #     )
+    #
+    # def fexp_best_model(self, qoi: str, wind_drn: str, qoi_v: str, graph_feat_v: str):
+    #     return (
+    #         self
+    #         / "fexp_best_model"
+    #         / f"{qoi}_{wind_drn}_qoi{qoi_v}_graph_feat{graph_feat_v}.json"
+    #     )
+    #
+    # def fexp_best_model_coeffs(
+    #     self, qoi: str, wind_drn: str, qoi_v: str, graph_feat_v: str
+    # ):
+    #     return (
+    #         self
+    #         / "fexp_best_model_coeffs"
+    #         / f"{qoi}_{wind_drn}_qoi{qoi_v}_graph_feat{graph_feat_v}.csv"
+    #     )

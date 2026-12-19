@@ -11,7 +11,7 @@ from nvml.rprep.col2 import QOIxFexp
 from nvml.rrun.best_model import BestModel
 from nvml.rrun.results import ModelFitData
 from nvml.rrun.run import run_one_or_more_reg
-from nvml.rrun.utils import powerset, replace_capped_features
+from nvml.rrun.utils import powerset
 
 
 def feature_filter_reg(
@@ -48,9 +48,9 @@ def top_parsimony_reg(
 def best_model_reg_with_coeffs(
     qoi: QOINames, source: QOIxFexp, best_model_path: Path, out_path: Path
 ):
+    # NOTE: using categorical features for final regressions
     bm = BestModel.load(best_model_path)
-    features = replace_capped_features(bm.features)
-    groups = [tuple(features)]
+    groups = [tuple(bm.features_with_max_degree_capped)]
     run_one_or_more_reg(
         qoi, source.reg_data(with_categorical=True), groups, out_path, with_coeffs=True
     )

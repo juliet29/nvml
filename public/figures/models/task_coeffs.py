@@ -14,7 +14,7 @@ from utils4plots import save_mpl_fig
 
 from nvml import DataPaths as dp
 from nvml.df_names import dfc
-from nvml.viz_utils.labels import pretty_term
+from nvml.artifact_utils.labels import pretty_term
 from nvml.rprep.collate import DataSpec, collate_data_from_files
 from nvml.rrun.defn import add_lhs, baseline_rhs, combine_features
 from nvml.rrun.results import get_coeff_data, get_model_summary_data

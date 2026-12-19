@@ -4,7 +4,7 @@ import polars as pl
 import polars.selectors as cs
 import seaborn as sns
 
-from nvml.viz_utils.labels import label
+from nvml.artifact_utils.labels import label
 
 
 def make_corr_plot(_df: pl.DataFrame):

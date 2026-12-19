@@ -5,7 +5,11 @@ import pyprojroot
 from pydantic import DirectoryPath, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict, YamlConfigSettingsSource
 
+from nvml.artifact_utils.provenance import SettingsProvenance
+
 BASE_DIR = pyprojroot.find_root(pyprojroot.has_dir(".git"))
+
+sp = SettingsProvenance()  # if possible, also read from the yaml? or is computed field
 
 
 class Settings(BaseSettings):
@@ -22,9 +26,11 @@ class Settings(BaseSettings):
     graph_feat_selection: str
     regression_selection: str
 
-    # -- experimental config ---
-    random_state: int
-    wind_speed_cutoff: float
+    # -- provenance ---
+    provenance: SettingsProvenance  # = sp
+
+    # random_state: int
+    # wind_speed_cutoff: float
 
     # settings config -----
     model_config = SettingsConfigDict(

@@ -8,7 +8,7 @@ from ptpython.repl import embed  # noqa
 from utils4plots.colors import DefaultColors
 
 from nvml.rrun.results import ModelFitData as mfd
-from nvml.viz_utils.labels import label, pretty_term
+from nvml.artifact_utils.labels import label, pretty_term
 
 MARKER = "o"
 DEVIANCE_COLOR = DefaultColors.sky_blue

@@ -1,4 +1,4 @@
-from typing import Callable, NamedTuple
+from typing import Callable, Literal, NamedTuple
 
 from nvml.rrun.fexp.reg import (
     best_model_reg_with_coeffs,
@@ -6,10 +6,13 @@ from nvml.rrun.fexp.reg import (
     top_parsimony_reg,
 )
 
+PossibleFileTypes = Literal["parquet", "json"]
+
 
 class Entry(NamedTuple):
     name: str
     fx: Callable  # [[str, ...]]
+    stem: PossibleFileTypes
 
 
 class PCA:
@@ -19,9 +22,9 @@ class PCA:
 
 class Fexp:
     # note: these are direction dependent!
-    top_features = Entry("top_features", feature_filter_reg)
-    parsimony = Entry("parsimony", top_parsimony_reg)
-    best_model = Entry("best_model", best_model_reg_with_coeffs)
+    top_features = Entry("top_features", feature_filter_reg, "parquet")
+    parsimony = Entry("parsimony", top_parsimony_reg, "parquet")
+    best_model = Entry("best_model", best_model_reg_with_coeffs, "json")
 
 
 class RegressionRegisty:

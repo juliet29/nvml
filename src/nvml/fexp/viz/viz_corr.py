@@ -2,8 +2,8 @@ import polars as pl
 
 from nvml import dfc
 from nvml.fexp.corr import find_uncorr_blocks
-from nvml.viz_utils.corr_plot import make_corr_plot
-from nvml.viz_utils.labels import label
+from nvml.artifact_utils.corr_plot import make_corr_plot
+from nvml.artifact_utils.labels import label
 
 
 def plot_feature_corr(df: pl.DataFrame):
