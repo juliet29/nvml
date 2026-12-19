@@ -18,7 +18,7 @@ class WindDirectionBins:
 def add_wind_sector_coord(ds: xr.Dataset):
     wdb = WindDirectionBins()
 
-    shifted = (ds[dn.wind_dir] + 22.5) % 360  # ← this is what unifies North
+    shifted = (ds[dn.wind_drn] + 22.5) % 360  # ← this is what unifies North
     sector = pd.cut(
         shifted, bins=wdb.edges, labels=wdb.labels, include_lowest=True
     )  # .astype(str)  # pyright: ignore[reportAttributeAccessIssue]

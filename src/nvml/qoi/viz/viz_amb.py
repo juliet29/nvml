@@ -8,7 +8,7 @@ from nvml import das, dfc, dn
 from nvml.viz_utils.labels import label
 
 AMB_UNITS = {
-    dn.wind_dir: "°",
+    dn.wind_drn: "°",
     dn.wind_speed: "m/s",
     dn.t_out: "°C",
 }
@@ -18,11 +18,11 @@ def plot_amb_distrib_of_corr(
     flow_qoi: xr.Dataset,
     ambient_ds: xr.Dataset,
     qois: list[str] = [dfc.intake, dfc.iz_ratio, dfc.ui],
-    amb_vars: list[str] = [dn.wind_dir, dn.wind_speed, dn.t_out],
+    amb_vars: list[str] = [dn.wind_drn, dn.wind_speed, dn.t_out],
     drn_range: tuple = (180, 360),
 ):
-    in_range = (ambient_ds[dn.wind_dir] >= drn_range[0]) & (
-        ambient_ds[dn.wind_dir] <= drn_range[1]
+    in_range = (ambient_ds[dn.wind_drn] >= drn_range[0]) & (
+        ambient_ds[dn.wind_drn] <= drn_range[1]
     )
     ads = ambient_ds.isel({dn.datetime: np.where(in_range.values)[0]})
     hour = ads[dn.datetime].dt.hour
@@ -102,9 +102,9 @@ def plot_ambient_dep_scatter_per_qoi(
     df = df.assign(Period=np.where((hour >= 8) & (hour < 18), "Day", "Night"))
 
     def make(amb_var):
-        is_wind = amb_var == dn.wind_dir
+        is_wind = amb_var == dn.wind_drn
         if is_wind:
-            in_range = df[df[dn.wind_dir].between(*drn_range)]
+            in_range = df[df[dn.wind_drn].between(*drn_range)]
             data = in_range.sample(frac=wind_sample_frac, random_state=random_state)
         else:
             data = df.sample(frac=sample_frac, random_state=random_state)
@@ -128,7 +128,7 @@ def plot_ambient_dep_scatter_per_qoi(
 
         return g
 
-    amb_vars = [dn.wind_dir, dn.wind_speed, dn.t_out]
+    amb_vars = [dn.wind_drn, dn.wind_speed, dn.t_out]
     figs = [make(i).figure for i in amb_vars]
     labels = [f"{qoi}_{v}" for v in amb_vars]
     return figs, labels

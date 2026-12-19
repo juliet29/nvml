@@ -56,11 +56,11 @@ def data_play(
 
 @fexp_app.command()
 def prev_uncorr_blocks(
-    wind_dir: WindDirectionBinNames = "N",  # TODO: fix with das
+    wind_drn: WindDirectionBinNames = "N",  # TODO: fix with das
 ):
 
     res = find_uncorr_blocks(
-        FexpSource(make_fexp_paths(acp), wind_dir).frame(), tau=0.6, show=True
+        FexpSource(make_fexp_paths(acp), wind_drn).frame(), tau=0.6, show=True
     )
 
     embed(globals(), locals(), vi_mode=True)

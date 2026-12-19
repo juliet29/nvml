@@ -8,10 +8,10 @@ SECTOR_CENTER = {"N": 0.0, "E": 90.0, "S": 180.0, "W": 270.0}
 
 
 def representative_snapshot_index(ambient_ds: xr.Dataset, wind_drn: str) -> int:
-    wind_dir = ambient_ds[dn.wind_dir].to_numpy()
+    wind_drn_values = ambient_ds[dn.wind_drn].to_numpy()
     wind_speed = ambient_ds[dn.wind_speed].to_numpy()
 
-    angle_dist = np.abs((wind_dir - SECTOR_CENTER[wind_drn] + 180) % 360 - 180)
+    angle_dist = np.abs((wind_drn_values - SECTOR_CENTER[wind_drn] + 180) % 360 - 180)
     in_sector = angle_dist <= 22.5
     speed_dist = np.abs(wind_speed - np.median(wind_speed[in_sector]))
 

@@ -36,7 +36,7 @@ class DataNames:
     # cv = "coeff_variation"
 
     # ambient qois # TODO: where possible, merge these..
-    wind_dir = "wind_direction"
+    wind_drn = "wind_direction"
     wind_speed = "wind_speed"
     wind_sector = "wind_sector"
     wind_code = "wind_code"

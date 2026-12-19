@@ -5,6 +5,7 @@ from statsmodels.genmod.generalized_linear_model import GLMResultsWrapper
 # better approach than named tuple for what will become entries to dataframes
 class ModelFitData:
     defn = "defn"
+    qoi = "qoi"
     n_features = "n_features"
     features = "features"
     aic = "aic"
@@ -19,7 +20,8 @@ class ModelFitData:
 
 class CoeffData:
     defn = "defn"
-    feature = "feature"
+    qoi = "qoi"
+    features = "features"
     coeff = "coef"
     std = "std_err"
     pval = "p_value"
@@ -29,14 +31,15 @@ class CoeffData:
     intercept = "Intercept"
 
 
-def get_model_summary_data(defn: str, res: GLMResultsWrapper) -> dict:
+def get_model_summary_data(
+    qoi: str, features: tuple[str, ...], defn: str, res: GLMResultsWrapper
+) -> dict:
     mfd = ModelFitData
-    param_names = res.params.index.to_list()
-    feature_names = [name for name in param_names if name != CoeffData.intercept]
     return {
         mfd.defn: defn,
-        mfd.n_features: len(feature_names),
-        mfd.features: feature_names,
+        mfd.qoi: qoi,
+        mfd.n_features: len(features),
+        mfd.features: features,
         mfd.aic: res.aic,
         mfd.bic: res.bic_llf,
         mfd.deviance: res.deviance,
@@ -48,15 +51,21 @@ def get_model_summary_data(defn: str, res: GLMResultsWrapper) -> dict:
     }
 
 
-def get_coeff_data(defn: str, res: GLMResultsWrapper):
+def get_coeff_data(
+    qoi: str, features: tuple[str, ...], defn: str, res: GLMResultsWrapper
+):
     ci = res.conf_int()
     cd = CoeffData
+
     d = {
-        cd.feature: res.params.index.to_list(),
+        cd.defn: defn,
+        cd.qoi: qoi,
+        cd.features: features,
         cd.coeff: res.params.to_numpy(),
         cd.std: res.bse.to_numpy(),
         cd.pval: res.pvalues.to_numpy(),
         cd.ci_lower: ci[0].to_numpy(),
         cd.ci_upper: ci[1].to_numpy(),
-    }
-    return pl.DataFrame(d).insert_column(0, pl.lit(defn).alias(cd.defn))
+    }.update(get_model_summary_data(qoi, features, res))
+
+    return pl.DataFrame(d)  # .insert_column(0, pl.lit(defn).alias(cd.defn))

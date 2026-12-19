@@ -15,7 +15,7 @@ from nvml.xr_helpers import WindDirectionBinNames
 
 
 class RegDataId(NamedTuple):
-    wind_dir: WindDirectionBinNames
+    wind_drn: WindDirectionBinNames
     kernel: KernelNames
     label_scheme: LabelSchemeNames
     num_pcs: int
@@ -35,12 +35,12 @@ def collate_data(
     feature_df: pl.DataFrame,
     pca_df: pl.DataFrame,
     qoi_df: pl.DataFrame,
-    wind_dir: WindDirectionBinNames,
+    wind_drn: WindDirectionBinNames,
 ):
     df2 = pl.concat([feature_df, pca_df], how="horizontal")
 
     return df2.join(
-        qoi_df.filter(pl.col(dfc.wind_sector) == wind_dir), on=dfc.case_name
+        qoi_df.filter(pl.col(dfc.wind_sector) == wind_drn), on=dfc.case_name
     )
 
 

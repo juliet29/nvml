@@ -6,7 +6,6 @@ import polars as pl
 from nvml import dn
 from nvml.fexp.interfaces import (
     ExplicitFeatureDataPaths,
-    ExplicitFeaturesData,
     FexpSource,
 )
 from nvml.flearn.interfaces import KernelId, PCAData
@@ -62,9 +61,9 @@ class QOIxFexp(NamedTuple):
     fexp: FexpSource
     qoi_path: Path
 
-    def reg_data(self) -> pl.DataFrame:
+    def reg_data(self, with_categorical: bool = False) -> pl.DataFrame:
         qdf = QOIData.load(self.qoi_path, self.fexp.wind_drn).as_dataframe()
-        return RegData(qoi=qdf, fexp=self.fexp.frame()).joined_on_case()
+        return RegData(qoi=qdf, fexp=self.fexp.frame(with_categorical)).joined_on_case()
 
 
 class FexpxFgraph(NamedTuple):
@@ -73,5 +72,5 @@ class FexpxFgraph(NamedTuple):
     wind_drn: WindDirectionBinNames
 
     def reg_data(self) -> pl.DataFrame:
-        edf = ExplicitFeaturesData.load(self.fexp_paths, self.wind_drn).df
+        edf = FexpSource(self.fexp_paths, self.wind_drn).frame()
         return RegData(pcas=self.fgraph.frame(), fexp=edf).joined_on_case()

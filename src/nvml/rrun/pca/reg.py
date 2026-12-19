@@ -1,14 +1,14 @@
 from pathlib import Path
 
 from loguru import logger
+from nvml.rrun.defn import powerset
 
 from nvml import dn
 from nvml.constants import QOINames
 from nvml.flearn.interfaces import PCAData
 from nvml.rprep.col2 import QOIxFgraph
 from nvml.rprep.fgraph.filter_components import filter_pcs
-from nvml.rrun.defn import powerset
-from nvml.rrun.run import run_and_summarize_many_reg
+from nvml.rrun.run import run_one_or_more_reg
 
 
 # TODO: can now combine these..
@@ -30,4 +30,4 @@ def pc_filter_reg(
 ):
     rdf = sources.reg_data()
     groups = make_groups_from_top_pcs(corr_path)
-    run_and_summarize_many_reg(qoi, rdf, groups, out_path, test)
+    run_one_or_more_reg(qoi, rdf, groups, out_path, test)

@@ -21,6 +21,7 @@ class ActiveSettings(NamedTuple):
     n_clusters: list[int]
     percentage_of_variance_explained: int
     explicit_feature_max_corr: float
+    parsimony_criterion: str
 
     room_height: float
     window_height: float
@@ -42,6 +43,7 @@ das = ActiveSettings(
     n_clusters=[2, 3, 4, 5],
     percentage_of_variance_explained=80,
     explicit_feature_max_corr=0.6,
+    parsimony_criterion="aic",
     room_height=room_height,
     window_height=window_height,
     door_height=door_height,

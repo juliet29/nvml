@@ -17,3 +17,10 @@ trial-all-pca-reg:
     np rrun trial-pca-reg --kid.kernel wl --kid.scheme normal_area_ratio
     np rrun trial-pca-reg --kid.kernel wl --kid.scheme int_ext
     np rrun trial-pca-reg --kid.kernel sm --kid.scheme int_ext
+
+make-best-model-coeffs:
+  np rrun make-best-model-coeffs --wind-drn N
+  np rrun make-best-model-coeffs --wind-drn E
+  np rrun make-best-model-coeffs --wind-drn W
+  np rrun make-best-model-coeffs --wind-drn S
+  

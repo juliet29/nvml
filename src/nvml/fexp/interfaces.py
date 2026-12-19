@@ -30,18 +30,18 @@ class ExplicitFeaturesData:
     def load(
         cls,
         paths: ExplicitFeatureDataPaths,
-        wind_dir: WindDirectionBinNames | None = None,
+        wind_drn: WindDirectionBinNames | None = None,
     ):
         constants_df = pl.read_parquet(paths.constants)
-        if not wind_dir:
+        if not wind_drn:
             return cls(constants_df)
 
-        if wind_dir not in direction_map.keys():
+        if wind_drn not in direction_map.keys():
             raise KeyError(
-                f"Invalid wind_dir: {wind_dir} not in {direction_map.keys()}"
+                f"Invalid wind_drn: {wind_drn} not in {direction_map.keys()}"
             )
 
-        long_card_drn = direction_map.get(wind_dir)
+        long_card_drn = direction_map.get(wind_drn)
         wind_df = pl.read_parquet(paths.wind_dep).filter(
             pl.col(dfc.wind_sector) == long_card_drn
         )
@@ -49,9 +49,29 @@ class ExplicitFeaturesData:
         return cls(df)
 
 
+feature_caps = {dfc.max_degree: 6}
+
+
+# def categorize_max_degree(
+#     df: pl.DataFrame, features: list[str], cap: int = 6
+# ) -> tuple[pl.DataFrame, list[str]]:
+#     if dfc.max_degree not in features:
+#         return df, features
+#     capped_df =
+#     return capped_df, replace_capped_features(features)
+
+
 class FexpSource(NamedTuple):
     paths: ExplicitFeatureDataPaths
     wind_drn: WindDirectionBinNames
 
-    def frame(self) -> pl.DataFrame:
-        return ExplicitFeaturesData.load(self.paths, self.wind_drn).df
+    def frame(self, with_categorical: bool = False) -> pl.DataFrame:
+        df = ExplicitFeaturesData.load(self.paths, self.wind_drn).df
+        if with_categorical:
+            return df.with_columns(
+                pl.col(dfc.max_degree)
+                .clip(upper_bound=feature_caps[dfc.max_degree])
+                .cast(pl.Int64)
+                .alias(dfc.max_degree_capped)
+            )
+        return df

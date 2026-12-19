@@ -8,9 +8,10 @@ from nvml import das
 from nvml.constants import QOINames
 from nvml.fexp.corr import find_uncorr_blocks
 from nvml.rprep.col2 import QOIxFexp
-from nvml.rrun.defn import powerset
+from nvml.rrun.best_model import BestModel
 from nvml.rrun.results import ModelFitData
-from nvml.rrun.run import run_and_summarize_many_reg
+from nvml.rrun.run import run_one_or_more_reg
+from nvml.rrun.utils import powerset, replace_capped_features
 
 
 def feature_filter_reg(
@@ -24,7 +25,7 @@ def feature_filter_reg(
     groups = list(product(*blocks_dict.values()))
 
     logger.info(f"Made {len(groups)} groups: {groups[0:3]}...{groups[-3:-1]}")
-    run_and_summarize_many_reg(qoi, source.reg_data(), groups, out_path, test)
+    run_one_or_more_reg(qoi, source.reg_data(), groups, out_path, test)
 
 
 def top_parsimony_reg(
@@ -35,12 +36,21 @@ def top_parsimony_reg(
     test: bool = True,
 ):
     summary = pl.read_parquet(summary_path)
-    top_defn = summary.sort(ModelFitData.explained_deviance, descending=True)[
-        ModelFitData.defn
+    top_features = summary.sort(ModelFitData.explained_deviance, descending=True)[
+        ModelFitData.features
     ][0]
-    rhs = top_defn.split("~", 1)[1]
-    top_features = [term.strip() for term in rhs.split("+")]
     groups = list(powerset(top_features))
 
     logger.info(f"Made {len(groups)} groups from top model: {top_features}")
-    run_and_summarize_many_reg(qoi, source.reg_data(), groups, out_path, test)
+    run_one_or_more_reg(qoi, source.reg_data(), groups, out_path, test)
+
+
+def best_model_reg_with_coeffs(
+    qoi: QOINames, source: QOIxFexp, best_model_path: Path, out_path: Path
+):
+    bm = BestModel.load(best_model_path)
+    features = replace_capped_features(bm.features)
+    groups = [tuple(features)]
+    run_one_or_more_reg(
+        qoi, source.reg_data(with_categorical=True), groups, out_path, with_coeffs=True
+    )
