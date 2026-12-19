@@ -33,12 +33,9 @@ class ActivePaths(NamedTuple):
         return config_for(self.eplus_version, self.scale, self.orientation)
 
     @property
-    def base(self) -> str:
-        return make_base(self.eplus_version, self.scale, self.orientation)
-
-    @property
     def dp(self) -> DataPaths:
-        return DataPaths(settings.path_to_data / self.base)
+        base = make_base(self.eplus_version, self.scale, self.orientation)
+        return DataPaths(settings.path_to_data / base)
 
     @property
     def qois(self):

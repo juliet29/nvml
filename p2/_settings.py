@@ -2,10 +2,9 @@ from pathlib import Path
 from typing import Literal
 
 import pyprojroot
+from plyze.qoi.xarray_helpers import CardinalNameLiteral
 from pydantic import DirectoryPath, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict, YamlConfigSettingsSource
-
-from plyze.qoi.xarray_helpers import CardinalNameLiteral
 
 from nvml.artifact_utils.provenance import SettingsProvenance
 
@@ -20,15 +19,17 @@ class Settings(BaseSettings):
     case_names_file: str
 
     # -- iteration-specific paths, from config.yaml ---
+    # flow graph selection
     eplus_version: str
     scale: str
     orientation: CardinalNameLiteral
     qois_selection: str
+    # `epochs` -> distinct change in generation approach
     exp_feat_selection: str
     graph_feat_selection: str
     regression_selection: str
 
-    # -- provenance ---
+    # -- provenance -> detailed settings that control outputs ---
     provenance: SettingsProvenance
 
     # settings config -----
@@ -66,11 +67,6 @@ class Settings(BaseSettings):
 
     @computed_field
     @property
-    def path_to_temp(self) -> Path:
-        return self.artifacts / "temp"
-
-    @computed_field
-    @property
     def path_to_data(self) -> Path:
         return self.artifacts / "data"
 
@@ -78,6 +74,11 @@ class Settings(BaseSettings):
     @property
     def path_to_results(self) -> Path:
         return self.artifacts / "results"
+
+    @computed_field
+    @property
+    def path_to_temp(self) -> Path:
+        return self.artifacts / "temp"
 
 
 settings = Settings()  # pyright: ignore[reportCallIssue]
