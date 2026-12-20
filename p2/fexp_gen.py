@@ -7,8 +7,7 @@ from nvml.fexp.interfaces import FexpSource
 from nvml.fexp.viz.all_figs import FexpArtifacts, FexpArtifactSet
 from nvml.xr_helpers import WindDirectionBinNames
 from p2._settings import settings
-from p2._utils import make_fexp_paths
-from p2.paths.active_paths import acp
+from p2._active_study import active_study
 from p2.paths.out_paths import FigurePaths
 
 fexp_app = App(
@@ -24,8 +23,8 @@ def make_dataset(
     njobs: int = 28,
 ):
     rd = ExplicitFeaturesDatasetMaker(
-        acp.graph_cfg,
-        make_fexp_paths(acp),
+        active_study.graph_cfg,
+        active_study.utils.make_fexp_paths(),
         true_run=true_run,
         save=save,
         njobs=njobs,
@@ -40,7 +39,7 @@ def make_figs(
 ):
     # TODO: Active Settings default for wind dir, profile
     output_path = settings.path_to_figures / FigurePaths.fexp
-    FexpArtifactSet(make_fexp_paths(acp), output_path, wind_drn).generate(only)
+    FexpArtifactSet(active_study.utils.make_fexp_paths(), output_path, wind_drn).generate(only)
 
 
 ###### ==== MORE EPHEMERAL ============
@@ -50,7 +49,7 @@ def make_figs(
 def data_play(
     wind_drn: WindDirectionBinNames = "N",  # TODO: fix with das
 ):
-    df = FexpSource(make_fexp_paths(acp), wind_drn).frame()
+    df = FexpSource(active_study.utils.make_fexp_paths(), wind_drn).frame()
     embed(globals(), locals(), vi_mode=True)
 
 
@@ -60,8 +59,8 @@ def prev_uncorr_blocks(
 ):
 
     res = find_uncorr_blocks(
-        FexpSource(make_fexp_paths(acp), wind_drn).frame(),
-        tau=acp.provenance.explicit_feature_max_corr,
+        FexpSource(active_study.utils.make_fexp_paths(), wind_drn).frame(),
+        tau=active_study.provenance.explicit_feature_max_corr,
         show=True,
     )
 
@@ -74,7 +73,7 @@ def prev_figs(
 ):
 
     output_path = settings.path_to_temp / "fexp"
-    fs = FexpArtifactSet(make_fexp_paths(acp), output_path, wind_drn)
+    fs = FexpArtifactSet(active_study.utils.make_fexp_paths(), output_path, wind_drn)
     ops = FexpArtifacts
     figs = {ops.corr_blocks}
     fs.generate(only=frozenset(figs))

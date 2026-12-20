@@ -17,7 +17,7 @@ from nvml.qoi.viz.viz_amb import (
 )
 from p2._settings import settings
 from p2._utils import show_or_save
-from p2.paths.active_paths import acp
+from p2._active_study import active_study
 from p2.paths.out_paths import FigurePaths
 
 
@@ -39,10 +39,10 @@ qoi_app = App(
 
 @qoi_app.command()
 def make_u_crit(true_run: bool = False, njobs: int = 20):
-    out_path = acp.qoi_paths.u_crit
+    out_path = active_study.qoi_paths.u_crit
     find_many_u_crit(
-        acp.graph_cfg,
-        Ri_threshold=acp.regime_filter_spec.Ri_threshold,
+        active_study.graph_cfg,
+        Ri_threshold=active_study.regime_filter_spec.Ri_threshold,
         out_path=out_path,
         test=not true_run,
         n_jobs=njobs,
@@ -55,15 +55,15 @@ def make_dataset(
     save: bool = False,
     njobs: int = 15,
 ):
-    out = acp.qoi_paths.dataset
+    out = active_study.qoi_paths.dataset
     logger.info(
         f"Making flow QOI dataset (true_run={true_run}, njobs={njobs}) -> {out}"
     )
     fq = FlowQOIDatasetMaker(
-        acp.graph_cfg,
+        active_study.graph_cfg,
         dir_path=out,
-        u_crit_path=acp.qoi_paths.u_crit,
-        quantile=acp.regime_filter_spec.u_crit_quantile,
+        u_crit_path=active_study.qoi_paths.u_crit,
+        quantile=active_study.regime_filter_spec.u_crit_quantile,
         true_run=true_run,
         save=save,
         njobs=njobs,
@@ -77,11 +77,11 @@ def make_figs(
 ):
     output_path = settings.path_to_figures / FigurePaths.qoi
     QOIFigureSet(
-        acp.graph_cfg,
-        acp.qoi_paths.dataset,
+        active_study.graph_cfg,
+        active_study.qoi_paths.dataset,
         output_path,
         profile=settings.figure_profile,
-        random_state=acp.provenance.random_state,
+        random_state=active_study.provenance.random_state,
     ).generate(only)
 
 
@@ -90,18 +90,18 @@ def make_figs(
 
 @qoi_app.command()
 def preview_ambient_scatter(qoi: QOI_OPTIONS, save: bool):
-    ads = get_ambient_ds_from_cfg(acp.graph_cfg)
-    fq = xr.open_dataset(acp.qoi_paths.dataset)
+    ads = get_ambient_ds_from_cfg(active_study.graph_cfg)
+    fq = xr.open_dataset(active_study.qoi_paths.dataset)
 
     figs, fig_labels = plot_ambient_dep_scatter_per_qoi(
-        qoi, fq, ads, acp.provenance.random_state
+        qoi, fq, ads, active_study.provenance.random_state
     )  # TODO: fig size is controlled by src, fig scale set by env variable in src/domain/viz/all_figs.py
     for f, lb in zip(figs, fig_labels):
         show_or_save(f, save, lb)
 
 
 def get_ut():
-    ads = get_ambient_ds_from_cfg(acp.graph_cfg)
+    ads = get_ambient_ds_from_cfg(active_study.graph_cfg)
 
     tads = ads.sel({dn.wind_sector: "N"})
     T = tads.t_out
@@ -111,7 +111,7 @@ def get_ut():
 
 @qoi_app.command()
 def study_ri():
-    graph = read_graph_from_cfg(acp.graph_cfg, ix=2)
+    graph = read_graph_from_cfg(active_study.graph_cfg, ix=2)
     assert graph
     U, T = get_ut()
     # ds = calc_plan_Ri(graph, U, T)
@@ -123,12 +123,12 @@ def study_ri():
 #
 #     U, T = get_ut()
 #     with timer("get graphs"):
-#         case_names, graphs = load_graphs_parallel(acp)
+#         case_names, graphs = load_graphs_parallel(active_study)
 #
 #     with timer("find_crit"):
 #         da = find_many_u_crit(case_names, graphs, U, T)
 #
-#     ads = get_ambient_ds_from_cfg(acp.graph_cfg)
+#     ads = get_ambient_ds_from_cfg(active_study.graph_cfg)
 #
 #     embed(globals(), locals(), vi_mode=True)
 #
@@ -153,8 +153,8 @@ def study_temp():
 
     matplotlib.use("module://matplotlib-backend-kitty")
 
-    graph = read_graph_from_cfg(acp.graph_cfg)
-    ads = get_ambient_ds_from_cfg(acp.graph_cfg)
+    graph = read_graph_from_cfg(active_study.graph_cfg)
+    ads = get_ambient_ds_from_cfg(active_study.graph_cfg)
 
     tads = ads.sel({dn.wind_sector: "N"})
     T = tads.t_out

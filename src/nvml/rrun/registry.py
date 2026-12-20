@@ -1,5 +1,6 @@
 from typing import Callable, Literal, NamedTuple
 
+from nvml.rrun.best_model import save_best_model
 from nvml.rrun.fexp.reg import (
     best_model_reg_with_coeffs,
     feature_filter_reg,
@@ -24,7 +25,8 @@ class Fexp:
     # note: these are direction dependent!
     top_features = Entry("top_features", feature_filter_reg, "parquet")
     parsimony = Entry("parsimony", top_parsimony_reg, "parquet")
-    best_model = Entry("best_model", best_model_reg_with_coeffs, "json")
+    best_model_selection = Entry("best_model_selection", save_best_model, "json")
+    best_model_coeffs = Entry("best_model_coeffs", best_model_reg_with_coeffs, "json")
 
 
 class RegressionRegisty:

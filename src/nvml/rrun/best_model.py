@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import polars as pl
+from loguru import logger
 from utils4plans.io.file_types import read_json, write_json
 
 from nvml.rrun.results import ModelFitData
@@ -30,10 +31,10 @@ class BestModel(NamedTuple):
         return fs
 
 
-def select_best_model(path: Path, criterion: str = ModelFitData.aic) -> BestModel:
+def save_best_model(possible_models_path: Path, out_path: Path, criterion: str):
     mfd = ModelFitData
     descending = criterion == mfd.explained_deviance
-    summary = pl.read_parquet(path)
+    summary = pl.read_parquet(possible_models_path)
     row = summary.sort(criterion, descending=descending).head(1)
     assert row[mfd.converged].item()
 
@@ -46,4 +47,6 @@ def select_best_model(path: Path, criterion: str = ModelFitData.aic) -> BestMode
         aic=row[mfd.aic].item(),
         bic=row[mfd.bic].item(),
     )
-    bm.save()
+    bm.save(out_path)
+
+    logger.success(f"Best model ({criterion}): {bm.defn}")

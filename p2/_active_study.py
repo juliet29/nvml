@@ -31,7 +31,7 @@ class Utils(NamedTuple):
     pass
 
 
-class ActivePaths(NamedTuple):
+class ActiveStudy(NamedTuple):
     eplus_version: str
     scale: str
     orientation: CardinalNameLiteral
@@ -146,4 +146,4 @@ class ActivePaths(NamedTuple):
         )
 
 
-acp = ActivePaths.build(settings)
+active_study = ActiveStudy.build(settings)
