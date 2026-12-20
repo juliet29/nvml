@@ -28,31 +28,6 @@ class ActivePaths(NamedTuple):
     regression_selection: str
     provenance: SettingsProvenance
 
-    @property
-    def graph_cfg(self):
-        return config_for(self.eplus_version, self.scale, self.orientation)
-
-    @property
-    def dp(self) -> DataPaths:
-        base = make_base(self.eplus_version, self.scale, self.orientation)
-        return DataPaths(settings.path_to_data / base)
-
-    @property
-    def qois(self):
-        return self.dp.qois[self.qois_selection]
-
-    @property
-    def exp_feat(self):
-        return self.dp.exp_feat[self.exp_feat_selection]
-
-    @property
-    def graph_feat(self):
-        return self.dp.graph_feat[self.graph_feat_selection]
-
-    @property
-    def regressions(self):
-        return self.dp.reg[self.regression_selection]
-
     @classmethod
     def build(cls, settings: Settings):
         return cls(
@@ -66,50 +41,84 @@ class ActivePaths(NamedTuple):
             settings.provenance,
         )
 
+    @property
+    def graph_cfg(self):
+        return config_for(self.eplus_version, self.scale, self.orientation)
+
+    @property
+    def dp(self) -> DataPaths:
+        base = make_base(self.eplus_version, self.scale, self.orientation)
+        return DataPaths(settings.path_to_data / base)
+
+    @property
+    def qoi_paths(self):
+        return self.dp.qois[self.qois_selection]
+
+    @property
+    def exp_feat_paths(self):
+        return self.dp.exp_feat[self.exp_feat_selection]
+
+    @property
+    def graph_feat_paths(self):
+        return self.dp.graph_feat[self.graph_feat_selection]
+
+    @property
+    def regression_paths(self):
+        return self.dp.reg[self.regression_selection]
+
     ######################################################################
     ##########  Specifications for different parts of the pipeline #######
     ######################################################################
 
-    # TODO: FlowGraphSpec options will be related to MakeConfig
+    @property
+    def flow_graphs_spec(self):
+        # completely dependent on the graph_cfg reaally, although passed vars ARE the source of truth for the cfg selection, so we pass that directly
+        return FlowGraphSpec(
+            self.eplus_version,
+            self.scale,
+            self.orientation,
+            self.graph_cfg.heights.window,
+        )
 
+    @property
+    def regime_filter_spec(
+        self,
+    ):
+        pr = self.provenance
+        return RegimeFilterSpec(pr.Ri_threshold, pr.u_crit_quantile)
+
+    @property
     def qoi_spec(
         self,
-        flow_graphs_spec: FlowGraphSpec,
     ) -> QoiSpec:
         pr = self.provenance
         return QoiSpec(
-            flow_graphs_spec,
+            self.flow_graphs_spec,
             self.qois_selection,
             pr.wind_speed_cutoff,
             regime_filter=RegimeFilterSpec(pr.Ri_threshold, pr.u_crit_quantile),
         )
 
-    def exp_feat_spec(self, flow_graphs_spec: FlowGraphSpec) -> ExpFeatSpec:
-        return ExpFeatSpec(flow_graphs_spec, self.exp_feat_selection)
+    @property
+    def exp_feat_spec(self) -> ExpFeatSpec:
+        return ExpFeatSpec(self.flow_graphs_spec, self.exp_feat_selection)
 
-    def graph_feat_spec(
-        self, flow_graphs_spec: FlowGraphSpec, kid: KernelId
-    ) -> GraphFeatSpec:
+    def graph_feat_spec(self, kid: KernelId) -> GraphFeatSpec:
         return GraphFeatSpec(
-            flow_graphs_spec, self.graph_feat_selection, kid.kernel, kid.scheme
+            self.flow_graphs_spec, self.graph_feat_selection, kid.kernel, kid.scheme
         )
 
     def reg_spec(
         self,
-        flow_graphs_spec: FlowGraphSpec,
         feat_type: Entry,
         qoi_name: str,
         wind_drn: str,
         kid: KernelId | None = None,
     ) -> RegSpec:
         is_pca = kid is not None
-        features = (
-            self.graph_feat_spec(flow_graphs_spec, kid)
-            if is_pca
-            else self.exp_feat_spec(flow_graphs_spec)
-        )
+        features = self.graph_feat_spec(kid) if is_pca else self.exp_feat_spec
         return RegSpec(
-            qoi=self.qoi_spec(flow_graphs_spec),
+            qoi=self.qoi_spec,
             features=features,
             feat_type=feat_type,
             qoi_name=qoi_name,

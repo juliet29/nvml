@@ -5,11 +5,18 @@ from plyze import CaseData
 from plyze.qoi.xarray_helpers import CardinalNameLiteral
 
 
+class Heights(NamedTuple):
+    room: float
+    window: float
+    door: float
+
+
 class MakeConfig(NamedTuple):
     eplus_model_source: Path
     case_names: list[str]
     data_store: Path
     orientation: CardinalNameLiteral  # = "SOUTH"
+    heights: Heights
     json_file_name: str = "out.json"
     data_folder_name: str = "data"
     idf_file_name: str = "out.idf"

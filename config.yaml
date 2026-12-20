@@ -8,6 +8,8 @@ exp_feat_selection: "v2"
 graph_feat_selection: "v3"
 regression_selection: "v2"
 
+# TODO: have a meta config that shows the potential choices and whats the difference between them
+
 # qois_selection: "v1"
 # regression_selection: "v1"
 
@@ -21,8 +23,8 @@ provenance:
   explicit_feature_max_corr: 0.6
   parsimony_criterion: "aic"
 
-  room_height: 3.0
-  window_height: 1.5
-  door_height: 2.1
   Ri_threshold: 0.1
   u_crit_quantile: 0.25
+
+# -- output details
+figure_profile: "slides"

@@ -4,7 +4,7 @@ from pathlib import Path
 import polars as pl
 from plyze.qoi.xarray_helpers import CardinalNameLiteral
 
-from nvml.case_config import MakeConfig
+from nvml.case_config import Heights, MakeConfig
 from p2._settings import settings
 from p2.paths.case_config.case_50 import case_names_50
 
@@ -28,6 +28,11 @@ CASE_SETS: dict[tuple[str, str], list[str]] = {
     ("v1", "n3"): ["100268", "100275", "100306"],
     ("v1", "n50"): case_names_50,
 }
+
+
+# TODO: read from msd once make an msd sidecar
+ROOM_HEIGHT = 3  # m
+DEFAULT_HEIGHTS = Heights(ROOM_HEIGHT, window=ROOM_HEIGHT * 0.5, door=ROOM_HEIGHT * 0.7)
 
 
 @lru_cache
@@ -55,4 +60,5 @@ def config_for(
         data_store=data_store,
         sql_file_name=sql_file_name,
         orientation=orientation,
+        heights=DEFAULT_HEIGHTS,
     )

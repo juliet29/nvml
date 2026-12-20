@@ -26,14 +26,12 @@ def write_spec(out_path: Path, spec):
 ######################################################################
 
 
+# maybe this isnt needed anymore?, just reads the MakeConfig
 @dataclass(frozen=True)
 class FlowGraphSpec:
-    # TODO: build from MakeConfig
-    # path_to_graphs: Path
-    # path_to_models: Path
+    eplus_version: str
+    scale: str
     plan_orientation: CardinalNameLiteral
-    room_height: float
-    door_height: float
     window_height: float
 
     @property
@@ -157,9 +155,9 @@ class SettingsProvenance(BaseSettings):
     explicit_feature_max_corr: float
     parsimony_criterion: str
 
-    room_height: float
-    window_height: float
-    door_height: float
+    # room_height: float
+    # window_height: float
+    # door_height: float
     Ri_threshold: float
     u_crit_quantile: float
 

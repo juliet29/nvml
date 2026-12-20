@@ -5,7 +5,7 @@ import pandas as pd
 import xarray as xr
 from xarray.groupers import BinGrouper
 
-from nvml import das, dn
+from nvml import dn
 from nvml.qoi.qoi_assess.Ri_edge import FlowGraph
 from nvml.utils import Physics
 
@@ -17,10 +17,9 @@ class RiPrep(NamedTuple):
     T_bins: Any
 
 
-def prep_Ri_calc(U: xr.DataArray, T: xr.DataArray):
+def prep_Ri_calc(U: xr.DataArray, T: xr.DataArray, window_height: float):
 
-    height = das.window_height
-    const = Physics.g * Physics.rho * height
+    const = Physics.g * Physics.rho * window_height
     dyn = const / (T * U**2)
 
     T_arr = np.array(T.data)

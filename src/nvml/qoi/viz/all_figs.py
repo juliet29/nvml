@@ -6,7 +6,7 @@ from pathlib import Path
 import xarray as xr
 from utils4plots import FigureProducer, ProfileName, save_figure_set
 
-from nvml import das, dfc
+from nvml import dfc
 from nvml.case_config import MakeConfig
 from nvml.io import get_ambient_ds_from_cfg
 from nvml.qoi.viz.viz_amb import (
@@ -27,7 +27,7 @@ class QOIFigureSet:
     graph_cfg: MakeConfig
     qoi_path: Path
     output_path: Path
-    profile: ProfileName = das.profile
+    profile: ProfileName
 
     @cached_property
     def data(self):

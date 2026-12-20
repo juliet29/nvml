@@ -58,11 +58,11 @@ def trial_pca_reg(
 
     logger.info(f"Starting PCA regressions for {kid.get_name()}")
     sources = QOIxFgraph(
-        FgraphSource(acp.graph_feat.pca_h5, acp.graph_feat.case_names, kid),
-        acp.qois.dataset,
+        FgraphSource(acp.graph_feat_paths.pca_h5, acp.graph_feat_paths.case_names, kid),
+        acp.qoi_paths.dataset,
         wind_drn,
     )
-    corr_path = acp.graph_feat.correlated_pcas(*kid.as_tuple, test=False)
+    corr_path = acp.graph_feat_paths.correlated_pcas(*kid.as_tuple, test=False)
     out_path = make_summary_name(qoi, RegTypes.pca_filter, acp, wind_drn, kid)
 
     pc_filter_reg(sources, qoi, corr_path, out_path, test=not true_run)
@@ -76,7 +76,7 @@ def trial_fexp_reg(
 ):
 
     sources = QOIxFexp(
-        fexp=FexpSource(make_fexp_paths(acp), wind_drn), qoi_path=acp.qois.dataset
+        fexp=FexpSource(make_fexp_paths(acp), wind_drn), qoi_path=acp.qoi_paths.dataset
     )
 
     out_path = make_summary_name(qoi, RegTypes.fexp_filter, acp, wind_drn)
@@ -90,7 +90,7 @@ def trial_fexp_parsimony_reg(
     wind_drn: WindDirectionBinNames = "N",  # TODO: fix with das
 ):
     sources = QOIxFexp(
-        fexp=FexpSource(make_fexp_paths(acp), wind_drn), qoi_path=acp.qois.dataset
+        fexp=FexpSource(make_fexp_paths(acp), wind_drn), qoi_path=acp.qoi_paths.dataset
     )
     summary_path = make_summary_name(qoi, RegTypes.fexp_filter, acp, wind_drn)
     out_path = make_summary_name(qoi, RegTypes.fexp_top_powerset, acp, wind_drn)
@@ -120,7 +120,7 @@ def make_best_model_coeffs(
     wind_drn: WindDirectionBinNames = "N",
 ):
     source = QOIxFexp(
-        fexp=FexpSource(make_fexp_paths(acp), wind_drn), qoi_path=acp.qois.dataset
+        fexp=FexpSource(make_fexp_paths(acp), wind_drn), qoi_path=acp.qoi_paths.dataset
     )
     best_model_path = make_best_model_name(qoi, acp, wind_drn)
     out_path = make_best_model_coeffs_name(qoi, acp, wind_drn)

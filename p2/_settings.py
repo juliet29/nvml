@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     # -- provenance -> detailed settings that control outputs ---
     provenance: SettingsProvenance
 
+    # output details
+    figure_profile: Literal["journal", "slides"]
+
     # settings config -----
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
@@ -54,11 +57,6 @@ class Settings(BaseSettings):
             dotenv_settings,
             YamlConfigSettingsSource(settings_cls),
         )
-
-    # ------ figures ------
-    figure_profile: Literal["journal", "slides"] = (
-        "slides"  # TODO: add this to yaml.. # TODO: how to broadcast this.. to all_figs.py efficiently
-    )
 
     @computed_field
     @property

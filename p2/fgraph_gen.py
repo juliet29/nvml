@@ -23,7 +23,7 @@ def make_norm_areas(
 ):
     rd = NormalizedAreasDatasetMaker(
         acp.graph_cfg,
-        acp.graph_feat.normalized_areas,
+        acp.graph_feat_paths.normalized_areas,
         true_run=true_run,
         save=save,
         njobs=njobs,
@@ -33,7 +33,7 @@ def make_norm_areas(
 
 @fgraph_app.command()
 def make_labeled_norm_areas():
-    base = acp.graph_feat
+    base = acp.graph_feat_paths
     add_labels_to_case_df(base.normalized_areas, base.normalized_area_labels)
 
 
@@ -45,9 +45,9 @@ def make_graphs(
 ):
     rd = ManyLabelsGklDatasetMaker(
         acp.graph_cfg,
-        acp.graph_feat.gk_graphs_joblib(test=not true_run),
-        acp.graph_feat.normalized_area_labels,
-        case_path=acp.graph_feat.case_names,
+        acp.graph_feat_paths.gk_graphs_joblib(test=not true_run),
+        acp.graph_feat_paths.normalized_area_labels,
+        case_path=acp.graph_feat_paths.case_names,
         true_run=true_run,
         save=save,
         njobs=njobs,
@@ -57,7 +57,7 @@ def make_graphs(
 
 @fgraph_app.command()
 def make_kernels(true_run: bool = False):
-    base = acp.graph_feat
+    base = acp.graph_feat_paths
     save_kernels(
         base.gk_graphs_joblib(not true_run), base.kernel_matrices_h5(not true_run)
     )
@@ -65,7 +65,7 @@ def make_kernels(true_run: bool = False):
 
 @fgraph_app.command()
 def make_pcas():
-    base = acp.graph_feat
+    base = acp.graph_feat_paths
     save_pcas(base.kernel_matrices_h5(test=False), base.pca_h5)
 
 

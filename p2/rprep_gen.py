@@ -18,11 +18,11 @@ def make_corr(
     true_run: bool = False,
     kid: KernelId = KernelId(kernel="wl", scheme="int_ext"),
 ):
-    pca_path = acp.graph_feat.pca_h5
-    qoi_path = acp.qois.dataset
-    case_path = acp.graph_feat.case_names
+    pca_path = acp.graph_feat_paths.pca_h5
+    qoi_path = acp.qoi_paths.dataset
+    case_path = acp.graph_feat_paths.case_names
 
-    out_path = acp.graph_feat.correlated_pcas(
+    out_path = acp.graph_feat_paths.correlated_pcas(
         *kid.as_tuple, test=not true_run
     )  # TODO: give its own directory for rprep
     qoi: QOINames = dn.intake
@@ -36,6 +36,6 @@ def make_corr(
 def get_corr(kid: KernelId = KernelId(kernel="wl", scheme="int_ext")):
     from ptpython.repl import embed  # noqa
 
-    path = acp.graph_feat.correlated_pcas(*kid.as_tuple, test=False)
+    path = acp.graph_feat_paths.correlated_pcas(*kid.as_tuple, test=False)
     df = filter_pcs(path)
     embed(globals(), locals(), vi_mode=True)

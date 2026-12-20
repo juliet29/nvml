@@ -7,7 +7,7 @@ import xarray as xr
 from utils4plans.computation.parallel import parallel_map
 from utils4plans.lists import unnest
 
-from nvml import das, dn
+from nvml import dn
 from nvml.case_config import MakeConfig
 from nvml.io import get_ambient_ds_from_cfg, read_graph_from_cfg
 from nvml.qoi.qoi_assess.Ri_plan import calc_plan_Ri, prep_Ri_calc
@@ -49,7 +49,7 @@ class UCritStore:
         return da.assign_coords({Bins.T: t_idx})
 
 
-def find_plan_u_crit(ds: xr.Dataset, Ri_threshold: float = das.Ri_threshold):
+def find_plan_u_crit(ds: xr.Dataset, Ri_threshold: float):
     in_threshold = np.abs(ds[dn.Ri]) < Ri_threshold
     u_mid = xr.DataArray(
         [iv.mid for iv in ds[Bins.U].values],
@@ -61,10 +61,16 @@ def find_plan_u_crit(ds: xr.Dataset, Ri_threshold: float = das.Ri_threshold):
 
 
 def find_many_u_crit(
-    cfg: MakeConfig, out_path: Path, test: bool, n_jobs: int | None = None
+    cfg: MakeConfig,
+    Ri_threshold: float,
+    out_path: Path,
+    test: bool,
+    n_jobs: int | None = None,
 ):
     ambient_ds = get_ambient_ds_from_cfg(cfg)
-    rp = prep_Ri_calc(ambient_ds.wind_speed, ambient_ds.t_out)
+    rp = prep_Ri_calc(
+        ambient_ds.wind_speed, ambient_ds.t_out, window_height=cfg.heights.window
+    )
 
     n_cases = 15 if test else len(cfg)
 
@@ -72,7 +78,9 @@ def find_many_u_crit(
         graph = read_graph_from_cfg(cfg, ix=i)
         if graph is None:
             return None
-        return cfg.get_one_case(i), find_plan_u_crit(calc_plan_Ri(graph, rp))
+        return cfg.get_one_case(i), find_plan_u_crit(
+            calc_plan_Ri(graph, rp), Ri_threshold
+        )
 
     results = parallel_map(
         _compute_one,
@@ -89,9 +97,7 @@ def find_many_u_crit(
     return da
 
 
-def filter_pressure_regime(
-    cfg: MakeConfig, u_crit_path: Path, quantile: float = das.u_crit_quantile
-):
+def filter_pressure_regime(cfg: MakeConfig, u_crit_path: Path, quantile: float):
     u_crit_at_temp_decile = UCritStore(u_crit_path).load()
     ambient_ds = get_ambient_ds_from_cfg(cfg)
 

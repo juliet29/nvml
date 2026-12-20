@@ -22,6 +22,7 @@ class FlowQOIDatasetMaker(DatasetMaker):
         cfg: MakeConfig,
         dir_path: Path,
         u_crit_path: Path,
+        quantile: float,
         file_name: str = "",
         true_run: bool = False,
         save: bool = False,
@@ -30,7 +31,9 @@ class FlowQOIDatasetMaker(DatasetMaker):
     ) -> None:
         self.cfg = cfg
         super().__init__(cfg, dir_path, file_name, true_run, save, njobs, test_rng)
-        self.ambient_ds = filter_pressure_regime(self.cfg, u_crit_path)
+        self.ambient_ds = filter_pressure_regime(
+            self.cfg, u_crit_path, quantile=quantile
+        )
 
     def process_fx(self, obj: None | Any = None, ix: int = 0):
         path = self.cfg.get_one_graph_path(ix)

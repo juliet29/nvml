@@ -28,10 +28,6 @@ def timer(label="Block"):
     logger.info(f"[{label}] {time.perf_counter() - t0:.4f} s")
 
 
-N_JOBS = 5
-
-BIG_SIZE = (15, 7.5)  # TODO: move to utils4plots
-# TODO: move to src
 QOI_OPTIONS = Literal["intake", "interzonal_ratio", "uniformity_index"]
 
 
@@ -43,7 +39,14 @@ qoi_app = App(
 
 @qoi_app.command()
 def make_u_crit(true_run: bool = False, njobs: int = 20):
-    find_many_u_crit(acp.graph_cfg, acp.qois.u_crit, test=not true_run, n_jobs=njobs)
+    out_path = acp.qoi_paths.u_crit
+    find_many_u_crit(
+        acp.graph_cfg,
+        Ri_threshold=acp.regime_filter_spec.Ri_threshold,
+        out_path=out_path,
+        test=not true_run,
+        n_jobs=njobs,
+    )
 
 
 @qoi_app.command()
@@ -52,14 +55,15 @@ def make_dataset(
     save: bool = False,
     njobs: int = 15,
 ):
-    out = acp.qois.dataset
+    out = acp.qoi_paths.dataset
     logger.info(
         f"Making flow QOI dataset (true_run={true_run}, njobs={njobs}) -> {out}"
     )
     fq = FlowQOIDatasetMaker(
         acp.graph_cfg,
         dir_path=out,
-        u_crit_path=acp.qois.u_crit,
+        u_crit_path=acp.qoi_paths.u_crit,
+        quantile=acp.regime_filter_spec.u_crit_quantile,
         true_run=true_run,
         save=save,
         njobs=njobs,
@@ -73,7 +77,12 @@ def make_figs(
 ):
     # TODO set up ActiveSettings, which controls the profile....
     output_path = settings.path_to_figures / FigurePaths.qoi
-    QOIFigureSet(acp.graph_cfg, acp.qois.dataset, output_path).generate(only)
+    QOIFigureSet(
+        acp.graph_cfg,
+        acp.qoi_paths.dataset,
+        output_path,
+        profile=settings.figure_profile,
+    ).generate(only)
 
 
 ### ---- MORE EPHEMERAL ----
@@ -82,7 +91,7 @@ def make_figs(
 @qoi_app.command()
 def preview_ambient_scatter(qoi: QOI_OPTIONS, save: bool):
     ads = get_ambient_ds_from_cfg(acp.graph_cfg)
-    fq = xr.open_dataset(acp.qois.dataset)
+    fq = xr.open_dataset(acp.qoi_paths.dataset)
 
     figs, fig_labels = plot_ambient_dep_scatter_per_qoi(
         qoi, fq, ads
