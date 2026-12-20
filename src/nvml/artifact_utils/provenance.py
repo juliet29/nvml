@@ -62,7 +62,6 @@ class RegimeFilterSpec:  # the u_crit / Ri pressure-regime sub-pipeline
 class QoiSpec:
     flow_graphs: FlowGraphSpec
     epoch: str
-    wind_speed_cutoff: float
     regime_filter: RegimeFilterSpec
 
     @property
@@ -70,7 +69,6 @@ class QoiSpec:
         return {
             "flow_graphs": self.flow_graphs.digest,
             "epoch": self.epoch,
-            "wind_speed_cutoff": self.wind_speed_cutoff,
             "regime_filter": self.regime_filter.recipe,
         }
 
@@ -148,7 +146,6 @@ class RegSpec:
 
 class SettingsProvenance(BaseSettings):
     random_state: int
-    wind_speed_cutoff: float
     wind_drn: WindDirectionBinNames
     n_clusters: list[int]
     percentage_of_variance_explained: int

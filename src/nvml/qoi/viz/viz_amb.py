@@ -90,11 +90,14 @@ def plot_ambient_dep_scatter_per_qoi(
     qoi: str,
     flow_qoi: xr.Dataset,
     ambient_ds: xr.Dataset,
-    drn_range: tuple = (180, 360),
+    random_state: int,
+    drn_range: tuple = (
+        180,
+        360,
+    ),  # TODO: this may need to be a config setting, but figure only so not that important
     n_plans: int = 4,
     sample_frac: float = 0.1,
     wind_sample_frac: float = 0.3,
-    random_state: int = das.random_state,
 ):
 
     df = prep_df(qoi, flow_qoi, ambient_ds, n_plans).reset_index()

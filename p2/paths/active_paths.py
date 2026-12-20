@@ -95,7 +95,6 @@ class ActivePaths(NamedTuple):
         return QoiSpec(
             self.flow_graphs_spec,
             self.qois_selection,
-            pr.wind_speed_cutoff,
             regime_filter=RegimeFilterSpec(pr.Ri_threshold, pr.u_crit_quantile),
         )
 

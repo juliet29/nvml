@@ -1,7 +1,7 @@
 import xarray as xr
 from plyze.flow_graph.interfaces import Edge, FlowGraph, ZoneNode
 
-from nvml import das, dn
+from nvml import dn
 
 
 def calc_qdim_edge(edge: Edge, graph: FlowGraph, U: xr.DataArray):
@@ -11,12 +11,10 @@ def calc_qdim_edge(edge: Edge, graph: FlowGraph, U: xr.DataArray):
     return f_in
 
 
-def calc_plan_qdim(
-    graph: FlowGraph, U: xr.DataArray, wind_speed_cutoff: float = das.wind_speed_cutoff
-):
-    U_1 = U.where(cond=U >= wind_speed_cutoff, drop=True)
+def calc_plan_qdim(graph: FlowGraph, U: xr.DataArray):
+    # U_1 = U.where(cond=U >= wind_speed_cutoff, drop=True)
 
-    flows = [calc_qdim_edge(edge, graph, U_1) for edge in graph.edges_with_data]
+    flows = [calc_qdim_edge(edge, graph, U) for edge in graph.edges_with_data]
     is_ext = [1 if i.is_external else 0 for i in graph.edges_with_data]
     edge_nums = list(range(len(flows)))
     da = xr.concat(flows, dim=dn.edge_num).assign_coords(
@@ -26,9 +24,7 @@ def calc_plan_qdim(
     return da
 
 
-def calc_zone_inflow_across_plan(
-    G: FlowGraph, U: xr.DataArray, wind_speed_cutoff: float = das.wind_speed_cutoff
-):
+def calc_zone_inflow_across_plan(G: FlowGraph, U: xr.DataArray):
     def calc(zone: ZoneNode):
         # get all edges
         edge_names = G.get_edges_of_zone(zone)
@@ -39,7 +35,7 @@ def calc_zone_inflow_across_plan(
         ]
         if not edges:
             return None
-        edge_qdims = [calc_qdim_edge(i, G, U_1) for i in edges]
+        edge_qdims = [calc_qdim_edge(i, G, U) for i in edges]
         edge_nums = list(range(len(edge_qdims)))
 
         qdim_da = xr.concat(edge_qdims, dim=dn.edge_num).assign_coords(
@@ -49,7 +45,6 @@ def calc_zone_inflow_across_plan(
         net_inflow_per_area = qdim_da.sum(dim=dn.edge_num) / zone.data.area
         return net_inflow_per_area
 
-    U_1 = U.where(cond=U >= wind_speed_cutoff, drop=True)
     inflows = [i for i in (calc(z) for z in G.zone_nodes) if i is not None]
     zone_ix = list(range(len(inflows)))
     plan_da = xr.concat(inflows, dim=dn.space_ix).assign_coords({dn.space_ix: zone_ix})

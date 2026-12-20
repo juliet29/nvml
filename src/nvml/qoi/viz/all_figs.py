@@ -28,6 +28,7 @@ class QOIFigureSet:
     qoi_path: Path
     output_path: Path
     profile: ProfileName
+    random_state: int
 
     @cached_property
     def data(self):
@@ -44,7 +45,9 @@ class QOIFigureSet:
         return plot_amb_distrib_of_corr(*self.data)
 
     def amb_scatter(self):
-        return plot_ambient_dep_scatter_per_qoi(dfc.intake, *self.data)
+        return plot_ambient_dep_scatter_per_qoi(
+            dfc.intake, *self.data, random_state=self.random_state
+        )
 
     def generate(self, only: frozenset[QOIFigs] = frozenset()):
         figs_to_produce: dict[QOIFigs, FigureProducer] = {

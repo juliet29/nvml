@@ -75,13 +75,13 @@ def make_dataset(
 def make_figs(
     only: frozenset[QOIFigs] = frozenset(),
 ):
-    # TODO set up ActiveSettings, which controls the profile....
     output_path = settings.path_to_figures / FigurePaths.qoi
     QOIFigureSet(
         acp.graph_cfg,
         acp.qoi_paths.dataset,
         output_path,
         profile=settings.figure_profile,
+        random_state=acp.provenance.random_state,
     ).generate(only)
 
 
@@ -94,7 +94,7 @@ def preview_ambient_scatter(qoi: QOI_OPTIONS, save: bool):
     fq = xr.open_dataset(acp.qoi_paths.dataset)
 
     figs, fig_labels = plot_ambient_dep_scatter_per_qoi(
-        qoi, fq, ads
+        qoi, fq, ads, acp.provenance.random_state
     )  # TODO: fig size is controlled by src, fig scale set by env variable in src/domain/viz/all_figs.py
     for f, lb in zip(figs, fig_labels):
         show_or_save(f, save, lb)
