@@ -27,8 +27,19 @@ def make_corr(
     )  # TODO: give its own directory for rprep
     qoi: QOINames = dn.intake
 
+    pr = acp.provenance
+
     assess_and_save_correlated_components(
-        qoi, pca_path, qoi_path, case_path, out_path, kid, test=not true_run
+        qoi,
+        pca_path,
+        qoi_path,
+        case_path,
+        out_path,
+        kid,
+        wind_drn=pr.wind_drn,
+        var_exp_perc=pr.percentage_of_variance_explained,
+        random_state=pr.random_state,
+        test=not true_run,
     )
 
 

@@ -11,11 +11,24 @@ from nvml.artifact_utils.provenance import (
     RegSpec,
     SettingsProvenance,
 )
+from nvml.fexp.interfaces import ExplicitFeatureDataPaths
 from nvml.flearn.interfaces import KernelId
 from nvml.rrun.registry import Entry
 from p2._settings import Settings, settings
 from p2.paths.case_config.cstore import config_for, make_base
 from p2.paths.data_paths import DataPaths
+from p2.paths.file_names import ExplicitFeaturesDir
+
+
+class Utils(NamedTuple):
+    # if used across multiple sub-command files, can live here
+    exp_feat_paths: ExplicitFeaturesDir
+
+    def make_fexp_paths(self):
+        ep = self.exp_feat_paths
+        return ExplicitFeatureDataPaths(ep.const_features, ep.wdep_features)
+
+    pass
 
 
 class ActivePaths(NamedTuple):
@@ -65,6 +78,10 @@ class ActivePaths(NamedTuple):
     @property
     def regression_paths(self):
         return self.dp.reg[self.regression_selection]
+
+    @property
+    def utils(self):
+        return Utils(self.exp_feat_paths)
 
     ######################################################################
     ##########  Specifications for different parts of the pipeline #######

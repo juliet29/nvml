@@ -8,7 +8,7 @@ from ptpython.repl import embed  # noqa
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import squareform
 
-from nvml import das, dfc
+from nvml import dfc
 from nvml.fexp.interfaces import (
     ExplicitFeatureDataPaths,
     ExplicitFeaturesData,
@@ -49,7 +49,7 @@ def show_feature_corr(paths: ExplicitFeatureDataPaths, wind_drn: WindDirectionBi
 
 def find_uncorr_blocks(
     df: pl.DataFrame,
-    tau: float = das.explicit_feature_max_corr,
+    tau: float,
     pinned: list[str] = [dfc.ww],
     show: bool = False,
 ):

@@ -139,7 +139,8 @@ class RegSpec:
         return digest_of(self.recipe)
 
     # having the spec generate the name and this gets passed to DataPaths
-    def file_name_prep(self):
+    @property
+    def file_name_components(self):
         stem = f"{self.qoi_name}_{self.wind_drn}"
         return (self.feat_type.name, f"{stem}_{self.digest}.{self.feat_type.stem}")
 

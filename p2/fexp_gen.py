@@ -60,7 +60,9 @@ def prev_uncorr_blocks(
 ):
 
     res = find_uncorr_blocks(
-        FexpSource(make_fexp_paths(acp), wind_drn).frame(), tau=0.6, show=True
+        FexpSource(make_fexp_paths(acp), wind_drn).frame(),
+        tau=acp.provenance.explicit_feature_max_corr,
+        show=True,
     )
 
     embed(globals(), locals(), vi_mode=True)

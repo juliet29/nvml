@@ -4,7 +4,6 @@ from pathlib import Path
 import polars as pl
 from loguru import logger
 
-from nvml import das
 from nvml.constants import QOINames
 from nvml.fexp.corr import find_uncorr_blocks
 from nvml.rprep.col2 import QOIxFexp
@@ -18,7 +17,7 @@ def feature_filter_reg(
     qoi: QOINames,
     source: QOIxFexp,
     out_path: Path,
-    tau: float = das.explicit_feature_max_corr,
+    tau: float,
     test: bool = True,
 ):
     blocks_dict = find_uncorr_blocks(source.fexp.frame(), tau)

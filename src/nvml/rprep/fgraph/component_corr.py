@@ -8,7 +8,7 @@ from scipy.stats import bootstrap
 from tqdm import tqdm
 from utils4plans.io import make_dir
 
-from nvml import das, dn
+from nvml import dn
 from nvml.constants import QOINames
 from nvml.flearn.interfaces import KernelId, PCAData
 from nvml.qoi.make_flow_data import QOIData
@@ -36,10 +36,10 @@ def assess_and_save_correlated_components(
     cases_path: Path,
     out_path: Path,
     kernel_id: KernelId,
+    wind_drn: WindDirectionBinNames,
+    var_exp_perc: int,
+    random_state: int,
     _n_resamples: int = 1000,  # TODO: put in das
-    wind_drn: WindDirectionBinNames = das.wind_drn,
-    var_exp_perc: int = das.percentage_of_variance_explained,
-    random_state: int = das.random_state,
     test: bool = True,
 ):
     # find components that explain x perc of variance later, for now just take 70

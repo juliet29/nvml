@@ -30,15 +30,14 @@ class BestModel(NamedTuple):
         return fs
 
 
-def select_best_model(
-    summary: pl.DataFrame, criterion: str = ModelFitData.aic
-) -> BestModel:
+def select_best_model(path: Path, criterion: str = ModelFitData.aic) -> BestModel:
     mfd = ModelFitData
     descending = criterion == mfd.explained_deviance
+    summary = pl.read_parquet(path)
     row = summary.sort(criterion, descending=descending).head(1)
     assert row[mfd.converged].item()
 
-    return BestModel(
+    bm = BestModel(
         defn=row[mfd.defn].item(),
         qoi=row[mfd.qoi].item(),
         n_features=row[mfd.n_features].item(),
@@ -47,3 +46,4 @@ def select_best_model(
         aic=row[mfd.aic].item(),
         bic=row[mfd.bic].item(),
     )
+    bm.save()
