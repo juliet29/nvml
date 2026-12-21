@@ -10,8 +10,8 @@ case_app = App(
 
 
 @case_app.command()
-def make_flow_graphs(true_run: bool = False, save: bool = False, njobs: int | None = None):
+def make_flow_graphs(test: bool = True, save: bool = False, njobs: int | None = None):
     cfg = acy.graph_cfg
-    make_flow_graphs_data(cfg, true_run=true_run, save=save, n_jobs=njobs)
+    make_flow_graphs_data(cfg, true_run=not test, save=save, n_jobs=njobs)
     if save:
         acy.flow_graphs_spec.write_spec(cfg.data_store / "flow_graphs")

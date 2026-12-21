@@ -9,7 +9,7 @@ from nvml.flearn.interfaces import KernelId
 from nvml.rprep.col2 import FgraphSource, QOIxFexp, QOIxFgraph
 from nvml.rrun.best_model import save_best_model
 from nvml.rrun.fexp.reg import (
-    best_model_reg_with_coeffs,
+    best_model_reg_with_coeffs_all_drns,
     feature_filter_reg,
     top_parsimony_reg,
 )
@@ -86,7 +86,7 @@ def make_fig_paths(acy: ActiveStudy, wind_drn):
 
 @rrun_app.command()
 def trial_pca_reg(
-    true_run: bool = True,
+    test: bool = False,
     qoi: QOINames = dn.intake,
     kid: KernelId = KernelId(kernel="sm", scheme="normal_area_ratio"),
     wind_drn: WindDirectionBinNames = acy.provenance.wind_drn,
@@ -127,7 +127,8 @@ def trial_fexp_reg(
         tau=acy.provenance.explicit_feature_max_corr,
         test=test,
     )
-    # TODO: write spec..
+    if not test:
+        spec.write_spec(out_path)
 
 
 @rrun_app.command()
@@ -147,7 +148,8 @@ def trial_fexp_parsimony_reg(
     src = make_src(acy, wind_drn)
 
     top_parsimony_reg(qoi, src, dep_path, out_path, test=test)
-    out_spec.write_spec(out_path)
+    if not test:
+        out_spec.write_spec(out_path)
 
 
 @rrun_app.command()
@@ -166,25 +168,27 @@ def make_best_model(
 @rrun_app.command()
 def make_best_model_coeffs(
     qoi: QOINames = dn.intake,
-    wind_drn: WindDirectionBinNames = "N",
 ):
     pr = acy.provenance
     ref_orientation = pr.best_model_reference_orientation
     ref_wind_drn = pr.best_model_reference_wind_drn
 
     in_ = rr.fexp.best_model_selection
-    out = rr.fexp.best_model_coeffs
     # in dep_path is based on the N wind drn at the reference orientation s = acy.reg_spec(in_, )
     ref_study = acy._replace(orientation=ref_orientation)
     dep_spec = ref_study.reg_spec(in_, qoi, ref_wind_drn)
     dep_path = ref_study.regression_paths.reg_result(*dep_spec.file_name_components)
 
-    # src has to be based on the wind drn.
-    src = make_src(acy, wind_drn)
-    out_spec = acy.reg_spec(out, qoi, wind_drn)
+    # explicit features calcualted relateive to current orienation
+    fexp_paths = acy.utils.make_fexp_paths()
+    qoi_path = acy.qoi_paths.dataset
+
+    # out path
+    out = rr.fexp.best_model_coeffs
+    out_spec = acy.reg_spec(out, qoi, "ALL")
     out_path = acy.regression_paths.reg_result(*out_spec.file_name_components)
 
-    best_model_reg_with_coeffs(qoi, src, dep_path, out_path)
+    best_model_reg_with_coeffs_all_drns(qoi, fexp_paths, qoi_path, dep_path, out_path)
     out_spec.write_spec(out_path)
 
 

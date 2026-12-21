@@ -7,6 +7,7 @@ import xarray as xr
 from nvml.constants import DataNames as dn
 
 WindDirectionBinNames = Literal["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+CardinalWindDirectionBinNames = Literal["N", "E", "S", "W"]
 WindPolarsEnum = pl.Enum(get_args(WindDirectionBinNames))
 
 

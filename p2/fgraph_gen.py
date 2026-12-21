@@ -17,14 +17,14 @@ fgraph_app = App(
 
 @fgraph_app.command()
 def make_norm_areas(
-    true_run: bool = False,
+    test: bool = True,
     save: bool = False,
     njobs: int = 16,
 ):
     rd = NormalizedAreasDatasetMaker(
         acy.graph_cfg,
         acy.graph_feat_paths.normalized_areas,
-        true_run=true_run,
+        true_run=not test,
         save=save,
         njobs=njobs,
     )
@@ -39,16 +39,16 @@ def make_labeled_norm_areas():
 
 @fgraph_app.command()
 def make_graphs(
-    true_run: bool = False,
+    test: bool = True,
     save: bool = False,
     njobs: int = 28,
 ):
     rd = ManyLabelsGklDatasetMaker(
         acy.graph_cfg,
-        acy.graph_feat_paths.gk_graphs_joblib(test=not true_run),
+        acy.graph_feat_paths.gk_graphs_joblib(test=test),
         acy.graph_feat_paths.normalized_area_labels,
         case_path=acy.graph_feat_paths.case_names,
-        true_run=true_run,
+        true_run=not test,
         save=save,
         njobs=njobs,
     )
@@ -56,11 +56,9 @@ def make_graphs(
 
 
 @fgraph_app.command()
-def make_kernels(true_run: bool = False):
+def make_kernels(test: bool = True):
     base = acy.graph_feat_paths
-    save_kernels(
-        base.gk_graphs_joblib(not true_run), base.kernel_matrices_h5(not true_run)
-    )
+    save_kernels(base.gk_graphs_joblib(test), base.kernel_matrices_h5(test))
 
 
 @fgraph_app.command()

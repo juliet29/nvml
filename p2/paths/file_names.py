@@ -49,6 +49,10 @@ class ExplicitFeaturesDir(_BasePath):
     def wdep_features(self):
         return self / "wdep_fea.parquet"
 
+    @property
+    def spec_stem(self):
+        return self / "exp_feat"
+
 
 class QOIDir(_BasePath):
     @property

@@ -18,18 +18,20 @@ fexp_app = App(
 
 @fexp_app.command()
 def make_dataset(
-    true_run: bool = False,
+    test: bool = True,
     save: bool = False,
     njobs: int = 28,
 ):
     rd = ExplicitFeaturesDatasetMaker(
         acy.graph_cfg,
         acy.utils.make_fexp_paths(),
-        true_run=true_run,
+        true_run=not test,
         save=save,
         njobs=njobs,
     )
     rd.run()
+    if save:
+        acy.exp_feat_spec.write_spec(acy.exp_feat_paths.spec_stem)
 
 
 @fexp_app.command()

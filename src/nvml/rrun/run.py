@@ -54,6 +54,7 @@ def run_one_or_more_reg(
     out_path: Path,
     with_coeffs: bool = False,
     test: bool = True,
+    save: bool = True,
     model_name: ModelNames = "gamma",  # TODO: fix for intake / ui
 ):
     groups = _groups[1:5] if test else _groups
@@ -65,10 +66,10 @@ def run_one_or_more_reg(
         summaries = [run_reg_get_summary(qoi, model_name, i, df) for i in tqdm(groups)]
         result_df = pl.from_dicts(summaries)
 
-    logger.info(result_df)
-
-    make_dir(out_path)
-    result_df.write_parquet(out_path)
-
-    # embed(globals(), locals(), vi_mode=True)
-    logger.success(f"Saved to {out_path}")
+    if save:
+        make_dir(out_path)
+        result_df.write_parquet(out_path)
+        logger.success(f"Saved to {out_path}")
+        return
+    else:
+        return result_df

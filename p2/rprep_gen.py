@@ -15,7 +15,7 @@ rprep_app = App(
 
 @rprep_app.command()
 def make_corr(
-    true_run: bool = False,
+    test: bool = True,
     kid: KernelId = KernelId(kernel="wl", scheme="int_ext"),
 ):
     pca_path = acy.graph_feat_paths.pca_h5
@@ -23,7 +23,7 @@ def make_corr(
     case_path = acy.graph_feat_paths.case_names
 
     out_path = acy.graph_feat_paths.correlated_pcas(
-        *kid.as_tuple, test=not true_run
+        *kid.as_tuple, test=test
     )  # TODO: give its own directory for rprep
     qoi: QOINames = dn.intake
 
@@ -39,8 +39,10 @@ def make_corr(
         wind_drn=pr.wind_drn,
         var_exp_perc=pr.percentage_of_variance_explained,
         random_state=pr.random_state,
-        test=not true_run,
+        test=test,
     )
+    if not test:
+        acy.graph_feat_spec(kid).write_spec(out_path)
 
 
 @rprep_app.command()

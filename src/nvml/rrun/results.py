@@ -21,6 +21,7 @@ class ModelFitData:
 class CoeffData:
     defn = "defn"
     qoi = "qoi"
+    term = "term"
     coeff = "coef"
     std = "std_err"
     pval = "p_value"
@@ -59,6 +60,7 @@ def get_coeff_data(
     d = {
         cd.defn: defn,
         cd.qoi: qoi,
+        cd.term: res.params.index.to_list(),
         cd.coeff: res.params.to_numpy(),
         cd.std: res.bse.to_numpy(),
         cd.pval: res.pvalues.to_numpy(),

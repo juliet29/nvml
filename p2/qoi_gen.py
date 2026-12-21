@@ -38,37 +38,37 @@ qoi_app = App(
 
 
 @qoi_app.command()
-def make_u_crit(true_run: bool = False, njobs: int = 20):
+def make_u_crit(test: bool = True, njobs: int = 20):
     out_path = acy.qoi_paths.u_crit
     find_many_u_crit(
         acy.graph_cfg,
         Ri_threshold=acy.regime_filter_spec.Ri_threshold,
         out_path=out_path,
-        test=not true_run,
+        test=test,
         n_jobs=njobs,
     )
 
 
 @qoi_app.command()
 def make_dataset(
-    true_run: bool = False,
+    test: bool = True,
     save: bool = False,
     njobs: int = 15,
 ):
     out = acy.qoi_paths.dataset
-    logger.info(
-        f"Making flow QOI dataset (true_run={true_run}, njobs={njobs}) -> {out}"
-    )
+    logger.info(f"Making flow QOI dataset (test={test}, njobs={njobs}) -> {out}")
     fq = FlowQOIDatasetMaker(
         acy.graph_cfg,
         dir_path=out,
         u_crit_path=acy.qoi_paths.u_crit,
         quantile=acy.regime_filter_spec.u_crit_quantile,
-        true_run=true_run,
+        true_run=not test,
         save=save,
         njobs=njobs,
     )
     fq.run()
+    if save:
+        acy.qoi_spec.write_spec(acy.qoi_paths.dataset)
 
 
 @qoi_app.command()
