@@ -21,9 +21,6 @@ from nvml.xr_helpers import WindDirectionBinNames
 from p2._active_study import ActiveStudy
 from p2._active_study import active_study as acy
 from p2._settings import settings
-from p2._utils import (
-    make_summary_name,
-)
 from p2.paths.out_paths import FigurePaths
 
 rrun_app = App(
@@ -73,9 +70,18 @@ def make_src(
 def make_fig_paths(acy: ActiveStudy, wind_drn):
     rps = acy.regression_paths.reg_result
     eh = rr.fexp
-    regs = [eh.parsimony, eh.best_model_coeffs, eh.best_model_selection]
+    regs = [eh.parsimony, eh.best_model_coeffs]
+    drns = [wind_drn, "ALL"]
     qoi = dn.intake  # TODO: should probably be a dependency...
-    paths = [rps(*acy.reg_spec(s, qoi, wind_drn).file_name_components) for s in regs]
+    paths = [
+        rps(*acy.reg_spec(s, qoi, d).file_name_components) for s, d in zip(regs, drns)
+    ]
+    eacy = acy._replace(orientation="EAST")
+    ep = eacy.regression_paths.reg_result(
+        *eacy.reg_spec(eh.best_model_coeffs, qoi, "ALL").file_name_components
+    )
+    paths.append(ep)
+
     return paths
 
 
@@ -214,9 +220,8 @@ def prev_figs(
     wind_drn: WindDirectionBinNames = "N",
 ):
     output_path = settings.path_to_temp / "rrun"
-    lacp = acy._replace(regression_selection="v1", qois_selection="v1")
 
-    paths = make_fig_paths(lacp, wind_drn)
+    paths = make_fig_paths(acy, wind_drn)
     fs = RrunArtifactSet(output_path, *paths, profile=settings.figure_profile)
     figs = {RrunArtifacts.fexp_coeffs}
     fs.generate(only=frozenset(figs))
@@ -240,20 +245,20 @@ def study_filter_reg():
     pass
 
 
-@rrun_app.command()
-def prev_powerset_fexp():
-
-    wind_drn = "N"
-    qoi = dn.intake
-    lacp = acy._replace(regression_selection="v1", qois_selection="v1")
-
-    out_path, out_spec = make_summary_name(
-        qoi, RegTypes.fexp_top_powerset, lacp, wind_drn
-    )
-    df = pl.read_parquet(out_path)
-    plot_top_parsimony(df)
-    pass
-
+# @rrun_app.command()
+# def prev_powerset_fexp():
+#
+#     wind_drn = "N"
+#     qoi = dn.intake
+#     lacp = acy._replace(regression_selection="v1", qois_selection="v1")
+#
+#     out_path, out_spec = make_summary_name(
+#         qoi, RegTypes.fexp_top_powerset, lacp, wind_drn
+#     )
+#     df = pl.read_parquet(out_path)
+#     plot_top_parsimony(df)
+#     pass
+#
 
 ### --- PCA tests -------
 

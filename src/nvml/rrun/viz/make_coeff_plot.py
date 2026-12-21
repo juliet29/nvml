@@ -15,10 +15,10 @@ def plain_log_x(ax):
     ax.tick_params(axis="x", which="minor", labelsize=9)
 
 
-def plot_coeffs(df: pl.DataFrame, defn: str, ax: Axes, exponentiate: bool = True):
-    assert defn in df[cd.defn].unique().to_list()
+def plot_coeffs(df: pl.DataFrame, ax: Axes, exponentiate: bool = True):
     # TODO: fix -> dropped deatures from cd..
-    cdf = df.filter(pl.col(cd.defn) == defn).filter(pl.col(cd.features) != cd.intercept)
+    # new paradigm -> one defn per dataftame in coeff dfs..
+    cdf = df.filter(pl.col(cd.term) != cd.intercept)
     if cdf.is_empty():
         raise ValueError(f"df is empty after filtering..{df}")
     coeffs = cdf[cd.coeff].to_numpy()
@@ -34,7 +34,8 @@ def plot_coeffs(df: pl.DataFrame, defn: str, ax: Axes, exponentiate: bool = True
 
     ax.errorbar(
         x=center,
-        y=[pretty_term(f) for f in cdf[cd.features].to_list()],
+        # TODO: special treatment for max degree -> it should be 6+ instead of cppaed..
+        y=[pretty_term(f) for f in cdf[cd.term].to_list()],
         xerr=np.vstack([center - lo, hi - center]),
         fmt="o",
         capsize=4,

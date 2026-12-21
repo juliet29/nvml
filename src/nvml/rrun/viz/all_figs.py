@@ -9,28 +9,29 @@ import polars as pl
 from utils4plots import FigureProducer, ProfileName, save_figure_set
 
 from nvml import das
-from nvml.rrun.best_model import BestModel
 from nvml.rrun.viz.viz_fexp_coeffs import plot_fexp_coeffs
 from nvml.rrun.viz.viz_fexp_parsimony import plot_top_parsimony
 
 
 class RrunArtifacts(StrEnum):
     parsimony = "parsimony"
-    fexp_coeffs = "fexp_coeffs"
+    fexp_coeffs = "fexp_coeffs"  # for now, just north / will add another axis for all, and east later..
 
 
 class Data(NamedTuple):
     fexp_powerset: pl.DataFrame
-    fexp_coeffs: pl.DataFrame
-    best_model: BestModel
+    fexp_coeffs_S: pl.DataFrame
+    fexp_coeffs_E: pl.DataFrame
+    # best_model: BestModel
 
 
 @dataclass
 class RrunArtifactSet:
     output_path: Path
     fexp_parsimony_path: Path
-    fexp_coeff_path: Path
-    fexp_best_model_path: Path
+    fexp_coeff_path_S: Path
+    fexp_coeff_path_E: Path
+    # fexp_best_model_path: Path
     # wind_drn: WindDirectionBinNames = das.wind_drn)
     profile: ProfileName = das.profile
 
@@ -38,8 +39,9 @@ class RrunArtifactSet:
     def data(self):
         return Data(
             fexp_powerset=pl.read_parquet(self.fexp_parsimony_path),
-            fexp_coeffs=pl.read_csv(self.fexp_coeff_path),
-            best_model=BestModel.load(self.fexp_best_model_path),
+            fexp_coeffs_S=pl.read_parquet(self.fexp_coeff_path_S),
+            fexp_coeffs_E=pl.read_parquet(self.fexp_coeff_path_E),
+            # best_model=BestModel.load(self.fexp_best_model_path),
         )
 
     def parsimony(self):
@@ -48,7 +50,7 @@ class RrunArtifactSet:
 
     def fexp_coeffs(self):
         with plt.rc_context({"figure.figsize": (8.5, 12)}):
-            return plot_fexp_coeffs(self.data.fexp_coeffs, self.data.best_model)
+            return plot_fexp_coeffs(self.data.fexp_coeffs_E, wind_drn="N")
 
     def generate(self, only: frozenset[RrunArtifacts] = frozenset()):
         artifacts_to_produce: dict[RrunArtifacts, FigureProducer] = {
