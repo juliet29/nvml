@@ -6,6 +6,7 @@ import h5py
 import numpy as np
 import polars as pl
 from numpy.typing import NDArray
+from utils4plans.io import make_dir
 
 from nvml import dn
 
@@ -110,6 +111,7 @@ class ClusterData(H5GroupData[ClusterId]):
 
 
 def save_group_datasets(out_path: Path, items: Iterable[H5GroupData]):
+    make_dir(out_path)
     with h5py.File(out_path, "w") as f:
         for data in items:
             data.save(f)

@@ -27,7 +27,6 @@ class ExplicitFeaturesDatasetMaker(DatasetMaker):  # rename -> explicit features
         super().__init__(cfg, rdp.wind_dep, file_name, true_run, save, njobs, test_rng)
         self.ambient_ds = get_ambient_ds_from_cfg(self.cfg)
         self.wdep_path = rdp.wind_dep
-        make_dir(rdp.constants)
         self.const_path = rdp.constants
 
     def process_fx(self, obj: None | Any = None, ix: int = 0):
@@ -61,7 +60,9 @@ class ExplicitFeaturesDatasetMaker(DatasetMaker):  # rename -> explicit features
     def save_fx(self, df_pair: tuple[pl.DataFrame, pl.DataFrame]):
         logger.info("Starting to save")
         wdf, cd = df_pair
+        make_dir(self.wdep_path)
         wdf.write_parquet(self.wdep_path)
+        make_dir(self.const_path)
         cd.write_parquet(self.const_path)
 
         logger.success("Saved regression data!")

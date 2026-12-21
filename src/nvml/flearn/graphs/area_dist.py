@@ -6,6 +6,7 @@ import polars as pl
 from loguru import logger
 from plyze.flow_graph.interfaces import FlowGraph
 from utils4plans.computation.loops2 import DatasetMaker
+from utils4plans.io import make_dir
 
 from nvml import dn
 from nvml.cases.case_config import MakeConfig
@@ -28,6 +29,7 @@ def add_labels_to_case_df(path: Path, out_path: Path):
     df = pl.read_parquet(path).with_columns(
         pl.col(dn.normalized_area).qcut(4, labels=["1", "2", "3", "4"]).alias(dn.label)
     )
+    make_dir(out_path)
     df.write_parquet(out_path)
     logger.success(f"wrote labels to {out_path}")
     return
@@ -68,5 +70,6 @@ class NormalizedAreasDatasetMaker(DatasetMaker):
         return self.full_df
 
     def save_fx(self, df: pl.DataFrame):
+        make_dir(self.save_path)
         self.full_df.write_parquet(self.save_path)
         logger.success("Saved graphs!")

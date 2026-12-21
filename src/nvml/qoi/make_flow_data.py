@@ -7,6 +7,7 @@ import polars as pl
 import xarray as xr
 from loguru import logger
 from utils4plans.computation.loops2 import DatasetMaker
+from utils4plans.io import make_dir
 
 from nvml import dn
 from nvml.cases.case_config import MakeConfig
@@ -58,6 +59,7 @@ class FlowQOIDatasetMaker(DatasetMaker):
         return self.ds
 
     def save_fx(self, ds: xr.Dataset):
+        make_dir(self.save_path)
         self.ds.to_netcdf(self.save_path)
 
         logger.success("Saved graphs!")

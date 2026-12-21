@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 from utils4plans.computation.parallel import parallel_map
+from utils4plans.io import make_dir
 from utils4plans.lists import unnest
 
 from nvml import dn
@@ -39,6 +40,7 @@ class UCritStore:
             .drop_indexes(Bins.T)
             .assign_coords({Bins.T: np.arange(len(t_idx))})
         )
+        make_dir(self.path)
         numeric.to_netcdf(self.path)
 
     def load(self) -> xr.DataArray:

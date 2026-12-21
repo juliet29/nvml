@@ -10,6 +10,7 @@ from grakel import graph_from_networkx
 from loguru import logger
 from plyze.flow_graph.interfaces import FlowGraph
 from utils4plans.computation.loops2 import DatasetMaker
+from utils4plans.io import make_dir
 from utils4plans.lists import unnest
 
 from nvml import dn
@@ -98,9 +99,11 @@ class ManyLabelsGklDatasetMaker(DatasetMaker):
         return self.graph_dict
 
     def save_fx(self, gd: dict):
+        make_dir(self.save_path)
         joblib.dump(self.graph_dict, self.save_path)
         logger.success("Saved graphs!")
         logger.debug(len(self.case_names))
 
+        make_dir(self.case_path)
         pl.DataFrame({dn.case_name: self.case_names}).write_parquet(self.case_path)
         logger.success("Saved case names!")
