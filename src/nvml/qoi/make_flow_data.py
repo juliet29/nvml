@@ -9,7 +9,7 @@ from loguru import logger
 from utils4plans.computation.loops2 import DatasetMaker
 
 from nvml import dn
-from nvml.case_config import MakeConfig
+from nvml.cases.case_config import MakeConfig
 from nvml.io import read_graph
 from nvml.qoi.defns import calc_flow_qois
 from nvml.qoi.qoi_assess.u_crit import filter_pressure_regime

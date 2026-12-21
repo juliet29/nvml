@@ -8,7 +8,7 @@ from plyze.flow_graph.interfaces import FlowGraph
 from utils4plans.computation.loops2 import DatasetMaker
 
 from nvml import dn
-from nvml.case_config import MakeConfig
+from nvml.cases.case_config import MakeConfig
 from nvml.io import read_graph
 
 

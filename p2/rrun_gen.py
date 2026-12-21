@@ -3,7 +3,6 @@ from cyclopts import App
 from loguru import logger
 
 from nvml import dn
-from nvml.artifact_utils.provenance import write_spec
 from nvml.constants import QOINames
 from nvml.fexp.interfaces import FexpSource
 from nvml.flearn.interfaces import KernelId
@@ -42,14 +41,23 @@ best_kids = [
 ]
 
 
-def make_in_out_paths(acy: ActiveStudy, in_: Entry, out: Entry, qoi, wind_drn):
-    def m(e: Entry):
-        rps = acy.regression_paths.reg_result
-        s = acy.reg_spec(e, qoi, wind_drn)
+def make_in_out_paths(
+    acy: ActiveStudy,
+    in_: Entry,
+    out: Entry,
+    qoi,
+    wind_drn,
+    in_study: ActiveStudy | None = None,
+):
+    in_study = in_study if in_study is not None else acy
+
+    def m(study: ActiveStudy, e: Entry):
+        rps = study.regression_paths.reg_result
+        s = study.reg_spec(e, qoi, wind_drn)
         return rps(*s.file_name_components), s
 
-    in_path, _ = m(in_)
-    out_path, out_spec = m(in_)
+    in_path, _ = m(in_study, in_)
+    out_path, out_spec = m(acy, out)
     return in_path, out_path, out_spec
 
 
@@ -140,7 +148,7 @@ def trial_fexp_parsimony_reg(
     src = make_src(acy, wind_drn)
 
     top_parsimony_reg(qoi, src, dep_path, out_path, test=not true_run)
-    write_spec(out_path, out_spec)
+    out_spec.write_spec(out_path)
 
 
 @rrun_app.command()
@@ -153,7 +161,7 @@ def make_best_model(
         acy, rr.fexp.parsimony, rr.fexp.best_model_selection, qoi, wind_drn
     )
     save_best_model(dep_path, out_path, acy.provenance.parsimony_criterion)
-    write_spec(out_path, out_spec)
+    out_spec.write_spec(out_path)
 
 
 @rrun_app.command()
@@ -162,16 +170,18 @@ def make_best_model_coeffs(
     wind_drn: WindDirectionBinNames = "N",
 ):
 
+    reference = acy._replace(orientation=acy.provenance.reference_orientation)
     dep_path, out_path, out_spec = make_in_out_paths(
         acy,
         rr.fexp.best_model_selection,
         rr.fexp.best_model_coeffs,
         qoi,
         wind_drn,
+        in_study=reference,
     )
     src = make_src(acy, wind_drn)
     best_model_reg_with_coeffs(qoi, src, dep_path, out_path)
-    write_spec(out_path, out_spec)
+    out_spec.write_spec(out_path)
 
 
 @rrun_app.command()

@@ -8,7 +8,7 @@ from matplotlib.axes import Axes
 from nvml.flearn.cluster.interfaces import ClusterData
 from nvml.flearn.graphs.viz_graphs import plot_one
 
-from nvml.case_config import MakeConfig
+from nvml.cases.case_config import MakeConfig
 from nvml.flearn.graphs.labels import LabelSchemeNames
 from nvml.flearn.interfaces import KernelNames
 

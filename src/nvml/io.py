@@ -9,7 +9,7 @@ from plyze.qoi_flow_graph.zone_data import collate_ambient_data, collate_zone_da
 from utils4plans.computation.parallel import parallel_map
 from utils4plans.lists import unnest
 
-from nvml.case_config import MakeConfig
+from nvml.cases.case_config import MakeConfig
 from nvml.xr_helpers import add_wind_sector_coord
 
 # PathOrData = Data | str | Path

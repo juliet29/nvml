@@ -13,6 +13,8 @@ from utils4plans.io import write_json
 
 # TODO: may go into utils4plans later
 
+HASHED_FLOAT_PRECISION = 10
+
 
 def current_provenance() -> dict:
     def git(*args: str) -> str:
@@ -54,6 +56,8 @@ def serialize_value(val: Any) -> Any:
 
     if isinstance(val, Enum):
         return val.name
+    if isinstance(val, float):
+        return round(val, HASHED_FLOAT_PRECISION)
     return val
 
 

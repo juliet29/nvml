@@ -7,7 +7,7 @@ from loguru import logger
 from matplotlib.axes import Axes
 from tqdm import tqdm
 
-from nvml.case_config import MakeConfig
+from nvml.cases.case_config import MakeConfig
 from nvml.settings import settings
 from nvml.flearn.pca.make_pca import PCAId
 from nvml.flearn.pca.viz_scree import get_pca_data

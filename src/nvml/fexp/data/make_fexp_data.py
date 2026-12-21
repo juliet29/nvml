@@ -6,7 +6,7 @@ from plan2eplus.ezcase.ez import EZ
 from utils4plans.computation.loops2 import DatasetMaker
 from utils4plans.io import make_dir
 
-from nvml.case_config import MakeConfig
+from nvml.cases.case_config import MakeConfig
 from nvml.fexp.data.gather import gather_constant_data, gather_wind_dependent_data
 from nvml.fexp.interfaces import ExplicitFeatureDataPaths
 from nvml.io import get_ambient_ds_from_cfg, read_graph

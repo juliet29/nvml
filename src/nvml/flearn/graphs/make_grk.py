@@ -13,7 +13,7 @@ from utils4plans.computation.loops2 import DatasetMaker
 from utils4plans.lists import unnest
 
 from nvml import dn
-from nvml.case_config import MakeConfig
+from nvml.cases.case_config import MakeConfig
 from nvml.flearn.graphs.labels import LabelSchemeNames, LabelTags, try_all_labels
 from nvml.io import read_graph
 

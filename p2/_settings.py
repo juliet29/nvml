@@ -14,20 +14,19 @@ BASE_DIR = pyprojroot.find_root(pyprojroot.has_dir(".git"))
 class Settings(BaseSettings):
     # machine-specific paths
     artifacts: DirectoryPath
-    msd_eplus_v1: DirectoryPath
-    msd_eplus_v2: DirectoryPath
+    msd_eplus_v1_south: DirectoryPath
+    msd_eplus_v2_south: DirectoryPath
+    msd_eplus_v3_south: DirectoryPath
+    msd_eplus_v3_east: DirectoryPath
     case_names_file: str
+    spec_file: str
 
     # -- iteration-specific paths, from config.yaml ---
     # flow graph selection
     eplus_version: str
     scale: str
     orientation: CardinalNameLiteral
-    qois_selection: str
-    # `epochs` -> distinct change in generation approach
-    exp_feat_selection: str
-    graph_feat_selection: str
-    regression_selection: str
+    preset: str
 
     # -- provenance -> detailed settings that control outputs ---
     provenance: SettingsProvenance

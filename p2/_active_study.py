@@ -18,6 +18,7 @@ from p2._settings import Settings, settings
 from p2.paths.case_config.cstore import config_for, make_base
 from p2.paths.data_paths import DataPaths
 from p2.paths.file_names import ExplicitFeaturesDir
+from p2.paths.selections import get_preset
 
 
 class Utils(NamedTuple):
@@ -43,14 +44,15 @@ class ActiveStudy(NamedTuple):
 
     @classmethod
     def build(cls, settings: Settings):
+        preset = get_preset(settings.preset)
         return cls(
             settings.eplus_version,
             settings.scale,
             settings.orientation,
-            settings.qois_selection,
-            settings.exp_feat_selection,
-            settings.graph_feat_selection,
-            settings.regression_selection,
+            preset.qoi.name,
+            preset.exp_feat.name,
+            preset.graph_feat.name,
+            preset.reg.name,
             settings.provenance,
         )
 
@@ -93,7 +95,7 @@ class ActiveStudy(NamedTuple):
         return FlowGraphSpec(
             self.eplus_version,
             self.scale,
-            self.orientation,
+            self.graph_cfg.orientation,
             self.graph_cfg.heights.window,
             self.graph_cfg.heights.door,
         )

@@ -1,14 +1,16 @@
 from collections.abc import Callable
+from enum import Enum
 from pathlib import Path
 from typing import TypeVar
 
 from p2.paths.file_names import ExplicitFeaturesDir, GraphFeatDir, QOIDir, RegModelDir
+from p2.paths.selections import ExpFeatVersion, GraphFeatVersion, QoiVersion, RegVersion
 
 T = TypeVar("T")
 
 
-def versioned(dir_cls: Callable[[Path], T], base: Path, versions: list[str]) -> dict[str, T]:
-    return {version: dir_cls(base / version) for version in versions}
+def versioned(dir_cls: Callable[[Path], T], base: Path, versions: type[Enum]) -> dict[str, T]:
+    return {v.name: dir_cls(base / v.name) for v in versions}
 
 
 class DataPaths:
@@ -17,19 +19,19 @@ class DataPaths:
 
     @property
     def qois(self) -> dict[str, QOIDir]:
-        return versioned(QOIDir, self.root / "qoi", ["v1", "v2"])
+        return versioned(QOIDir, self.root / "qoi", QoiVersion)
 
     @property
     def exp_feat(self) -> dict[str, ExplicitFeaturesDir]:
-        return versioned(ExplicitFeaturesDir, self.root / "exp_feat", ["v1", "v2"])
+        return versioned(ExplicitFeaturesDir, self.root / "exp_feat", ExpFeatVersion)
 
     @property
     def graph_feat(self) -> dict[str, GraphFeatDir]:
-        return versioned(GraphFeatDir, self.root / "graph_feat", ["v1", "v2", "v3"])
+        return versioned(GraphFeatDir, self.root / "graph_feat", GraphFeatVersion)
 
     @property
     def reg(self) -> dict[str, RegModelDir]:
-        return versioned(RegModelDir, self.root / "reg", ["v1", "v2"])
+        return versioned(RegModelDir, self.root / "reg", RegVersion)
 
     @property
     def temp(self) -> Path:

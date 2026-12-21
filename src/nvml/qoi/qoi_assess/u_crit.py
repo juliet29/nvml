@@ -8,7 +8,7 @@ from utils4plans.computation.parallel import parallel_map
 from utils4plans.lists import unnest
 
 from nvml import dn
-from nvml.case_config import MakeConfig
+from nvml.cases.case_config import MakeConfig
 from nvml.io import get_ambient_ds_from_cfg, read_graph_from_cfg
 from nvml.qoi.qoi_assess.Ri_plan import calc_plan_Ri, prep_Ri_calc
 
