@@ -5,7 +5,7 @@ import polars as pl
 
 from nvml import dn
 from nvml.rrun.results import ModelFitData as mfd
-from nvml.rrun.viz.make_coeff_plot import plot_coeffs
+from nvml.rrun.viz.make_coeff_plot import plot_coeffs, plot_coeffs_by_drn
 from nvml.xr_helpers import CardinalWindDirectionBinNames
 
 
@@ -25,10 +25,10 @@ def plot_fexp_coeffs(
     fig, ax = plt.subplots()
 
     if wind_drn == "ALL":
-        raise NotImplementedError
-    df = coeff_df.filter(pl.col(dn.wind_sector) == wind_drn)
-    # embed(globals(), locals(), vi_mode=True)
+        plot_coeffs_by_drn(coeff_df, ax)
+        return fig
 
+    df = coeff_df.filter(pl.col(dn.wind_sector) == wind_drn)
     ax = plot_coeffs(df, ax)
 
     ax.text(

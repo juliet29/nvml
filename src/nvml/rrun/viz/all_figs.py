@@ -15,6 +15,7 @@ from nvml.rrun.viz.viz_fexp_parsimony import plot_top_parsimony
 
 class RrunArtifacts(StrEnum):
     parsimony = "parsimony"
+    # fexp_coeffs_N = "fexp_coeffs_N"  # for now, just north / will add another axis for all, and east later..
     fexp_coeffs = "fexp_coeffs"  # for now, just north / will add another axis for all, and east later..
 
 
@@ -48,9 +49,18 @@ class RrunArtifactSet:
         with plt.rc_context({"figure.figsize": (15, 8.5)}):
             return plot_top_parsimony(self.data.fexp_powerset)
 
+    # def fexp_coeffs(self):
+    #     with plt.rc_context({"figure.figsize": (8.5, 12)}):
+    #         return plot_fexp_coeffs(self.data.fexp_coeffs_E, wind_drn="N")
+    #
     def fexp_coeffs(self):
+        labels = ["N_SOUTH_orr", "ALL_SOUTH_orr", "ALL_EAST_orr"]
+        # names = [f"{RrunArtifacts.fexp_coeffs}_{i}" for i in labels]
         with plt.rc_context({"figure.figsize": (8.5, 12)}):
-            return plot_fexp_coeffs(self.data.fexp_coeffs_E, wind_drn="N")
+            f1 = plot_fexp_coeffs(self.data.fexp_coeffs_S, wind_drn="N")
+            f2 = plot_fexp_coeffs(self.data.fexp_coeffs_S, wind_drn="ALL")
+            f3 = plot_fexp_coeffs(self.data.fexp_coeffs_E, wind_drn="ALL")
+        return ([f1, f2, f3], labels)
 
     def generate(self, only: frozenset[RrunArtifacts] = frozenset()):
         artifacts_to_produce: dict[RrunArtifacts, FigureProducer] = {
