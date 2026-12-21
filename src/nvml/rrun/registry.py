@@ -15,6 +15,10 @@ class Entry(NamedTuple):
     fx: Callable  # [[str, ...]]
     stem: PossibleFileTypes
 
+    @property
+    def recipe(self):
+        return self.name
+
 
 class PCA:
     pass

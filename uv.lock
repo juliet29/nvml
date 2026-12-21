@@ -2242,9 +2242,11 @@ dependencies = [
     { name = "patsy" },
     { name = "plyze" },
     { name = "polars" },
+    { name = "proquint" },
     { name = "py-spy" },
     { name = "pydantic-settings", extra = ["yaml"] },
     { name = "pygraphviz" },
+    { name = "pyprojroot" },
     { name = "pytask" },
     { name = "rich" },
     { name = "scikit-learn" },
@@ -2277,9 +2279,11 @@ requires-dist = [
     { name = "patsy", specifier = ">=1.0.3" },
     { name = "plyze", editable = "../plyze" },
     { name = "polars", specifier = ">=1.41.2" },
+    { name = "proquint", specifier = "==0.2.1" },
     { name = "py-spy", specifier = ">=0.4.3" },
     { name = "pydantic-settings", extras = ["yaml"], specifier = ">=2.14.2" },
     { name = "pygraphviz", specifier = ">=2.0.4" },
+    { name = "pyprojroot", specifier = ">=0.3.0" },
     { name = "pytask", specifier = ">=0.6.0" },
     { name = "rich", specifier = ">=15.0.0" },
     { name = "scikit-learn", specifier = ">=1.9.0" },
@@ -2847,6 +2851,12 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/e7/c4/a47d0a63aa309d10d59ede6e9d4cff03a344a79d1f0f4cd0cd74997b53e0/propcache-0.5.2-cp314-cp314t-win_arm64.whl", hash = "sha256:fe67a3d11cd9b4efabfa45c3d00ffba2b26811442a73a581a94b67c2b5faccf6", size = 41140, upload-time = "2026-05-08T21:02:09.065Z" },
     { url = "https://files.pythonhosted.org/packages/3a/ed/1cdcab6ba3d6ab7feca11fc14f0eeea80755bb53ef4e892079f31b10a25f/propcache-0.5.2-py3-none-any.whl", hash = "sha256:be1ddfcbb376e3de5d2e2db1d58d6d67463e6b4f9f040c000de8e300295465fe", size = 14036, upload-time = "2026-05-08T21:02:10.673Z" },
 ]
+
+[[package]]
+name = "proquint"
+version = "0.2.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/87/10/bd7093965d934872764eaa991dcb74cd85e40f3e4543ad88524d1b8bc245/proquint-0.2.1.tar.gz", hash = "sha256:32d61a4c2f6eed7d9cf0ebaea5be35cfb20dc9946db300992ebb1246072caa35", size = 3029, upload-time = "2017-10-25T12:03:52.69Z" }
 
 [[package]]
 name = "psutil"

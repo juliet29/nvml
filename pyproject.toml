@@ -37,6 +37,8 @@ dependencies = [
   "py-spy>=0.4.3",
   "polars>=1.41.2",
   "human-id>=0.2.0",
+  "proquint==0.2.1",                 # intentionally pinned, generates file_names
+  "pyprojroot>=0.3.0",
 ]
 
 [build-system]

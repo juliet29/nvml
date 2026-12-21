@@ -1,47 +1,13 @@
-import json
 from dataclasses import dataclass
-from hashlib import sha1
-from pathlib import Path
 
 from plyze.qoi.xarray_helpers import CardinalNameLiteral
 from pydantic_settings import BaseSettings, YamlConfigSettingsSource
-from utils4plans.io import write_json
 
+from nvml.artifact_utils.provenance_mechanics import DigestibleSpec
 from nvml.rrun.registry import Entry
 from nvml.xr_helpers import WindDirectionBinNames
 
-
-def digest_of(recipe: dict) -> str:
-    canonical = json.dumps(recipe, sort_keys=True, separators=(",", ":"))
-    return sha1(canonical.encode()).hexdigest()[:4]
-
-
-def write_spec(out_path: Path, spec):
-    p = out_path.with_suffix(".spec.json")
-    write_json(spec.recipe, p)
-
-
-######################################################################
-##########  Specifications for different parts of the pipeline #######
-######################################################################
-
-
-# maybe this isnt needed anymore?, just reads the MakeConfig
-@dataclass(frozen=True)
-class FlowGraphSpec:
-    eplus_version: str
-    scale: str
-    plan_orientation: CardinalNameLiteral
-    window_height: float
-
-    @property
-    def recipe(self):
-        return {}
-        # TODO: use asdict(), only replace as needed
-
-    @property
-    def digest(self):
-        return digest_of(self.recipe)
+# ------------- Recipes living inline ---------------
 
 
 @dataclass(frozen=True)
@@ -51,69 +17,47 @@ class RegimeFilterSpec:  # the u_crit / Ri pressure-regime sub-pipeline
 
     @property
     def recipe(self):
-        # TODO: use asdict(), only replace as needed
         return {
             "Ri_threshold": self.Ri_threshold,
             "u_crit_quantile": self.u_crit_quantile,
         }
 
 
+# -----------  Digestable specifications --------
+
+
 @dataclass(frozen=True)
-class QoiSpec:
+class FlowGraphSpec(DigestibleSpec):
+    eplus_version: str
+    scale: str
+    plan_orientation: CardinalNameLiteral
+    window_height: float
+    door_height: float
+
+
+@dataclass(frozen=True)
+class QoiSpec(DigestibleSpec):
     flow_graphs: FlowGraphSpec
     epoch: str
     regime_filter: RegimeFilterSpec
 
-    @property
-    def recipe(self):
-        return {
-            "flow_graphs": self.flow_graphs.digest,
-            "epoch": self.epoch,
-            "regime_filter": self.regime_filter.recipe,
-        }
-
-    @property
-    def digest(self):
-        return digest_of(self.recipe)
-
 
 @dataclass(frozen=True)
-class GraphFeatSpec:
+class GraphFeatSpec(DigestibleSpec):
     flow_graphs: FlowGraphSpec
     epoch: str
     kernel: str
     scheme: str
 
-    @property
-    def recipe(self):
-        return {
-            "flow_graphs": self.flow_graphs.digest,
-            "epoch": self.epoch,
-            "kernel": self.kernel,
-            "scheme": self.scheme,
-        }
-
-    @property
-    def digest(self):
-        return digest_of(self.recipe)
-
 
 @dataclass(frozen=True)
-class ExpFeatSpec:
+class ExpFeatSpec(DigestibleSpec):
     flow_graphs: FlowGraphSpec
     epoch: str
 
-    @property
-    def recipe(self):
-        return {"flow_graphs": self.flow_graphs.digest, "epoch": self.epoch}
-
-    @property
-    def digest(self):
-        return digest_of(self.recipe)
-
 
 @dataclass(frozen=True)
-class RegSpec:
+class RegSpec(DigestibleSpec):
     qoi: QoiSpec
     features: GraphFeatSpec | ExpFeatSpec  # TODO: could be both
     feat_type: Entry
@@ -122,23 +66,6 @@ class RegSpec:
     random_state: int
     explicit_feature_max_corr: float | None = None
 
-    @property
-    def recipe(self):
-        return {
-            "qoi": self.qoi.digest,
-            "features": self.features.digest,
-            "qoi_name": self.qoi_name,
-            "feat_type": self.feat_type.name,
-            "wind_drn": self.wind_drn,
-            "random_state": self.random_state,
-            "explicit_feature_max_corr": self.explicit_feature_max_corr,
-        }
-
-    @property
-    def digest(self):
-        return digest_of(self.recipe)
-
-    # having the spec generate the name and this gets passed to DataPaths
     @property
     def file_name_components(self):
         stem = f"{self.qoi_name}_{self.wind_drn}"

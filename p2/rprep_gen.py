@@ -5,7 +5,7 @@ from nvml.constants import QOINames
 from nvml.flearn.interfaces import KernelId
 from nvml.rprep.fgraph.component_corr import assess_and_save_correlated_components
 from nvml.rprep.fgraph.filter_components import filter_pcs
-from p2._active_study import active_study
+from p2._active_study import active_study as acy
 
 rprep_app = App(
     name="rprep",
@@ -18,16 +18,16 @@ def make_corr(
     true_run: bool = False,
     kid: KernelId = KernelId(kernel="wl", scheme="int_ext"),
 ):
-    pca_path = active_study.graph_feat_paths.pca_h5
-    qoi_path = active_study.qoi_paths.dataset
-    case_path = active_study.graph_feat_paths.case_names
+    pca_path = acy.graph_feat_paths.pca_h5
+    qoi_path = acy.qoi_paths.dataset
+    case_path = acy.graph_feat_paths.case_names
 
-    out_path = active_study.graph_feat_paths.correlated_pcas(
+    out_path = acy.graph_feat_paths.correlated_pcas(
         *kid.as_tuple, test=not true_run
     )  # TODO: give its own directory for rprep
     qoi: QOINames = dn.intake
 
-    pr = active_study.provenance
+    pr = acy.provenance
 
     assess_and_save_correlated_components(
         qoi,
@@ -47,6 +47,6 @@ def make_corr(
 def get_corr(kid: KernelId = KernelId(kernel="wl", scheme="int_ext")):
     from ptpython.repl import embed  # noqa
 
-    path = active_study.graph_feat_paths.correlated_pcas(*kid.as_tuple, test=False)
+    path = acy.graph_feat_paths.correlated_pcas(*kid.as_tuple, test=False)
     df = filter_pcs(path)
     embed(globals(), locals(), vi_mode=True)

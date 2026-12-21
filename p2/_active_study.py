@@ -95,6 +95,7 @@ class ActiveStudy(NamedTuple):
             self.scale,
             self.orientation,
             self.graph_cfg.heights.window,
+            self.graph_cfg.heights.door,
         )
 
     @property
