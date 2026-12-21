@@ -19,10 +19,7 @@ trial-all-pca-reg:
     np rrun trial-pca-reg --kid.kernel sm --kid.scheme int_ext
 
 make-best-model-coeffs version drn:
-  eplus_version=v{{version}} orientation={{drn}} np rrun make-best-model-coeffs --wind-drn N
-  eplus_version=v{{version}} orientation={{drn}} np rrun make-best-model-coeffs --wind-drn E
-  eplus_version=v{{version}} orientation={{drn}} np rrun make-best-model-coeffs --wind-drn W
-  eplus_version=v{{version}} orientation={{drn}} np rrun make-best-model-coeffs --wind-drn S
+  eplus_version=v{{version}} orientation={{drn}} np rrun make-best-model-coeffs
 
 make-ev3-cases drn:
   # flow graphs

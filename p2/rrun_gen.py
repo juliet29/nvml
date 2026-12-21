@@ -173,8 +173,8 @@ def make_best_model_coeffs(
     ref_orientation = pr.best_model_reference_orientation
     ref_wind_drn = pr.best_model_reference_wind_drn
 
-    in_ = rr.fexp.best_model_selection
     # in dep_path is based on the N wind drn at the reference orientation s = acy.reg_spec(in_, )
+    in_ = rr.fexp.best_model_selection
     ref_study = acy._replace(orientation=ref_orientation)
     dep_spec = ref_study.reg_spec(in_, qoi, ref_wind_drn)
     dep_path = ref_study.regression_paths.reg_result(*dep_spec.file_name_components)
