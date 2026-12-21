@@ -24,7 +24,7 @@ def feature_filter_reg(
     groups = list(product(*blocks_dict.values()))
 
     logger.info(f"Made {len(groups)} groups: {groups[0:3]}...{groups[-3:-1]}")
-    run_one_or_more_reg(qoi, source.reg_data(), groups, out_path, test)
+    run_one_or_more_reg(qoi, source.reg_data(), groups, out_path, test=test)
 
 
 def top_parsimony_reg(
@@ -41,15 +41,22 @@ def top_parsimony_reg(
     groups = list(powerset(top_features))
 
     logger.info(f"Made {len(groups)} groups from top model: {top_features}")
-    run_one_or_more_reg(qoi, source.reg_data(), groups, out_path, test)
+    run_one_or_more_reg(qoi, source.reg_data(), groups, out_path, test=test)
 
 
 def best_model_reg_with_coeffs(
     qoi: QOINames, source: QOIxFexp, best_model_path: Path, out_path: Path
 ):
+    logger.debug(best_model_path)
     # NOTE: using categorical features for final regressions
     bm = BestModel.load(best_model_path)
     groups = [tuple(bm.features_with_max_degree_capped)]
+    logger.debug(groups)
     run_one_or_more_reg(
-        qoi, source.reg_data(with_categorical=True), groups, out_path, with_coeffs=True
+        qoi,
+        source.reg_data(with_categorical=True),
+        groups,
+        out_path,
+        with_coeffs=True,
+        test=False,
     )

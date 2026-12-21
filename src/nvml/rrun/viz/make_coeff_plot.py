@@ -3,8 +3,8 @@ import polars as pl
 from matplotlib.axes import Axes
 from matplotlib.ticker import ScalarFormatter
 
-from nvml.rrun.results import CoeffData as cd
 from nvml.artifact_utils.labels import pretty_term
+from nvml.rrun.results import CoeffData as cd
 
 
 def plain_log_x(ax):
@@ -17,6 +17,7 @@ def plain_log_x(ax):
 
 def plot_coeffs(df: pl.DataFrame, defn: str, ax: Axes, exponentiate: bool = True):
     assert defn in df[cd.defn].unique().to_list()
+    # TODO: fix -> dropped deatures from cd..
     cdf = df.filter(pl.col(cd.defn) == defn).filter(pl.col(cd.features) != cd.intercept)
     if cdf.is_empty():
         raise ValueError(f"df is empty after filtering..{df}")

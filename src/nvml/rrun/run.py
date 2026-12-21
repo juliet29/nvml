@@ -1,8 +1,8 @@
 from pathlib import Path
 
-import numpy as np  # noqa: F401
 import polars as pl
 from loguru import logger
+from ptpython.repl import embed  # noqa
 from tqdm import tqdm
 from utils4plans.io import make_dir
 
@@ -18,7 +18,10 @@ def run_one_reg(
     group: tuple[str, ...],
     df: pl.DataFrame,
 ):
+
     defn = make_defn(qoi, group)
+    # embed(globals(), locals(), vi_mode=True)
+
     mfx = models[model_name]
     model = mfx(defn, df).fit()
     return model, defn
@@ -58,11 +61,14 @@ def run_one_or_more_reg(
     if with_coeffs:
         dfs = [run_reg_get_coeffs(qoi, model_name, i, df) for i in tqdm(groups)]
         result_df = pl.concat(dfs)
-        pass
     else:
         summaries = [run_reg_get_summary(qoi, model_name, i, df) for i in tqdm(groups)]
         result_df = pl.from_dicts(summaries)
+
+    logger.info(result_df)
+
     make_dir(out_path)
     result_df.write_parquet(out_path)
 
+    # embed(globals(), locals(), vi_mode=True)
     logger.success(f"Saved to {out_path}")

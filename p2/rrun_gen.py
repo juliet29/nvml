@@ -47,17 +47,15 @@ def make_in_out_paths(
     out: Entry,
     qoi,
     wind_drn,
-    in_study: ActiveStudy | None = None,
 ):
-    in_study = in_study if in_study is not None else acy
 
-    def m(study: ActiveStudy, e: Entry):
-        rps = study.regression_paths.reg_result
-        s = study.reg_spec(e, qoi, wind_drn)
+    def m(e: Entry):
+        rps = acy.regression_paths.reg_result
+        s = acy.reg_spec(e, qoi, wind_drn)
         return rps(*s.file_name_components), s
 
-    in_path, _ = m(in_study, in_)
-    out_path, out_spec = m(acy, out)
+    in_path, _ = m(in_)
+    out_path, out_spec = m(out)
     return in_path, out_path, out_spec
 
 
@@ -113,7 +111,7 @@ def trial_pca_reg(
 
 @rrun_app.command()
 def trial_fexp_reg(
-    true_run: bool = True,
+    test: bool = False,
     qoi: QOINames = dn.intake,
     wind_drn: WindDirectionBinNames = acy.provenance.wind_drn,
 ):
@@ -127,13 +125,14 @@ def trial_fexp_reg(
         src,
         out_path,
         tau=acy.provenance.explicit_feature_max_corr,
-        test=not true_run,
+        test=test,
     )
+    # TODO: write spec..
 
 
 @rrun_app.command()
 def trial_fexp_parsimony_reg(
-    true_run: bool = True,
+    test: bool = False,
     qoi: QOINames = dn.intake,
     wind_drn: WindDirectionBinNames = acy.provenance.wind_drn,
 ):
@@ -147,7 +146,7 @@ def trial_fexp_parsimony_reg(
     )
     src = make_src(acy, wind_drn)
 
-    top_parsimony_reg(qoi, src, dep_path, out_path, test=not true_run)
+    top_parsimony_reg(qoi, src, dep_path, out_path, test=test)
     out_spec.write_spec(out_path)
 
 
@@ -169,17 +168,22 @@ def make_best_model_coeffs(
     qoi: QOINames = dn.intake,
     wind_drn: WindDirectionBinNames = "N",
 ):
+    pr = acy.provenance
+    ref_orientation = pr.best_model_reference_orientation
+    ref_wind_drn = pr.best_model_reference_wind_drn
 
-    reference = acy._replace(orientation=acy.provenance.reference_orientation)
-    dep_path, out_path, out_spec = make_in_out_paths(
-        acy,
-        rr.fexp.best_model_selection,
-        rr.fexp.best_model_coeffs,
-        qoi,
-        wind_drn,
-        in_study=reference,
-    )
+    in_ = rr.fexp.best_model_selection
+    out = rr.fexp.best_model_coeffs
+    # in dep_path is based on the N wind drn at the reference orientation s = acy.reg_spec(in_, )
+    ref_study = acy._replace(orientation=ref_orientation)
+    dep_spec = ref_study.reg_spec(in_, qoi, ref_wind_drn)
+    dep_path = ref_study.regression_paths.reg_result(*dep_spec.file_name_components)
+
+    # src has to be based on the wind drn.
     src = make_src(acy, wind_drn)
+    out_spec = acy.reg_spec(out, qoi, wind_drn)
+    out_path = acy.regression_paths.reg_result(*out_spec.file_name_components)
+
     best_model_reg_with_coeffs(qoi, src, dep_path, out_path)
     out_spec.write_spec(out_path)
 

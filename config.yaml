@@ -1,6 +1,6 @@
 # iteration-specific selections
 
-eplus_version: "v2"
+eplus_version: "v3"
 scale: "full"
 orientation: "SOUTH"
 
@@ -15,7 +15,8 @@ provenance:
   percentage_of_variance_explained: 80
   explicit_feature_max_corr: 0.6
   parsimony_criterion: "aic"
-  reference_orientation: "SOUTH"
+  best_model_reference_orientation: "SOUTH"
+  best_model_reference_wind_drn: "N"
 
   Ri_threshold: 0.1
   u_crit_quantile: 0.25

@@ -21,7 +21,6 @@ class ModelFitData:
 class CoeffData:
     defn = "defn"
     qoi = "qoi"
-    features = "features"
     coeff = "coef"
     std = "std_err"
     pval = "p_value"
@@ -60,12 +59,16 @@ def get_coeff_data(
     d = {
         cd.defn: defn,
         cd.qoi: qoi,
-        cd.features: features,
         cd.coeff: res.params.to_numpy(),
         cd.std: res.bse.to_numpy(),
         cd.pval: res.pvalues.to_numpy(),
         cd.ci_lower: ci[0].to_numpy(),
         cd.ci_upper: ci[1].to_numpy(),
-    }.update(get_model_summary_data(qoi, features, res))
+    }
 
-    return pl.DataFrame(d)  # .insert_column(0, pl.lit(defn).alias(cd.defn))
+    sm = get_model_summary_data(qoi, features, defn, res)
+
+    cdf = pl.DataFrame(d)
+    sdf = pl.DataFrame([sm])  # as a single record
+
+    return cdf.join(sdf, on=[cd.defn, cd.qoi])

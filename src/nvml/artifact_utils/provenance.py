@@ -79,7 +79,8 @@ class SettingsProvenance(BaseSettings):
     percentage_of_variance_explained: int
     explicit_feature_max_corr: float
     parsimony_criterion: str
-    reference_orientation: CardinalNameLiteral
+    best_model_reference_orientation: CardinalNameLiteral
+    best_model_reference_wind_drn: WindDirectionBinNames
 
     # room_height: float
     # window_height: float
