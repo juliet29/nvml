@@ -8,8 +8,11 @@ import matplotlib.pyplot as plt
 import polars as pl
 from utils4plots import FigureProducer, ProfileName, save_figure_set
 
+from nvml.cases.case_config import MakeConfig
+from nvml.rprep.col2 import QOIxFexp
 from nvml.rrun.viz.viz_fexp_coeffs import plot_fexp_coeffs
 from nvml.rrun.viz.viz_fexp_indoor import plot_indoor_odds
+from nvml.rrun.viz.viz_fexp_indoor_plans import plot_progression_plans
 from nvml.rrun.viz.viz_fexp_parsimony import plot_top_parsimony
 
 
@@ -17,6 +20,7 @@ class RrunArtifacts(StrEnum):
     parsimony = "parsimony"
     fexp_coeffs = "fexp_coeffs"
     indoor_odds = auto()
+    indoor_plans = auto()
 
 
 @dataclass
@@ -40,6 +44,9 @@ class RrunArtifactSet:
     output_path: Path
     data: RrunData
     profile: ProfileName
+    cfg: MakeConfig
+    wind_drn: str
+    src: QOIxFexp
 
     def parsimony(self):
         with plt.rc_context({"figure.figsize": (15, 8.5)}):
@@ -60,11 +67,16 @@ class RrunArtifactSet:
         f2 = plot_indoor_odds(df, "UPDATED")
         return ([f1, f2], ["old", "updated"])
 
+    def indoor_plans(self):
+        progression_df = self.src.reg_data(with_categorical=True)
+        return plot_progression_plans(self.cfg, progression_df, self.wind_drn)
+
     def generate(self, only: frozenset[RrunArtifacts] = frozenset()):
         artifacts_to_produce: dict[RrunArtifacts, FigureProducer] = {
             RrunArtifacts.parsimony: self.parsimony,
             RrunArtifacts.fexp_coeffs: self.fexp_coeffs,
             RrunArtifacts.indoor_odds: self.indoor_odds,
+            RrunArtifacts.indoor_plans: self.indoor_plans,
         }
         return save_figure_set(
             artifacts_to_produce, self.output_path, self.profile, only

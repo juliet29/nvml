@@ -217,7 +217,14 @@ def make_figs(
     output_path = settings.path_to_figures / FigurePaths.rrun
     data = make_fig_data(acy, wind_drn)
 
-    RrunArtifactSet(output_path, data, profile=settings.figure_profile).generate(only)
+    RrunArtifactSet(
+        output_path,
+        data,
+        profile=settings.figure_profile,
+        cfg=acy.graph_cfg,
+        wind_drn=wind_drn,
+        src=make_src(acy, wind_drn),
+    ).generate(only)
 
 
 # -------------------------------------------------------
@@ -232,8 +239,15 @@ def prev_figs(
     output_path = settings.path_to_temp / "rrun"
 
     data = make_fig_data(acy, wind_drn)
-    fs = RrunArtifactSet(output_path, data, profile=settings.figure_profile)
-    figs = {RrunArtifacts.indoor_odds}
+    fs = RrunArtifactSet(
+        output_path,
+        data,
+        profile=settings.figure_profile,
+        cfg=acy.graph_cfg,
+        wind_drn=wind_drn,
+        src=make_src(acy, wind_drn),
+    )
+    figs = {RrunArtifacts.indoor_plans}
     fs.generate(only=frozenset(figs))
 
 
