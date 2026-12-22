@@ -1,6 +1,7 @@
 from typing import Callable, Literal, NamedTuple
 
 from nvml.rrun.best_model import save_best_model
+from nvml.rrun.fexp.indoor_reg import indoor_reg_with_coeffs
 from nvml.rrun.fexp.reg import (
     best_model_reg_with_coeffs,
     feature_filter_reg,
@@ -33,6 +34,7 @@ class Fexp:
     best_model_coeffs = Entry(
         "best_model_coeffs", best_model_reg_with_coeffs, "parquet"
     )
+    indoor_coeffs = Entry("indoor_coeffs", indoor_reg_with_coeffs, "parquet")
 
 
 class RegressionRegisty:

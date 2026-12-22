@@ -8,7 +8,7 @@ from utils4plans.io import make_dir
 
 from nvml.constants import QOINames
 from nvml.rrun.model_types import ModelNames, models
-from nvml.rrun.results import get_coeff_data, get_model_summary_data
+from nvml.rrun.results import EXTRACTORS
 from nvml.rrun.utils import make_defn
 
 
@@ -34,7 +34,7 @@ def run_reg_get_summary(
     df: pl.DataFrame,
 ):
     model, defn = run_one_reg(qoi, model_name, group, df)
-    return get_model_summary_data(qoi, group, defn, model)
+    return EXTRACTORS[model_name](qoi, group, defn, model).summary()
 
 
 def run_reg_get_coeffs(
@@ -44,7 +44,7 @@ def run_reg_get_coeffs(
     df: pl.DataFrame,
 ):
     model, defn = run_one_reg(qoi, model_name, group, df)
-    return get_coeff_data(qoi, group, defn, model)
+    return EXTRACTORS[model_name](qoi, group, defn, model).table()
 
 
 def run_one_or_more_reg(

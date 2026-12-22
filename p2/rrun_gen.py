@@ -8,6 +8,7 @@ from nvml.fexp.interfaces import FexpSource
 from nvml.flearn.interfaces import KernelId
 from nvml.rprep.col2 import FgraphSource, QOIxFexp, QOIxFgraph
 from nvml.rrun.best_model import save_best_model
+from nvml.rrun.fexp.indoor_reg import indoor_reg_with_coeffs
 from nvml.rrun.fexp.reg import (
     best_model_reg_with_coeffs_all_drns,
     feature_filter_reg,
@@ -15,7 +16,7 @@ from nvml.rrun.fexp.reg import (
 )
 from nvml.rrun.registry import Entry
 from nvml.rrun.registry import RegressionRegisty as rr
-from nvml.rrun.viz.all_figs import RrunArtifacts, RrunArtifactSet
+from nvml.rrun.viz.all_figs import DataItem, RrunArtifacts, RrunArtifactSet, RrunData
 from nvml.rrun.viz.viz_fexp_parsimony import plot_top_parsimony
 from nvml.xr_helpers import WindDirectionBinNames
 from p2._active_study import ActiveStudy
@@ -67,22 +68,19 @@ def make_src(
     )
 
 
-def make_fig_paths(acy: ActiveStudy, wind_drn):
-    rps = acy.regression_paths.reg_result
-    eh = rr.fexp
-    regs = [eh.parsimony, eh.best_model_coeffs]
-    drns = [wind_drn, "ALL"]
-    qoi = dn.intake  # TODO: should probably be a dependency...
-    paths = [
-        rps(*acy.reg_spec(s, qoi, d).file_name_components) for s, d in zip(regs, drns)
-    ]
-    eacy = acy._replace(orientation="EAST")
-    ep = eacy.regression_paths.reg_result(
-        *eacy.reg_spec(eh.best_model_coeffs, qoi, "ALL").file_name_components
-    )
-    paths.append(ep)
+def make_fig_data(acy: ActiveStudy, wind_drn) -> RrunData:
+    def item(entry: Entry, qoi: str, wind_drn: str, orientation=None):
+        ac = acy._replace(orientation=orientation) if orientation else acy
+        spec = ac.reg_spec(entry, qoi, wind_drn)
+        return DataItem(ac.regression_paths.reg_result(*spec.file_name_components))
 
-    return paths
+    eh = rr.fexp
+    return RrunData(
+        fexp_powerset=item(eh.parsimony, dn.intake, wind_drn),
+        fexp_coeffs_S=item(eh.best_model_coeffs, dn.intake, "ALL"),
+        fexp_coeffs_E=item(eh.best_model_coeffs, dn.intake, "ALL", "EAST"),
+        indoor_coeffs=item(eh.indoor_coeffs, dn.indoor_quality, wind_drn),
+    )
 
 
 # -------------------------------------------------------
@@ -199,15 +197,27 @@ def make_best_model_coeffs(
 
 
 @rrun_app.command()
+def make_indoor_reg_coeffs(wind_drn: WindDirectionBinNames = acy.provenance.wind_drn):
+    src = make_src(acy, wind_drn)
+
+    out = rr.fexp.indoor_coeffs
+    out_spec = acy.reg_spec(out, dn.indoor_quality, wind_drn)
+    out_path = acy.regression_paths.reg_result(*out_spec.file_name_components)
+
+    indoor_reg_with_coeffs(src, out_path, acy.provenance.indoor_intake_threshold)
+    out_spec.write_spec(out_path)
+
+
+@rrun_app.command()
 def make_figs(
     wind_drn: WindDirectionBinNames = "N",
     only: frozenset[RrunArtifacts] = frozenset(),
 ):
 
     output_path = settings.path_to_figures / FigurePaths.rrun
-    paths = make_fig_paths(acy, wind_drn)
+    data = make_fig_data(acy, wind_drn)
 
-    RrunArtifactSet(output_path, *paths, profile=settings.figure_profile).generate(only)
+    RrunArtifactSet(output_path, data, profile=settings.figure_profile).generate(only)
 
 
 # -------------------------------------------------------
@@ -221,9 +231,9 @@ def prev_figs(
 ):
     output_path = settings.path_to_temp / "rrun"
 
-    paths = make_fig_paths(acy, wind_drn)
-    fs = RrunArtifactSet(output_path, *paths, profile=settings.figure_profile)
-    figs = {RrunArtifacts.fexp_coeffs}
+    data = make_fig_data(acy, wind_drn)
+    fs = RrunArtifactSet(output_path, data, profile=settings.figure_profile)
+    figs = {RrunArtifacts.indoor_odds}
     fs.generate(only=frozenset(figs))
 
 

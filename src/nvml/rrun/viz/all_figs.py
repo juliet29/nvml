@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import StrEnum, auto
 from functools import cached_property
 from pathlib import Path
 from typing import NamedTuple
@@ -8,64 +8,63 @@ import matplotlib.pyplot as plt
 import polars as pl
 from utils4plots import FigureProducer, ProfileName, save_figure_set
 
-from nvml import das
 from nvml.rrun.viz.viz_fexp_coeffs import plot_fexp_coeffs
+from nvml.rrun.viz.viz_fexp_indoor import plot_indoor_odds
 from nvml.rrun.viz.viz_fexp_parsimony import plot_top_parsimony
 
 
 class RrunArtifacts(StrEnum):
     parsimony = "parsimony"
-    # fexp_coeffs_N = "fexp_coeffs_N"  # for now, just north / will add another axis for all, and east later..
-    fexp_coeffs = "fexp_coeffs"  # for now, just north / will add another axis for all, and east later..
+    fexp_coeffs = "fexp_coeffs"
+    indoor_odds = auto()
 
 
-class Data(NamedTuple):
-    fexp_powerset: pl.DataFrame
-    fexp_coeffs_S: pl.DataFrame
-    fexp_coeffs_E: pl.DataFrame
-    # best_model: BestModel
+@dataclass
+class DataItem:
+    path: Path
+
+    @cached_property
+    def df(self) -> pl.DataFrame:
+        return pl.read_parquet(self.path)
+
+
+class RrunData(NamedTuple):
+    fexp_powerset: DataItem
+    fexp_coeffs_S: DataItem
+    fexp_coeffs_E: DataItem
+    indoor_coeffs: DataItem
 
 
 @dataclass
 class RrunArtifactSet:
     output_path: Path
-    fexp_parsimony_path: Path
-    fexp_coeff_path_S: Path
-    fexp_coeff_path_E: Path
-    # fexp_best_model_path: Path
-    # wind_drn: WindDirectionBinNames = das.wind_drn)
-    profile: ProfileName = das.profile
-
-    @cached_property
-    def data(self):
-        return Data(
-            fexp_powerset=pl.read_parquet(self.fexp_parsimony_path),
-            fexp_coeffs_S=pl.read_parquet(self.fexp_coeff_path_S),
-            fexp_coeffs_E=pl.read_parquet(self.fexp_coeff_path_E),
-            # best_model=BestModel.load(self.fexp_best_model_path),
-        )
+    data: RrunData
+    profile: ProfileName
 
     def parsimony(self):
         with plt.rc_context({"figure.figsize": (15, 8.5)}):
-            return plot_top_parsimony(self.data.fexp_powerset)
+            return plot_top_parsimony(self.data.fexp_powerset.df)
 
-    # def fexp_coeffs(self):
-    #     with plt.rc_context({"figure.figsize": (8.5, 12)}):
-    #         return plot_fexp_coeffs(self.data.fexp_coeffs_E, wind_drn="N")
-    #
     def fexp_coeffs(self):
+        d = self.data
         labels = ["N_SOUTH_orr", "ALL_SOUTH_orr", "ALL_EAST_orr"]
-        # names = [f"{RrunArtifacts.fexp_coeffs}_{i}" for i in labels]
         with plt.rc_context({"figure.figsize": (8.5, 12)}):
-            f1 = plot_fexp_coeffs(self.data.fexp_coeffs_S, wind_drn="N")
-            f2 = plot_fexp_coeffs(self.data.fexp_coeffs_S, wind_drn="ALL")
-            f3 = plot_fexp_coeffs(self.data.fexp_coeffs_E, wind_drn="ALL")
+            f1 = plot_fexp_coeffs(d.fexp_coeffs_S.df, wind_drn="N")
+            f2 = plot_fexp_coeffs(d.fexp_coeffs_S.df, wind_drn="ALL")
+            f3 = plot_fexp_coeffs(d.fexp_coeffs_E.df, wind_drn="ALL")
         return ([f1, f2, f3], labels)
+
+    def indoor_odds(self):
+        df = self.data.indoor_coeffs.df
+        f1 = plot_indoor_odds(df, "OLD")
+        f2 = plot_indoor_odds(df, "UPDATED")
+        return ([f1, f2], ["old", "updated"])
 
     def generate(self, only: frozenset[RrunArtifacts] = frozenset()):
         artifacts_to_produce: dict[RrunArtifacts, FigureProducer] = {
             RrunArtifacts.parsimony: self.parsimony,
             RrunArtifacts.fexp_coeffs: self.fexp_coeffs,
+            RrunArtifacts.indoor_odds: self.indoor_odds,
         }
         return save_figure_set(
             artifacts_to_produce, self.output_path, self.profile, only

@@ -5,36 +5,51 @@ import seaborn as sns
 
 from nvml import dn
 from nvml.artifact_utils.labels import pretty_term
-from nvml.rrun.fexp.indoor_reg import QUALITY_CLASS_LABELS
+from nvml.rrun.fexp.indoor_reg import QUALITY_CLASS_LABEL_BY_ID, MnModelKey
+from nvml.rrun.results import CoeffData as cd
+from nvml.rrun.results import ModelFitData as mfd
+
+LABEL_ORDER = list(QUALITY_CLASS_LABEL_BY_ID.values())
 
 
 def stars(p: float) -> str:
     return "***" if p < 0.01 else "**" if p < 0.05 else "*" if p < 0.1 else ""
 
 
-def quality_coef_frames(coeff_df: pl.DataFrame, mn_model_key: str):
-    df = coeff_df.filter(
-        pl.col(dn.label) == mn_model_key
-    )  # THIS IS THE SOURCE OF TRUTH FOR ALL ELSE
+def quality_coef_frames(coeff_df: pl.DataFrame, mn_model_key: MnModelKey):
+    df = coeff_df.filter(pl.col(dn.label) == mn_model_key).filter(
+        pl.col(cd.term) != cd.intercept
+    )
 
-    log_odds = result.params.drop(index="Intercept").copy()
-    pvals = result.pvalues.drop(index="Intercept").copy()
-    log_odds.columns = QUALITY_CLASS_LABELS
-    pvals.columns = QUALITY_CLASS_LABELS
+    def wide(value_col: str):
+        p = (
+            df.pivot(on=cd.mn_class, index=cd.term, values=value_col)
+            .to_pandas()
+            .set_index(cd.term)
+            .rename(columns=QUALITY_CLASS_LABEL_BY_ID)
+        )
+        p = p[[label for label in LABEL_ORDER if label in p.columns]]
+        p.index = [pretty_term(t) for t in p.index]
+        return p
 
-    pretty_rows = [pretty_term(f) for f in log_odds.index]
-    log_odds.index = pretty_rows
-    pvals.index = pretty_rows
-
+    log_odds = wide(cd.coeff)
+    pvals = wide(cd.pval)
     odds = np.exp(log_odds)
-    odds_text = odds.apply(lambda col: col.map(lambda v: f"{v:.2f}"))
-    star_text = pvals.apply(lambda col: col.map(stars))
-    annot = odds_text + star_text
+    annot = odds.map(lambda v: f"{v:.2f}") + pvals.map(stars)
     return log_odds, odds, annot
 
 
-def odds_plot(df: pl.DataFrame, mn_model_key: str):
+def plot_indoor_odds(df: pl.DataFrame, mn_model_key: MnModelKey):
     log_odds, _, annot = quality_coef_frames(df, mn_model_key)
+
+    model_df = df.filter(pl.col(dn.label) == mn_model_key)
+    pseudo_r2 = model_df[mfd.pseudo_r2].unique().first()
+    aic = model_df[mfd.aic].unique().first()
+    bic = model_df[mfd.bic].unique().first()
+    fit_label = (
+        rf"$R^2_{{\mathrm{{McF}}}}$ = {pseudo_r2:.2f}    "
+        rf"AIC = {aic:.0f}    BIC = {bic:.0f}"
+    )
 
     vmax = float(np.abs(log_odds.to_numpy()).max())
     fig, ax = plt.subplots(
@@ -60,4 +75,13 @@ def odds_plot(df: pl.DataFrame, mn_model_key: str):
     cbar.set_ticklabels([f"{np.exp(t):g}" for t in ticks])
     ax.set_xticklabels(ax.get_xticklabels(), rotation=20, ha="right", fontsize=9)
     ax.set_yticklabels(ax.get_yticklabels(), rotation=0, fontsize=8)
+    ax.text(
+        0.0,
+        1.02,
+        fit_label,
+        transform=ax.transAxes,
+        ha="left",
+        va="bottom",
+        fontsize=10,
+    )
     return fig

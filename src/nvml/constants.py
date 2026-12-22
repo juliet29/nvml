@@ -32,6 +32,7 @@ class DataNames:
     intake: QOINames = "intake"
     izr: QOINames = "interzonal_ratio"
     ui: QOINames = "uniformity_index"
+    indoor_quality = "indoor_quality"
     # dist = "dist"
     # cv = "coeff_variation"
 

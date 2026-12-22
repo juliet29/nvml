@@ -65,6 +65,7 @@ class RegSpec(DigestibleSpec):
     wind_drn: str
     random_state: int
     explicit_feature_max_corr: float | None = None
+    indoor_intake_threshold: float | None = None
 
     @property
     def file_name_components(self):
@@ -81,6 +82,7 @@ class SettingsProvenance(BaseSettings):
     parsimony_criterion: str
     best_model_reference_orientation: CardinalNameLiteral
     best_model_reference_wind_drn: WindDirectionBinNames
+    indoor_intake_threshold: float
 
     # room_height: float
     # window_height: float

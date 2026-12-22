@@ -17,6 +17,7 @@ provenance:
   parsimony_criterion: "aic"
   best_model_reference_orientation: "SOUTH"
   best_model_reference_wind_drn: "N"
+  indoor_intake_threshold: 0.1
 
   Ri_threshold: 0.1
   u_crit_quantile: 0.25

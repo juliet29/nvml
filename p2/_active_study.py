@@ -14,6 +14,7 @@ from nvml.artifact_utils.provenance import (
 from nvml.fexp.interfaces import ExplicitFeatureDataPaths
 from nvml.flearn.interfaces import KernelId
 from nvml.rrun.registry import Entry
+from nvml.rrun.registry import RegressionRegisty as rr
 from p2._settings import Settings, settings
 from p2.paths.case_config.cstore import config_for, make_base
 from p2.paths.data_paths import DataPaths
@@ -135,6 +136,7 @@ class ActiveStudy(NamedTuple):
         kid: KernelId | None = None,
     ) -> RegSpec:
         is_pca = kid is not None
+        is_indoor = feat_type == rr.fexp.indoor_coeffs
         features = self.graph_feat_spec(kid) if is_pca else self.exp_feat_spec
         return RegSpec(
             qoi=self.qoi_spec,
@@ -144,7 +146,12 @@ class ActiveStudy(NamedTuple):
             wind_drn=wind_drn,
             random_state=self.provenance.random_state,
             explicit_feature_max_corr=(
-                None if is_pca else self.provenance.explicit_feature_max_corr
+                None
+                if is_pca or is_indoor
+                else self.provenance.explicit_feature_max_corr
+            ),
+            indoor_intake_threshold=(
+                self.provenance.indoor_intake_threshold if is_indoor else None
             ),
         )
 

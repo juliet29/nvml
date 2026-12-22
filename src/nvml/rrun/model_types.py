@@ -1,4 +1,4 @@
-from typing import Any, Callable, Literal
+from typing import Callable, Literal
 
 import numpy as np  # noqa: F401
 import polars as pl
@@ -35,7 +35,7 @@ def multinomial_model(model_def: str, df: pl.DataFrame):
 
 ModelNames = Literal["gamma", "gaussian", "binomial", "multinomial"]
 
-models: dict[ModelNames, Callable[[str, pl.DataFrame], Any]] = {
+models: dict[ModelNames, Callable[[str, pl.DataFrame], sm.GLM | sm.MNLogit]] = {
     "gamma": gamma_model,
     "gaussian": gaussian_model,
     "multinomial": multinomial_model,
