@@ -3,7 +3,6 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 from loguru import logger
-from nvml.rprep.fgraph.component_corr import CorrNames as cn
 from ptpython.repl import embed  # noqa
 from scipy.stats import bootstrap
 from tqdm import tqdm

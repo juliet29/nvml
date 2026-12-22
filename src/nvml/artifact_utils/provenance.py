@@ -57,9 +57,15 @@ class ExpFeatSpec(DigestibleSpec):
 
 
 @dataclass(frozen=True)
+class CombinedFeatSpec(DigestibleSpec):
+    graph: GraphFeatSpec
+    exp: ExpFeatSpec
+
+
+@dataclass(frozen=True)
 class RegSpec(DigestibleSpec):
     qoi: QoiSpec
-    features: GraphFeatSpec | ExpFeatSpec  # TODO: could be both
+    features: GraphFeatSpec | ExpFeatSpec | CombinedFeatSpec
     feat_type: Entry
     qoi_name: str
     wind_drn: str
@@ -69,7 +75,10 @@ class RegSpec(DigestibleSpec):
 
     @property
     def file_name_components(self):
-        if isinstance(self.features, ExpFeatSpec):
+        if isinstance(self.features, CombinedFeatSpec):
+            graph = self.features.graph
+            stem = f"{self.qoi_name}_{graph.kernel}_{graph.scheme}_{self.wind_drn}"
+        elif isinstance(self.features, ExpFeatSpec):
             stem = f"{self.qoi_name}_{self.wind_drn}"
         elif isinstance(self.features, GraphFeatSpec):
             stem = f"{self.qoi_name}_{self.features.kernel}_{self.features.scheme}"
