@@ -3,7 +3,6 @@ from ptpython.repl import embed  # noqa
 
 from nvml.fexp.corr import find_uncorr_blocks
 from nvml.fexp.data.make_fexp_data import ExplicitFeaturesDatasetMaker
-from nvml.fexp.interfaces import FexpSource
 from nvml.fexp.viz.all_figs import FexpArtifacts, FexpArtifactSet
 from nvml.xr_helpers import WindDirectionBinNames
 from p2._settings import settings
@@ -51,7 +50,7 @@ def make_figs(
 def data_play(
     wind_drn: WindDirectionBinNames = "N",  # TODO: fix with das
 ):
-    df = FexpSource(acy.utils.make_fexp_paths(), wind_drn).frame()
+    df = acy.utils.fexp(wind_drn).frame()
     embed(globals(), locals(), vi_mode=True)
 
 
@@ -61,7 +60,7 @@ def prev_uncorr_blocks(
 ):
 
     res = find_uncorr_blocks(
-        FexpSource(acy.utils.make_fexp_paths(), wind_drn).frame(),
+        acy.utils.fexp(wind_drn).frame(),
         tau=acy.provenance.explicit_feature_max_corr,
         show=True,
     )
