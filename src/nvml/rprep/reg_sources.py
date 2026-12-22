@@ -8,7 +8,7 @@ from nvml.fexp.interfaces import (
     ExplicitFeatureDataPaths,
     FexpSource,
 )
-from nvml.flearn.interfaces import KernelId, PCAData
+from nvml.flearn.interfaces import FgraphSource
 from nvml.qoi.make_flow_data import QOIData
 from nvml.xr_helpers import WindDirectionBinNames
 
@@ -38,15 +38,6 @@ class RegData(NamedTuple):
         return table
 
 
-class FgraphSource(NamedTuple):
-    pca_path: Path
-    cases_path: Path
-    kernel_id: KernelId
-
-    def frame(self) -> pl.DataFrame:
-        return PCAData.load(self.pca_path, self.kernel_id).as_dataframe(self.cases_path)
-
-
 class QOIxFgraph(NamedTuple):
     fgraph: FgraphSource
     qoi_path: Path
@@ -68,9 +59,21 @@ class QOIxFexp(NamedTuple):
 
 class FexpxFgraph(NamedTuple):
     fgraph: FgraphSource
-    fexp_paths: ExplicitFeatureDataPaths
+    fexp_paths: ExplicitFeatureDataPaths  # TODO: why isnt this wrapped up in Fexp?
     wind_drn: WindDirectionBinNames
 
     def reg_data(self) -> pl.DataFrame:
         edf = FexpSource(self.fexp_paths, self.wind_drn).frame()
         return RegData(pcas=self.fgraph.frame(), fexp=edf).joined_on_case()
+
+
+class QOIxFeatures(NamedTuple):
+    qoi_path: Path
+    fgraph: FgraphSource
+    fexp: FexpSource
+
+    def reg_data(self, with_categorical: bool = False) -> pl.DataFrame:
+        qdf = QOIData.load(self.qoi_path, self.fexp.wind_drn).as_dataframe()
+        return RegData(
+            qoi=qdf, pcas=self.fgraph.frame(), fexp=self.fexp.frame(with_categorical)
+        ).joined_on_case()

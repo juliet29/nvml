@@ -9,7 +9,7 @@ import polars as pl
 from utils4plots import FigureProducer, ProfileName, save_figure_set
 
 from nvml.cases.case_config import MakeConfig
-from nvml.rprep.col2 import QOIxFexp
+from nvml.rprep.reg_sources import QOIxFexp
 from nvml.rrun.viz.viz_fexp_coeffs import plot_fexp_coeffs
 from nvml.rrun.viz.viz_fexp_indoor import plot_indoor_odds
 from nvml.rrun.viz.viz_fexp_indoor_plans import plot_progression_plans

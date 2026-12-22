@@ -43,7 +43,8 @@ def get_best_components(path: Path):
     return res
 
 
-def score_and_sort(path: Path):
+def score_and_sort(path: Path):  # filtering reg path
+    # read in pca regression results
     n_lists = (
         pl.read_parquet(path).group_by(mfd.n_features).len().rename({"len": N_LISTS})
     )
@@ -65,4 +66,7 @@ def score_and_sort(path: Path):
         )
         .sort(WEIGHTED_FREQ, descending=True)
     )
-    return scores
+    return scores  # TODO: test how this is shown..
+
+
+# scoring based on frequency of appearance among top performing regressions..

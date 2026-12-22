@@ -14,6 +14,7 @@ markers = ({"int_ext": "o", "normal_area_ratio": "X"},)
 
 
 def plot_best_sets(d: dict[KernelId, Path]):
+    # doesnt lean on score and sort..
     def make_one(kernel_id, path):
         df = (
             pl.read_parquet(path)

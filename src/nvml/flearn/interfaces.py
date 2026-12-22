@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import ClassVar, Generic, Iterable, Literal, Self, TypeVar
+from typing import ClassVar, Generic, Iterable, Literal, NamedTuple, Self, TypeVar
 
 import h5py
 import numpy as np
@@ -115,3 +115,12 @@ def save_group_datasets(out_path: Path, items: Iterable[H5GroupData]):
     with h5py.File(out_path, "w") as f:
         for data in items:
             data.save(f)
+
+
+class FgraphSource(NamedTuple):
+    pca_path: Path
+    cases_path: Path
+    kernel_id: KernelId
+
+    def frame(self) -> pl.DataFrame:
+        return PCAData.load(self.pca_path, self.kernel_id).as_dataframe(self.cases_path)

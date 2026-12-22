@@ -5,7 +5,7 @@ import polars.selectors as cs
 from ptpython.repl import embed  # noqa
 
 from nvml import dfc, dn
-from nvml.rprep.col2 import FexpxFgraph
+from nvml.rprep.reg_sources import FexpxFgraph
 from nvml.rrun.pca.find_best import score_and_sort
 
 

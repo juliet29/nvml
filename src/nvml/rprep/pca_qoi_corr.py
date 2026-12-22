@@ -3,6 +3,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 from loguru import logger
+from nvml.rprep.fgraph.component_corr import CorrNames as cn
 from ptpython.repl import embed  # noqa
 from scipy.stats import bootstrap
 from tqdm import tqdm
@@ -12,7 +13,7 @@ from nvml import dn
 from nvml.constants import QOINames
 from nvml.flearn.interfaces import KernelId, PCAData
 from nvml.qoi.make_flow_data import QOIData
-from nvml.rprep.col2 import RegData
+from nvml.rprep.reg_sources import RegData
 from nvml.xr_helpers import WindDirectionBinNames
 
 
@@ -91,4 +92,22 @@ def assess_and_save_correlated_components(
 
     logger.success(f"Saved to {out_path}")
 
+    return df
+
+
+# TODO: join together
+def filter_pcs(path: Path):
+    df = (
+        (
+            # remove components that are not significant -> CIs cross zero boundary
+            pl.read_parquet(path)
+            .with_columns(
+                (pl.col(cn.low).sign() == pl.col(cn.high).sign()).alias(cn.sign)
+            )
+            .filter(pl.col(cn.sign))
+        )
+        .sort(by=pl.col(cn.pt_est).abs(), descending=True)
+        ## get component as int -> TODO: re-run and fix this
+        .with_columns(pl.col(dn.components).str.extract(r"(\d+)$").cast(pl.Int64))
+    )
     return df

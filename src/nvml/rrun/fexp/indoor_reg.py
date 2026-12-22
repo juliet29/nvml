@@ -7,7 +7,7 @@ from utils4plans.io import make_dir
 
 from nvml import dn
 from nvml.df_names import dfc
-from nvml.rprep.col2 import QOIxFexp
+from nvml.rprep.reg_sources import QOIxFexp
 from nvml.rrun.run import run_one_or_more_reg
 
 OLD_MODEL = [

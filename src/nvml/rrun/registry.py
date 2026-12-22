@@ -7,6 +7,7 @@ from nvml.rrun.fexp.reg import (
     feature_filter_reg,
     top_parsimony_reg,
 )
+from nvml.rrun.pca.reg import pca_best_fexp_reg, pca_filtering_reg
 
 PossibleFileTypes = Literal["parquet", "json"]
 
@@ -22,6 +23,8 @@ class Entry(NamedTuple):
 
 
 class PCA:
+    filtering = Entry("filtering", pca_filtering_reg, "parquet")
+    fexp_pca = Entry("fxp_pca", pca_best_fexp_reg, "parquet")
     pass
     # note: these are direction dependent!
 
@@ -39,4 +42,5 @@ class Fexp:
 
 class RegressionRegisty:
     fexp = Fexp
+    pca = PCA
     pass

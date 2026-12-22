@@ -12,7 +12,7 @@ from nvml import dn
 from nvml.constants import QOINames
 from nvml.fexp.corr import find_uncorr_blocks
 from nvml.fexp.interfaces import ExplicitFeatureDataPaths, FexpSource
-from nvml.rprep.col2 import QOIxFexp
+from nvml.rprep.reg_sources import QOIxFexp
 from nvml.rrun.best_model import BestModel
 from nvml.rrun.results import ModelFitData
 from nvml.rrun.run import run_one_or_more_reg

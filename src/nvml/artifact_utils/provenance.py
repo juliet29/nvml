@@ -69,7 +69,12 @@ class RegSpec(DigestibleSpec):
 
     @property
     def file_name_components(self):
-        stem = f"{self.qoi_name}_{self.wind_drn}"
+        if isinstance(self.features, ExpFeatSpec):
+            stem = f"{self.qoi_name}_{self.wind_drn}"
+        elif isinstance(self.features, GraphFeatSpec):
+            stem = f"{self.qoi_name}_{self.features.kernel}_{self.features.scheme}"
+        else:
+            raise NotImplementedError
         return (self.feat_type.name, f"{stem}_{self.digest}.{self.feat_type.stem}")
 
 
