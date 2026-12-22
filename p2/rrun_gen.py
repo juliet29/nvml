@@ -59,25 +59,36 @@ def do_pca_filter_reg(
     logger.info(f"Starting PCA regressions for {kid.get_name()}")
     src = acy.utils.qoi_x_fgraph(kid, wind_drn)
     corr_path = acy.graph_feat_paths.correlated_pcas(*kid.as_tuple, test=False)
-    out_path, _ = acy.utils.reg_path(rr.pca.filtering, qoi, wind_drn, kid)
+    out_path, out_spec = acy.utils.reg_path(rr.pca.filtering, qoi, wind_drn, kid)
 
     pca_filtering_reg(src, qoi, corr_path, out_path, test=test)
+    out_spec.write_spec(out_path)
 
 
 @rrun_app.command()
 def do_pca_fexp_reg(
-    test: bool = False,
+    test: bool = True,
     qoi: QOINames = dn.intake,
     kid: KernelId = KernelId(kernel="sm", scheme="normal_area_ratio"),
     wind_drn: WindDirectionBinNames = acy.provenance.wind_drn,
 ):
+    # NOTE: expensive -> ~ 3k+ regressions
 
     src = acy.utils.qoi_x_both(kid, wind_drn)
     filtering_reg_path, _ = acy.utils.reg_path(rr.pca.filtering, qoi, wind_drn, kid)
     bm_path = acy.utils.best_model_ref_path(qoi)
     out_path, out_spec = acy.utils.reg_path(rr.pca.fexp_pca, qoi, wind_drn, kid)
 
-    pca_best_fexp_reg(src, qoi, filtering_reg_path, bm_path, out_path)
+    pr = acy.provenance
+    params = {
+        "tau": pr.explicit_feature_max_corr,
+        "min_len": pr.pca_fexp_min_support,
+        "max_len": pr.pca_fexp_max_support,
+    }
+
+    pca_best_fexp_reg(
+        src, qoi, filtering_reg_path, bm_path, out_path, **params, test=test
+    )
     if not test:
         out_spec.write_spec(out_path)
 

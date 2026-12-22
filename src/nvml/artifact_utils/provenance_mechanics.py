@@ -68,7 +68,11 @@ def serialize_value(val: Any) -> Any:
 class DigestibleSpec:
     @property
     def recipe(self) -> dict[str, Any]:
-        return {f.name: serialize_value(getattr(self, f.name)) for f in fields(self)}
+        return {
+            f.name: serialize_value(value)
+            for f in fields(self)
+            if (value := getattr(self, f.name)) is not None
+        }
 
     @property
     def digest(self) -> str:

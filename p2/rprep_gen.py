@@ -3,8 +3,8 @@ from cyclopts import App
 from nvml import dn
 from nvml.constants import QOINames
 from nvml.flearn.interfaces import KernelId
-from nvml.rprep.fgraph.component_corr import assess_and_save_correlated_components
-from nvml.rprep.fgraph.filter_components import filter_pcs
+from nvml.rprep.pca_qoi_corr import assess_and_save_correlated_components
+from nvml.rrun.pca.reg import filter_pcs
 from p2._active_study import active_study as acy
 
 rprep_app = App(
@@ -16,16 +16,14 @@ rprep_app = App(
 @rprep_app.command()
 def make_corr(
     test: bool = True,
+    qoi: QOINames = dn.intake,
     kid: KernelId = KernelId(kernel="wl", scheme="int_ext"),
 ):
     pca_path = acy.graph_feat_paths.pca_h5
     qoi_path = acy.qoi_paths.dataset
     case_path = acy.graph_feat_paths.case_names
 
-    out_path = acy.graph_feat_paths.correlated_pcas(
-        *kid.as_tuple, test=test
-    )  # TODO: give its own directory for rprep
-    qoi: QOINames = dn.intake
+    out_path = acy.graph_feat_paths.correlated_pcas(*kid.as_tuple, test=test)
 
     pr = acy.provenance
 

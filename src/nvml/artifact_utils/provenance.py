@@ -93,6 +93,8 @@ class SettingsProvenance(BaseSettings):
     n_clusters: list[int]
     percentage_of_variance_explained: int
     explicit_feature_max_corr: float
+    pca_fexp_min_support: int
+    pca_fexp_max_support: int
     parsimony_criterion: str
     best_model_reference_orientation: CardinalNameLiteral
     best_model_reference_wind_drn: WindDirectionBinNames

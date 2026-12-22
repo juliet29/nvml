@@ -14,6 +14,8 @@ provenance:
   n_clusters: [2, 3, 4, 5]
   percentage_of_variance_explained: 80
   explicit_feature_max_corr: 0.6
+  pca_fexp_min_support: 2
+  pca_fexp_max_support: 6
   parsimony_criterion: "aic"
   best_model_reference_orientation: "SOUTH"
   best_model_reference_wind_drn: "N"

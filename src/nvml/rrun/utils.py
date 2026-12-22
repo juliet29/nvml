@@ -6,13 +6,14 @@ from nvml import dfc
 # eventually this goes into public or a cli..
 
 
-def powerset(iterable):
+def powerset(iterable, begin: int = 1, end: int | None = None):
     "powerset([1,2,3]) -> () (1,) (2,) (3,) (1,2) (1,3) (2,3) (1,2,3)"
     # if len(iterable) > 6:
     #     raise ValueError(f"{len(iterable)} > 6: going to produce more than 64 groups!")
-
     s = list(iterable)
-    return chain.from_iterable(combinations(s, r) for r in range(1, len(s) + 1))
+    end = len(s) if end is None else end
+
+    return chain.from_iterable(combinations(s, r) for r in range(begin, end + 1))
 
 
 def combine_features(features: Iterable[str]):
