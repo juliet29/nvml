@@ -48,7 +48,7 @@ def run_reg_get_coeffs(
 
 
 def run_one_or_more_reg(
-    qoi: QOINames,
+    qoi: QOINames,  # TODO: instead => checl that the qoi is in the df
     df: pl.DataFrame,
     _groups: list[tuple[str, ...]],
     out_path: Path,
