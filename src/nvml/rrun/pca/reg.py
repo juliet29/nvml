@@ -82,7 +82,7 @@ def pca_best_fexp_reg(
     top_pc_df = score_and_sort(filtering_reg_path)
 
     top_pcs = top_pc_df[dn.components].to_list()
-    all_features = top_pcs + bm.features
+    all_features = top_pcs + bm.features  # swap num rooms wih area?
 
     scaler = StandardScaler().set_output(transform="polars")
     sdf = scaler.fit_transform(reg_data.select(all_features))

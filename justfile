@@ -18,6 +18,17 @@ trial-all-pca-reg:
     np rrun trial-pca-reg --kid.kernel wl --kid.scheme int_ext
     np rrun trial-pca-reg --kid.kernel sm --kid.scheme int_ext
 
+# matched-len 2x2 (max_len from config): filtering then combined pca+fexp for every kernel x scheme
+make-pca-2x2:
+    uv run python -m p2._root rrun do-pca-filter-reg --kid.kernel sm --kid.scheme normal_area_ratio
+    uv run python -m p2._root rrun do-pca-filter-reg --kid.kernel wl --kid.scheme normal_area_ratio
+    uv run python -m p2._root rrun do-pca-filter-reg --kid.kernel sm --kid.scheme int_ext
+    uv run python -m p2._root rrun do-pca-filter-reg --kid.kernel wl --kid.scheme int_ext
+    uv run python -m p2._root rrun do-pca-fexp-reg --kid.kernel sm --kid.scheme normal_area_ratio --no-test
+    uv run python -m p2._root rrun do-pca-fexp-reg --kid.kernel wl --kid.scheme normal_area_ratio --no-test
+    uv run python -m p2._root rrun do-pca-fexp-reg --kid.kernel sm --kid.scheme int_ext --no-test
+    uv run python -m p2._root rrun do-pca-fexp-reg --kid.kernel wl --kid.scheme int_ext --no-test
+
 make-best-model-coeffs version drn:
   eplus_version=v{{version}} orientation={{drn}} np rrun make-best-model-coeffs
 

@@ -15,7 +15,13 @@ from nvml.rrun.fexp.reg import (
 from nvml.rrun.pca.reg import pca_best_fexp_reg, pca_filtering_reg
 from nvml.rrun.registry import Entry
 from nvml.rrun.registry import RegressionRegisty as rr
-from nvml.rrun.viz.all_figs import DataItem, RrunArtifacts, RrunArtifactSet, RrunData
+from nvml.rrun.viz.all_figs import (
+    DataItem,
+    PcaCell,
+    RrunArtifacts,
+    RrunArtifactSet,
+    RrunData,
+)
 from nvml.rrun.viz.viz_fexp_parsimony import plot_top_parsimony
 from nvml.xr_helpers import WindDirectionBinNames
 from p2._active_study import ActiveStudy
@@ -41,6 +47,11 @@ def make_fig_data(acy: ActiveStudy, wind_drn) -> RrunData:
         fexp_coeffs_E=item(eh.best_model_coeffs, dn.intake, "ALL", "EAST"),
         indoor_coeffs=item(eh.indoor_coeffs, dn.indoor_quality, wind_drn),
     )
+
+
+def make_pca_cell(kid: KernelId, wind_drn) -> PcaCell:
+    summary_path, _ = acy.utils.reg_path(rr.pca.fexp_pca, dn.intake, wind_drn, kid)
+    return PcaCell(kid, DataItem(summary_path), acy.utils.qoi_x_both(kid, wind_drn))
 
 
 # -------------------------------------------------------
@@ -174,6 +185,8 @@ def make_indoor_reg_coeffs(wind_drn: WindDirectionBinNames = acy.provenance.wind
 @rrun_app.command()
 def make_figs(
     wind_drn: WindDirectionBinNames = "N",
+    kid: KernelId = KernelId("sm", "int_ext"),
+    compare_kid: KernelId = KernelId("wl", "int_ext"),
     only: frozenset[RrunArtifacts] = frozenset(),
 ):
 
@@ -187,6 +200,8 @@ def make_figs(
         cfg=acy.graph_cfg,
         wind_drn=wind_drn,
         src=acy.utils.qoi_x_fexp(wind_drn),
+        pca_cells=[make_pca_cell(kid, wind_drn), make_pca_cell(compare_kid, wind_drn)],
+        random_state=acy.provenance.random_state,
     ).generate(only)
 
 
@@ -198,6 +213,8 @@ def make_figs(
 @rrun_app.command()
 def prev_figs(
     wind_drn: WindDirectionBinNames = "N",
+    kid: KernelId = KernelId("sm", "int_ext"),
+    compare_kid: KernelId = KernelId("wl", "int_ext"),
 ):
     output_path = settings.path_to_temp / "rrun"
 
@@ -209,8 +226,10 @@ def prev_figs(
         cfg=acy.graph_cfg,
         wind_drn=wind_drn,
         src=acy.utils.qoi_x_fexp(wind_drn),
+        pca_cells=[make_pca_cell(kid, wind_drn), make_pca_cell(compare_kid, wind_drn)],
+        random_state=acy.provenance.random_state,
     )
-    figs = {RrunArtifacts.indoor_plans}
+    figs = {RrunArtifacts.pca_eval, RrunArtifacts.pca_eval_table}
     fs.generate(only=frozenset(figs))
 
 
