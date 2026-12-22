@@ -14,6 +14,7 @@ from nvml.rrun.viz.viz_fexp_coeffs import plot_fexp_coeffs
 from nvml.rrun.viz.viz_fexp_indoor import plot_indoor_odds
 from nvml.rrun.viz.viz_fexp_indoor_plans import plot_progression_plans
 from nvml.rrun.viz.viz_fexp_parsimony import plot_top_parsimony
+from nvml.rrun.viz.tabulate_fexp_indoor_plans import tabulate_progression_plans
 
 
 class RrunArtifacts(StrEnum):
@@ -21,6 +22,7 @@ class RrunArtifacts(StrEnum):
     fexp_coeffs = "fexp_coeffs"
     indoor_odds = auto()
     indoor_plans = auto()
+    indoor_plans_table = auto()
 
 
 @dataclass
@@ -48,6 +50,10 @@ class RrunArtifactSet:
     wind_drn: str
     src: QOIxFexp
 
+    @cached_property
+    def progression_df(self) -> pl.DataFrame:
+        return self.src.reg_data(with_categorical=True)
+
     def parsimony(self):
         with plt.rc_context({"figure.figsize": (15, 8.5)}):
             return plot_top_parsimony(self.data.fexp_powerset.df)
@@ -68,8 +74,10 @@ class RrunArtifactSet:
         return ([f1, f2], ["old", "updated"])
 
     def indoor_plans(self):
-        progression_df = self.src.reg_data(with_categorical=True)
-        return plot_progression_plans(self.cfg, progression_df, self.wind_drn)
+        return plot_progression_plans(self.cfg, self.progression_df, self.wind_drn)
+
+    def indoor_plans_table(self):
+        return tabulate_progression_plans(self.progression_df)
 
     def generate(self, only: frozenset[RrunArtifacts] = frozenset()):
         artifacts_to_produce: dict[RrunArtifacts, FigureProducer] = {
@@ -77,6 +85,7 @@ class RrunArtifactSet:
             RrunArtifacts.fexp_coeffs: self.fexp_coeffs,
             RrunArtifacts.indoor_odds: self.indoor_odds,
             RrunArtifacts.indoor_plans: self.indoor_plans,
+            RrunArtifacts.indoor_plans_table: self.indoor_plans_table,
         }
         return save_figure_set(
             artifacts_to_produce, self.output_path, self.profile, only

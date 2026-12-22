@@ -10,7 +10,6 @@ from nvml import dn
 from nvml.flearn.interfaces import KernelId
 from nvml.rrun.results import ModelFitData as mfd
 
-PCA_TYPE = "pca_type"
 markers = ({"int_ext": "o", "normal_area_ratio": "X"},)
 
 
@@ -26,19 +25,8 @@ def plot_best_sets(d: dict[KernelId, Path]):
                 pl.lit(kernel_id.kernel).alias(dn.kernel),
                 pl.lit(kernel_id.scheme).alias(dn.scheme),
             )
-            .with_columns(
-                pl.concat_str(
-                    [
-                        pl.col(dn.kernel),
-                        pl.col(dn.scheme),
-                    ],
-                    separator="_",
-                ).alias(PCA_TYPE)
-            )
         )
         return df
-
-    paths = list(d.values())
 
     dfm = pl.concat([make_one(k, v) for k, v in d.items()])
     dfs = dfm.to_pandas()
