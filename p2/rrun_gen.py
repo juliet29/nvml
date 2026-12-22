@@ -229,7 +229,7 @@ def prev_figs(
         pca_cells=[make_pca_cell(kid, wind_drn), make_pca_cell(compare_kid, wind_drn)],
         random_state=acy.provenance.random_state,
     )
-    figs = {RrunArtifacts.pca_eval, RrunArtifacts.pca_eval_table}
+    figs = {RrunArtifacts.pca_eval}
     fs.generate(only=frozenset(figs))
 
 

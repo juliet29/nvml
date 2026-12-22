@@ -16,7 +16,11 @@ def general_relabel(s: str):
     return " ".join(tokens).capitalize()
 
 
-corrections = {dfc.n_components: "Num. connected components"}
+corrections = {
+    dfc.n_components: "Num. connected components",
+    "sm": "Subgraph matching",
+    "wl": "Weisfeiler-Lehman",
+}
 
 
 def label(name: str) -> str:

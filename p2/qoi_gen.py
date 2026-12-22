@@ -15,9 +15,9 @@ from nvml.qoi.viz.all_figs import QOIFigs, QOIFigureSet
 from nvml.qoi.viz.viz_amb import (
     plot_ambient_dep_scatter_per_qoi,
 )
+from p2._active_study import active_study as acy
 from p2._settings import settings
 from p2._utils import show_or_save
-from p2._active_study import active_study as acy
 from p2.paths.out_paths import FigurePaths
 
 
@@ -86,6 +86,20 @@ def make_figs(
 
 
 ### ---- MORE EPHEMERAL ----
+
+
+@qoi_app.command()
+def prev_figs():
+    output_path = settings.path_to_temp / "rrun"
+    r = QOIFigureSet(
+        acy.graph_cfg,
+        acy.qoi_paths.dataset,
+        output_path,
+        profile=settings.figure_profile,
+        random_state=acy.provenance.random_state,
+    )
+    figs = {QOIFigs.amb_scatter}
+    r.generate(only=frozenset(figs))
 
 
 @qoi_app.command()

@@ -31,6 +31,7 @@ FAMILY_COLOR = {
     BEST_OVERALL: DefaultColors.royal_azure,
     EXPLICIT_ONLY: DefaultColors.dim_grey,
 }
+KERNEL = "Kernel"
 KERNEL_COLOR = {"sm": DefaultColors.indigo, "wl": DefaultColors.pacific}
 FAMILY_LABEL = {
     BEST_OVERALL: "Explicit + graph PCs",
@@ -155,7 +156,12 @@ def plot_pca_eval_compare(
     for kid, summary, reg_data in cells:
         add_cell(kid, summary, reg_data)
 
-    combined = pl.concat(curves).sort([dn.kernel, mfd.n_features])
+    kernel_names = {kernel: label(kernel) for kernel in KERNEL_COLOR}
+    combined = (
+        pl.concat(curves)
+        .sort([dn.kernel, mfd.n_features])
+        .with_columns(pl.col(dn.kernel).replace(kernel_names).alias(KERNEL))
+    )
     explicit_ceiling = max(ceilings)
 
     fig, ax = plt.subplots()
@@ -163,8 +169,8 @@ def plot_pca_eval_compare(
         data=combined.to_pandas(),
         x=mfd.n_features,
         y=EXPLAINED_DEVIANCE_CV,
-        hue=dn.kernel,
-        palette=KERNEL_COLOR,
+        hue=KERNEL,
+        palette={label(kernel): color for kernel, color in KERNEL_COLOR.items()},
         marker=MARKER,
         ax=ax,
     )
