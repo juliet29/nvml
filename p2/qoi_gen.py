@@ -82,6 +82,9 @@ def make_figs(
         output_path,
         profile=settings.figure_profile,
         random_state=acy.provenance.random_state,
+        u_crit_path=acy.qoi_paths.u_crit,
+        Ri_threshold=acy.regime_filter_spec.Ri_threshold,
+        u_crit_quantile=acy.regime_filter_spec.u_crit_quantile,
     ).generate(only)
 
 
@@ -97,8 +100,11 @@ def prev_figs():
         output_path,
         profile=settings.figure_profile,
         random_state=acy.provenance.random_state,
+        u_crit_path=acy.qoi_paths.u_crit,
+        Ri_threshold=acy.regime_filter_spec.Ri_threshold,
+        u_crit_quantile=acy.regime_filter_spec.u_crit_quantile,
     )
-    figs = {QOIFigs.qoi_distrib}
+    figs = {QOIFigs.ri}
     r.generate(only=frozenset(figs))
 
 
