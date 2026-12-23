@@ -60,7 +60,7 @@ class Settings(BaseSettings):
     @computed_field
     @property
     def path_to_figures(self) -> Path:
-        return self.artifacts / "figures" / self.figure_profile
+        return self.artifacts / "figures" / f"{self.figure_profile}__{self.preset}"
 
     @computed_field
     @property

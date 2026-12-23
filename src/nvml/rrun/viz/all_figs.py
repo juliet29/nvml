@@ -12,7 +12,9 @@ from nvml.cases.case_config import MakeConfig
 from nvml.flearn.interfaces import KernelId
 from nvml.rprep.reg_sources import QOIxFeatures, QOIxFexp
 from nvml.rrun.viz.tabulate_fexp_indoor_plans import tabulate_progression_plans
+from nvml.rrun.viz.tabulate_indoor_categories import tabulate_indoor_categories
 from nvml.rrun.viz.tabulate_pca_eval import tabulate_pca_eval
+from nvml.rrun.viz.tabulate_qoi_models import tabulate_qoi_models
 from nvml.rrun.viz.viz_fexp_coeffs import plot_fexp_coeffs
 from nvml.rrun.viz.viz_fexp_indoor import plot_indoor_odds
 from nvml.rrun.viz.viz_fexp_indoor_plans import plot_progression_plans
@@ -28,6 +30,8 @@ class RrunArtifacts(StrEnum):
     indoor_plans_table = auto()
     pca_eval = auto()
     pca_eval_table = auto()
+    indoor_categories = auto()
+    qoi_models = auto()
 
 
 @dataclass
@@ -62,6 +66,7 @@ class RrunArtifactSet:
     src: QOIxFexp
     pca_cells: list[PcaCell]
     random_state: int
+    indoor_intake_threshold: float
 
     @cached_property
     def progression_df(self) -> pl.DataFrame:
@@ -106,7 +111,17 @@ class RrunArtifactSet:
         return ([single, compare], ["og", "compare"])
 
     def pca_eval_table(self):
-        return tabulate_pca_eval(self.pca_cell_data, self.random_state)
+        return tabulate_pca_eval(self.pca_cell_data)
+
+    def indoor_categories(self):
+        return tabulate_indoor_categories(
+            self.progression_df, self.indoor_intake_threshold, self.random_state
+        )
+
+    def qoi_models(self):
+        return tabulate_qoi_models(
+            self.progression_df, self.indoor_intake_threshold, self.random_state
+        )
 
     def generate(self, only: frozenset[RrunArtifacts] = frozenset()):
         artifacts_to_produce: dict[RrunArtifacts, FigureProducer] = {
@@ -117,6 +132,8 @@ class RrunArtifactSet:
             RrunArtifacts.indoor_plans_table: self.indoor_plans_table,
             RrunArtifacts.pca_eval: self.pca_eval,
             RrunArtifacts.pca_eval_table: self.pca_eval_table,
+            RrunArtifacts.indoor_categories: self.indoor_categories,
+            RrunArtifacts.qoi_models: self.qoi_models,
         }
         return save_figure_set(
             artifacts_to_produce, self.output_path, self.profile, only

@@ -1,52 +1,45 @@
 import polars as pl
+import statsmodels.api as sm
 
+from nvml.artifact_utils.labels import label
 from nvml.flearn.interfaces import KernelId
-from nvml.rrun.model_types import ModelNames
-from nvml.rrun.pca.eval_reg import (
-    BEST_OVERALL,
-    EXPLAINED_DEVIANCE_CV,
-    EXPLICIT_ONLY,
-    FAMILY,
-    N_PCS,
-    evaluate_pca_fexp,
-)
+from nvml.rrun.pca.eval_reg import PC_TOKEN, best_model_per_n
 from nvml.rrun.results import ModelFitData as mfd
 
-FEATURE_SET = "feature_set"
-GAIN_OVER_EXPLICIT = "gain_over_explicit"
-EXPLICIT = "explicit"
+FEATURE = "feature"
 
 
 def tabulate_pca_eval(
     cells: list[tuple[KernelId, pl.DataFrame, pl.DataFrame]],
-    random_state: int,
-    n_splits: int = 10,
-    model_name: ModelNames = "gamma",
-    max_n: int = 8,
 ) -> pl.DataFrame:
-    def peak(results: pl.DataFrame, family: str) -> dict:
-        capped = results.filter(
-            (pl.col(FAMILY) == family) & (pl.col(mfd.n_features) <= max_n)
-        )
-        return capped.sort(EXPLAINED_DEVIANCE_CV, descending=True).head(1).to_dicts()[0]
+    def best_model_features(summary: pl.DataFrame, keep_pcs: bool) -> list[str]:
+        best = best_model_per_n(summary, pcs_allowed=keep_pcs)
+        selected = {f for row in best[mfd.features].to_list() for f in row}
+        is_pc = [f for f in selected if f.startswith(PC_TOKEN)]
+        is_explicit = [f for f in selected if not f.startswith(PC_TOKEN)]
+        return sorted(is_pc if keep_pcs else is_explicit)
 
-    evaluated = [
-        (kid, evaluate_pca_fexp(summary, reg_data, model_name, n_splits, random_state))
-        for kid, summary, reg_data in cells
-    ]
-    explicit_peak = peak(evaluated[0][1], EXPLICIT_ONLY)
-    explicit_cv = explicit_peak[EXPLAINED_DEVIANCE_CV]
+    def reconstruction_r2(
+        reg_data: pl.DataFrame, pcs: list[str], feature: str
+    ) -> float:
+        design = sm.add_constant(reg_data.select(pcs).to_numpy())
+        return round(sm.OLS(reg_data[feature].to_numpy(), design).fit().rsquared, 3)
 
-    def summary_row(feature_set: str, row: dict) -> dict:
-        return {
-            FEATURE_SET: feature_set,
-            mfd.n_features: row[mfd.n_features],
-            N_PCS: row[N_PCS],
-            EXPLAINED_DEVIANCE_CV: row[EXPLAINED_DEVIANCE_CV],
-            GAIN_OVER_EXPLICIT: row[EXPLAINED_DEVIANCE_CV] - explicit_cv,
-        }
+    explicit_features = best_model_features(cells[0][1], keep_pcs=False)
 
-    rows = [summary_row(EXPLICIT, explicit_peak)]
-    for kid, results in evaluated:
-        rows.append(summary_row(f"{kid.kernel} / {kid.scheme}", peak(results, BEST_OVERALL)))
-    return pl.DataFrame(rows)
+    r2_by_kernel: dict[str, list[float]] = {}
+
+    def reconstruct(cell: tuple[KernelId, pl.DataFrame, pl.DataFrame]):
+        kid, summary, reg_data = cell
+        pcs = best_model_features(summary, keep_pcs=True)
+        r2_by_kernel[label(kid.kernel)] = [
+            reconstruction_r2(reg_data, pcs, feature) for feature in explicit_features
+        ]
+
+    for cell in cells:
+        reconstruct(cell)
+
+    table = pl.DataFrame(
+        {FEATURE: [label(f) for f in explicit_features], **r2_by_kernel}
+    )
+    return table.sort(label(cells[0][0].kernel), descending=True)

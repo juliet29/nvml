@@ -40,7 +40,12 @@ def make_figs(
 ):
     # TODO: Active Settings default for wind dir, profile
     output_path = settings.path_to_figures / FigurePaths.fexp
-    FexpArtifactSet(acy.utils.make_fexp_paths(), output_path, wind_drn).generate(only)
+    FexpArtifactSet(
+        acy.utils.make_fexp_paths(),
+        output_path,
+        acy.provenance.explicit_feature_max_corr,
+        wind_drn,
+    ).generate(only)
 
 
 ###### ==== MORE EPHEMERAL ============
@@ -74,7 +79,12 @@ def prev_figs(
 ):
 
     output_path = settings.path_to_temp / "fexp"
-    fs = FexpArtifactSet(acy.utils.make_fexp_paths(), output_path, wind_drn)
+    fs = FexpArtifactSet(
+        acy.utils.make_fexp_paths(),
+        output_path,
+        acy.provenance.explicit_feature_max_corr,
+        wind_drn,
+    )
     ops = FexpArtifacts
     figs = {ops.corr_blocks}
     fs.generate(only=frozenset(figs))

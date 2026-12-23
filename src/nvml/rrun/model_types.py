@@ -38,5 +38,6 @@ ModelNames = Literal["gamma", "gaussian", "binomial", "multinomial"]
 models: dict[ModelNames, Callable[[str, pl.DataFrame], sm.GLM | sm.MNLogit]] = {
     "gamma": gamma_model,
     "gaussian": gaussian_model,
+    "binomial": binomial_model,
     "multinomial": multinomial_model,
 }  # TODO: the callers determine the types..

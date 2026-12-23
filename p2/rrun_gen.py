@@ -202,6 +202,7 @@ def make_figs(
         src=acy.utils.qoi_x_fexp(wind_drn),
         pca_cells=[make_pca_cell(kid, wind_drn), make_pca_cell(compare_kid, wind_drn)],
         random_state=acy.provenance.random_state,
+        indoor_intake_threshold=acy.provenance.indoor_intake_threshold,
     ).generate(only)
 
 
@@ -228,8 +229,9 @@ def prev_figs(
         src=acy.utils.qoi_x_fexp(wind_drn),
         pca_cells=[make_pca_cell(kid, wind_drn), make_pca_cell(compare_kid, wind_drn)],
         random_state=acy.provenance.random_state,
+        indoor_intake_threshold=acy.provenance.indoor_intake_threshold,
     )
-    figs = {RrunArtifacts.pca_eval}
+    figs = {RrunArtifacts.indoor_odds}
     fs.generate(only=frozenset(figs))
 
 

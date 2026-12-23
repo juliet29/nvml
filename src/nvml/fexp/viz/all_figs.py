@@ -24,6 +24,7 @@ class FexpArtifacts(StrEnum):
 class FexpArtifactSet:
     paths: ExplicitFeatureDataPaths
     output_path: Path
+    tau: float
     wind_drn: WindDirectionBinNames = das.wind_drn
     profile: ProfileName = das.profile
 
@@ -43,7 +44,7 @@ class FexpArtifactSet:
             return f
 
     def corr_blocks(self):
-        return make_corr_block_table(self.data)
+        return make_corr_block_table(self.data, self.tau)
 
     def generate(self, only: frozenset[FexpArtifacts] = frozenset()):
         artifacts_to_produce: dict[FexpArtifacts, FigureProducer] = {

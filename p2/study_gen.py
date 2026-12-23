@@ -1,3 +1,4 @@
+import shutil
 from enum import Enum
 
 from cyclopts import App
@@ -5,6 +6,7 @@ from loguru import logger
 
 from p2._active_study import active_study as acy
 from p2._settings import settings
+from p2.paths.out_paths import FigurePaths
 from p2.paths.selections import (
     PRESETS,
     ExpFeatVersion,
@@ -15,6 +17,23 @@ from p2.paths.selections import (
 )
 
 study_app = App(name="study", help="Study-level config: selection + preset catalogs")
+
+
+@study_app.command()
+def clean_figs():
+    figure_dirs = [
+        settings.path_to_figures / FigurePaths.qoi,
+        settings.path_to_figures / FigurePaths.fexp,
+        settings.path_to_figures / FigurePaths.rrun,
+    ]
+
+    def remove(directory):
+        if directory.exists():
+            shutil.rmtree(directory)
+            logger.info(f"Removed {directory}")
+
+    for directory in figure_dirs:
+        remove(directory)
 
 
 @study_app.command()
