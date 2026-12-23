@@ -90,7 +90,7 @@ def make_figs(
 
 @qoi_app.command()
 def prev_figs():
-    output_path = settings.path_to_temp / "rrun"
+    output_path = settings.path_to_temp / "qoi"
     r = QOIFigureSet(
         acy.graph_cfg,
         acy.qoi_paths.dataset,
@@ -98,7 +98,7 @@ def prev_figs():
         profile=settings.figure_profile,
         random_state=acy.provenance.random_state,
     )
-    figs = {QOIFigs.amb_scatter}
+    figs = {QOIFigs.qoi_distrib}
     r.generate(only=frozenset(figs))
 
 

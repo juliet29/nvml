@@ -1,13 +1,9 @@
 from typing import NamedTuple
 
 import iplotx as ipx
-import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 from plyze.flow_graph.interfaces import FlowGraph
-
-matplotlib.use("module://matplotlib-backend-kitty")
-
 
 # TODO: rename util
 

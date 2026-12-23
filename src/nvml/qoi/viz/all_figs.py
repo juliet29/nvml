@@ -14,6 +14,7 @@ from nvml.qoi.viz.viz_amb import (
     plot_ambient_dep_scatter_per_qoi,
     # plot_qoi_distrib,
 )
+from nvml.qoi.viz.viz_dist import plot_qoi_distrib
 
 
 class QOIFigs(StrEnum):
@@ -37,9 +38,8 @@ class QOIFigureSet:
         return fq, ads
 
     def qoi_distrib(self):
-        pass
-        # fq, ads = self.data
-        # return plot_qoi_distrib(fq)
+        fq, _ = self.data
+        return plot_qoi_distrib(fq)
 
     def amb_distrib_of_corr(self):
         return plot_amb_distrib_of_corr(*self.data)
@@ -51,7 +51,7 @@ class QOIFigureSet:
 
     def generate(self, only: frozenset[QOIFigs] = frozenset()):
         figs_to_produce: dict[QOIFigs, FigureProducer] = {
-            # QOIFigs.qoi_distrib: self.qoi_distrib,
+            QOIFigs.qoi_distrib: self.qoi_distrib,
             QOIFigs.amb_distrib_of_corr: self.amb_distrib_of_corr,
             QOIFigs.amb_scatter: self.amb_scatter,
         }
